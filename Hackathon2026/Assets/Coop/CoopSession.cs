@@ -1,5 +1,8 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
+using UnityEngine.InputSystem.Utilities;
 
 [RequireComponent(typeof(PlayerInputManager))]
 public sealed class CoopSession : MonoBehaviour
@@ -11,6 +14,7 @@ public sealed class CoopSession : MonoBehaviour
     [SerializeField] private Color secondColor = new(1f, 0.65f, 0.37f);
 
     private PlayerInputManager manager;
+    private IDisposable joinButtons;
     private int waitingCullingMask;
 
     private void Awake()
@@ -23,12 +27,40 @@ public sealed class CoopSession : MonoBehaviour
     {
         manager.onPlayerJoined += OnPlayerJoined;
         manager.onPlayerLeft += OnPlayerLeft;
+        joinButtons = InputSystem.onAnyButtonPress.Call(OnJoinButtonPressed);
     }
 
     private void OnDisable()
     {
+        joinButtons?.Dispose();
         manager.onPlayerJoined -= OnPlayerJoined;
         manager.onPlayerLeft -= OnPlayerLeft;
+    }
+
+    private void OnJoinButtonPressed(InputControl control)
+    {
+        if (!manager.joiningEnabled || manager.playerCount >= 2)
+            return;
+
+        if (control is KeyControl key && key.device is Keyboard keyboard)
+        {
+            bool joinBoth = key.keyCode is Key.Enter or Key.NumpadEnter;
+            if (joinBoth || key.keyCode is Key.UpArrow or Key.DownArrow or Key.LeftArrow or Key.RightArrow)
+                JoinKeyboardPlayer(keyboard, 0, "KeyboardArrows");
+
+            if (joinBoth || key.keyCode is Key.W or Key.A or Key.S or Key.D)
+                JoinKeyboardPlayer(keyboard, 1, "KeyboardWASD");
+        }
+        else if (control.device is Gamepad gamepad && PlayerInput.FindFirstPairedToDevice(gamepad) == null)
+        {
+            manager.JoinPlayer(controlScheme: "Gamepad", pairWithDevice: gamepad);
+        }
+    }
+
+    private void JoinKeyboardPlayer(Keyboard keyboard, int playerIndex, string scheme)
+    {
+        if (PlayerInput.GetPlayerByIndex(playerIndex) == null)
+            manager.JoinPlayer(playerIndex: playerIndex, controlScheme: scheme, pairWithDevice: keyboard);
     }
 
     private void OnPlayerJoined(PlayerInput input)
@@ -80,8 +112,8 @@ public sealed class CoopSession : MonoBehaviour
             return;
 
         string message = count == 0
-            ? "Press a key or a gamepad button to join"
-            : "Player 2: press a button on another device to join";
+            ? "Enter: Arrows + WASD  |  Gamepad: press a button"
+            : "Enter or a gamepad button to add another player";
         float labelWidth = Mathf.Min(380f, Screen.width);
         GUI.Box(new Rect((Screen.width - labelWidth) / 2f, Screen.height - 42f, labelWidth, 26f), message);
     }

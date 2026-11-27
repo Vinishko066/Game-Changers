@@ -15,6 +15,18 @@
 /[Uu]ser[Ss]ettings/
 *.log
 
+# Generated files for the Unity project inside this repository.
+/Hackathon2026/[Ll]ibrary/
+/Hackathon2026/[Tt]emp/
+/Hackathon2026/[Oo]bj/
+/Hackathon2026/[Bb]uild/
+/Hackathon2026/[Bb]uilds/
+/Hackathon2026/[Ll]ogs/
+/Hackathon2026/[Uu]ser[Ss]ettings/
+/Hackathon2026/[Mm]emoryCaptures/
+/Hackathon2026/[Rr]ecordings/
+/Hackathon2026/ProjectSettings/Packages/com.unity.ai.assistant/Settings.json
+
 # Memory Profiler generated files
 # MemoryCaptures can get excessive in size
 # They also could contain extremely sensitive data
