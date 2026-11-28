@@ -1,3 +1,4 @@
+using System.Linq;
 using GameChangers.Core;
 using GameChangers.Endings;
 using GameChangers.Model;
@@ -15,6 +16,7 @@ namespace GameChangers.Tests.EditMode
         };
 
         private GameConfig config;
+        private TaskDefinition[] requiredTasks;
 
         [SetUp]
         public void SetUp()
@@ -22,8 +24,8 @@ namespace GameChangers.Tests.EditMode
             config = AssetDatabase.LoadAssetAtPath<GameConfig>("Assets/_Game/Data/GameConfig.asset");
             if (config == null)
                 Assert.Ignore("GameConfig.asset not found");
-            if (config.Tasks.Count != 3)
-                Assert.Ignore("v3 content not built yet: run GameChangers/Content/Build v3 content");
+            Assert.That(config.Tasks, Has.None.Null);
+            requiredTasks = config.Tasks.Where(task => !task.IsOptional).ToArray();
         }
 
         [Test]
@@ -33,9 +35,10 @@ namespace GameChangers.Tests.EditMode
             var expectedOptionCounts = new[] { 3, 2, 3 };
             var expectedRandomization = new[] { true, false, false };
 
+            Assert.That(requiredTasks, Has.Length.EqualTo(expectedIds.Length));
             for (int i = 0; i < expectedIds.Length; i++)
             {
-                var task = config.Tasks[i];
+                var task = requiredTasks[i];
                 Assert.That(task, Is.Not.Null, $"Station {i + 1} has no task asset.");
                 Assert.That(task.Id, Is.EqualTo(expectedIds[i]), $"Station {i + 1}");
                 Assert.That(task.OptionCount, Is.EqualTo(expectedOptionCounts[i]), task.Id);
@@ -89,16 +92,43 @@ namespace GameChangers.Tests.EditMode
             }
         }
 
+        [TestCase(3, 5, 6, "win")]
+        [TestCase(1, 4, 8, "butterfly_tornado")]
+        [TestCase(2, 5, 7, "lose_well_fed")]
+        public void BoardIsOptionalAndNeverChangesEndings(int s1, int s2, int s3, string expectedId)
+        {
+            var board = config.Tasks.SingleOrDefault(task => task.Id == "write_on_board");
+            if (!board)
+                Assert.Ignore("Wave 2 board asset is generated in Part F");
+
+            Assert.That(board.IsOptional, Is.True);
+            Assert.That(board.OptionCount, Is.EqualTo(6));
+            var run = CreateRecord(s1, s2, s3, 12345);
+            Assert.That(run.AllTasksChosen, Is.True);
+            Assert.That(EndingEvaluator.Evaluate(run, config.Endings, config.FallbackEnding).Id, Is.EqualTo(expectedId));
+            for (int option = 0; option < board.OptionCount; option++)
+            {
+                run.SetChoice(board, option);
+                Assert.That(EndingEvaluator.Evaluate(run, config.Endings, config.FallbackEnding).Id,
+                    Is.EqualTo(expectedId), $"Board option {option}");
+            }
+        }
+
         private void AssertRecordEnding(int s1, int s2, int s3, string expectedId, int seed)
+        {
+            var run = CreateRecord(s1, s2, s3, seed);
+            Assert.That(EndingEvaluator.Evaluate(run, config.Endings, config.FallbackEnding).Id,
+                Is.EqualTo(expectedId), $"Record ({s1}, {s2}, {s3}), seed {seed}");
+        }
+
+        private Run CreateRecord(int s1, int s2, int s3, int seed)
         {
             var tasks = config.Tasks;
             var run = new Run(RunSetup.Create(tasks, seed), tasks);
-            SetChoiceByConsequence(run, tasks[0], ConsequenceIds[s1 - 1]);
-            SetChoiceByConsequence(run, tasks[1], ConsequenceIds[s2 - 1]);
-            SetChoiceByConsequence(run, tasks[2], ConsequenceIds[s3 - 1]);
-
-            Assert.That(EndingEvaluator.Evaluate(run, config.Endings, config.FallbackEnding).Id,
-                Is.EqualTo(expectedId), $"Record ({s1}, {s2}, {s3}), seed {seed}");
+            SetChoiceByConsequence(run, requiredTasks[0], ConsequenceIds[s1 - 1]);
+            SetChoiceByConsequence(run, requiredTasks[1], ConsequenceIds[s2 - 1]);
+            SetChoiceByConsequence(run, requiredTasks[2], ConsequenceIds[s3 - 1]);
+            return run;
         }
 
         private static void SetChoiceByConsequence(Run run, TaskDefinition task, string consequenceId)

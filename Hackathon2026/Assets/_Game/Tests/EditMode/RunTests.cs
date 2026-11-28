@@ -88,6 +88,26 @@ namespace GameChangers.Tests.EditMode
         }
 
         [Test]
+        public void AllTasksChosenIgnoresOptionalTasks()
+        {
+            var optional = TaskDefinition.CreateForTests("optional", new[] { "A", "B" },
+                new[] { first, second }, false, isOptional: true);
+            try
+            {
+                var tasks = new[] { firstTask, optional };
+                var optionalRun = new Run(RunSetup.Create(tasks, 42), tasks);
+                Assert.That(optionalRun.AllTasksChosen, Is.False);
+                optionalRun.SetChoice(firstTask, 0);
+                Assert.That(optionalRun.TryGetChoice(optional, out _), Is.False);
+                Assert.That(optionalRun.AllTasksChosen, Is.True);
+            }
+            finally
+            {
+                Object.DestroyImmediate(optional);
+            }
+        }
+
+        [Test]
         public void UnknownTaskThrowsArgumentException()
         {
             Assert.Throws<ArgumentException>(() => run.SetChoice(otherTask, 0));

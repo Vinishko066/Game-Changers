@@ -10,7 +10,7 @@ namespace GameChangers.Model
 
         public RunSetup Setup { get; }
         public IReadOnlyList<TaskDefinition> Tasks { get; }
-        public bool AllTasksChosen => choices.Count == Tasks.Count;
+        public bool AllTasksChosen => Tasks.All(task => task.IsOptional || choices.ContainsKey(task));
 
         public IReadOnlyCollection<ConsequenceDefinition> ActiveConsequences
         {

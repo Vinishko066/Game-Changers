@@ -49,14 +49,24 @@ namespace GameChangers.Tests.EditMode
         public void OneOptionIsInvalid()
         {
             var task = MakeTask(new[] { "A" }, a);
-            AssertInvalid(task, "expected 2-3 option labels, got 1");
+            AssertInvalid(task, "expected 2-6 option labels, got 1");
         }
 
         [Test]
-        public void FourOptionsAreInvalid()
+        public void SevenOptionsAreInvalid()
         {
-            var task = MakeTask(new[] { "A", "B", "C", "D" }, a, b, c, a);
-            AssertInvalid(task, "expected 2-3 option labels, got 4");
+            var task = MakeTask(new[] { "A", "B", "C", "D", "E", "F", "G" }, a, b, c, a, b, c, a);
+            AssertInvalid(task, "expected 2-6 option labels, got 7");
+        }
+
+        [Test]
+        public void SixOptionsWithDistinctConsequencesAreValid()
+        {
+            var d = Keep(ConsequenceDefinition.CreateForTests("d"));
+            var e = Keep(ConsequenceDefinition.CreateForTests("e"));
+            var f = Keep(ConsequenceDefinition.CreateForTests("f"));
+            var task = MakeTask(new[] { "A", "B", "C", "D", "E", "F" }, a, b, c, d, e, f);
+            Assert.That(task.IsValid(out var error), Is.True, error);
         }
 
         [Test]

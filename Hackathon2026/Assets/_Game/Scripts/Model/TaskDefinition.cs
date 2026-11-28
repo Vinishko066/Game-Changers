@@ -9,19 +9,21 @@ namespace GameChangers.Model
     public sealed class TaskDefinition : ScriptableObject
     {
         public const int MinOptions = 2;
-        public const int MaxOptions = 3;
+        public const int MaxOptions = 6;
 
         [SerializeField] private string id;
         [SerializeField] private string displayName;
         [SerializeField] private string[] optionLabels = new string[MinOptions];
         [SerializeField] private ConsequenceDefinition[] consequencePool = new ConsequenceDefinition[MinOptions];
         [SerializeField] private bool randomizeMapping = true;
+        [SerializeField] private bool isOptional;
         [SerializeField] private TaskPopupBase popupPrefab;
 
         public string Id => id;
         public string DisplayName => displayName;
         public int OptionCount => optionLabels?.Length ?? 0;
         public bool RandomizeMapping => randomizeMapping;
+        public bool IsOptional => isOptional;
         public TaskPopupBase PopupPrefab => popupPrefab;
 
         public string GetOptionLabel(int option) => optionLabels[option];
@@ -64,12 +66,13 @@ namespace GameChangers.Model
             string id, bool randomizeMapping, params ConsequenceDefinition[] pool)
         {
             var labels = new string[pool.Length];
-            Array.Copy(new[] { "Option A", "Option B", "Option C" }, labels, labels.Length);
+            for (int i = 0; i < labels.Length; i++)
+                labels[i] = $"Option {(char)('A' + i)}";
             return CreateForTests(id, labels, pool, randomizeMapping);
         }
 
         internal static TaskDefinition CreateForTests(
-            string id, string[] labels, ConsequenceDefinition[] pool, bool randomizeMapping)
+            string id, string[] labels, ConsequenceDefinition[] pool, bool randomizeMapping, bool isOptional = false)
         {
             var task = CreateInstance<TaskDefinition>();
             task.id = id;
@@ -77,6 +80,7 @@ namespace GameChangers.Model
             task.optionLabels = (string[])labels?.Clone();
             task.consequencePool = (ConsequenceDefinition[])pool?.Clone();
             task.randomizeMapping = randomizeMapping;
+            task.isOptional = isOptional;
             return task;
         }
     }

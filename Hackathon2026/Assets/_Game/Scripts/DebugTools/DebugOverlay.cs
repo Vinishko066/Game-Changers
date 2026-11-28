@@ -102,7 +102,10 @@ namespace GameChangers.DebugTools
             text.AppendLine();
             foreach (var task in run.Tasks)
             {
-                text.Append(task.DisplayName).Append(": ");
+                text.Append(task.DisplayName);
+                if (task.IsOptional)
+                    text.Append(" (optional)");
+                text.Append(": ");
                 for (int option = 0; option < task.OptionCount; option++)
                 {
                     text.Append('"').Append(task.GetOptionLabel(option)).Append("\" → ")
