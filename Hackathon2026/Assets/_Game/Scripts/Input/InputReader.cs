@@ -116,7 +116,8 @@ namespace GameChangers.Input
             resetProgressAction.performed -= OnResetProgress;
 
             toggleOverlayAction.actionMap.Disable();
-            playerInput.currentActionMap = null;
+            if (playerInput)
+                playerInput.currentActionMap = null;
             Mode = InputMode.None;
             previousMove = Vector2.zero;
             previousNavigation = Vector2.zero;

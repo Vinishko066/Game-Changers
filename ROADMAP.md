@@ -15,7 +15,7 @@ Design: `ARCHITECTURE.md`. Codex rules: `AGENTS.md`.
 
 ## Status
 
-- **Current step:** Step 2
+- **Current step:** Step 5
 - **Current milestone:** M1, vertical slice "One socket, full loop"
 
 ---
@@ -31,28 +31,25 @@ Goal: walk around the room, do the socket task, travel to the Future to see the 
   - [x] the project compiles with zero errors and zero warnings from `_Game`
   - [x] Play shows the room filling the screen, pixels crisp (no blur)
 
-### [ ] Step 2: Input
+### [x] Step 2: Input
 - **Codex builds:** `Input/GameControls.inputactions` (maps `Player`, `UI`, `Debug`, keyboard bindings only), `InputMode`, `InputReader`, the `InputModeChanged` event.
 - **Editor setup:** an empty `Player` object with `PlayerInput` (actions = GameControls, Behavior = Invoke C# Events) + `InputReader`.
 - **Done when:**
-  - [ ] with a temporary debug toggle on `InputReader`, WASD/arrows log a Move vector; E/Space log Interact; Esc logs Cancel
-  - [ ] no `UnityEngine.Input` or `Keyboard.current` usage outside `InputReader`
+  - [x] with a temporary debug toggle on `InputReader`, WASD/arrows log a Move vector; E/Space log Interact; Esc logs Cancel
+  - [x] no `UnityEngine.Input` or `Keyboard.current` usage outside `InputReader`
 
-### [ ] Step 3: Player movement
-- **Codex builds:** `PlayerMotor`.
-- **Editor setup:** player sprite, `Rigidbody2D` + `CapsuleCollider2D` on the `Player` layer, wall/furniture colliders in `Room/Shared` on `Walls`. Save `Prefabs/Player/Player.prefab`. Place `PlayerSpawn`.
+### [x] Step 3: Player (movement, follow camera, interaction)
+- **Codex builds:** `PlayerMotor`, `CameraRig/CameraFollow`, `Interactable`, `InteractionContext`, `TimeLayer` + `TimeLayerMask` (enums only), `PlayerInteractor`, `InteractionPrompt`, the `InteractionFocusChanged` event, `DebugLogInteractable`, and the `InputReader.OnDisable` guard (from the Step 2 review).
+- **Editor setup:** enlarge the placeholder room to 24 × 14 units. Wall/furniture colliders in `Room/Shared` on `Walls`. Player visual, `Rigidbody2D`, feet collider, no-friction material; save `Prefabs/Player/Player.prefab`. `PlayerSpawn` marker. `CameraFollow` on the camera. UI Canvas + `InteractionPrompt`. 2 test interactables.
 - **Done when:**
-  - [ ] the player moves in 8 directions at constant speed, with no diagonal speed-up
-  - [ ] walls and furniture block movement; no jitter against walls
-  - [ ] Y-sorting works: the player is hidden behind a desk when above it and drawn in front when below it
+  - [x] the player moves in 8 directions at constant speed, with no diagonal speed-up
+  - [x] walls and furniture block movement; sliding along a wall is smooth, with no sticking
+  - [x] Y-sorting: the player is drawn behind the desk when above it, and in front when below it
+  - [x] the camera follows smoothly, never shows outside the room, and the player doesn't jitter
+  - [x] near an object its prompt shows; walking away hides it; between two objects the closer one wins
+  - [x] E logs the focused object's name, once per press
 
-### [ ] Step 4: Interaction
-- **Codex builds:** `Interactable`, `InteractionContext`, `TimeLayer` + `TimeLayerMask` (enums only), `PlayerInteractor`, `InteractionPrompt`, the `InteractionFocusChanged` event, and a `DebugLogInteractable` for testing.
-- **Editor setup:** UI Canvas + `InteractionPrompt` (TMP text). A trigger sensor on the player. 2 test interactables with triggers on `Interactable`.
-- **Done when:**
-  - [ ] walking near an object shows its prompt; walking away hides it
-  - [ ] between two objects, the prompt follows the closer one
-  - [ ] E logs the focused object's name, once per press
+### [-] Step 4: merged into Step 3 (2026-11-28)
 
 ### [ ] Step 5: Run model + config + debug overlay
 - **Codex builds:** `ConsequenceDefinition`, `TaskDefinition`, `GameConfig`, `RunSetup`, `Run`, `GameContext`, `GameBootstrap`, `DebugOverlay` (F1 + F9 stub), and EditMode tests for `RunSetup` / `Run` (seeded mapping is deterministic; `randomizeMapping = false` keeps the order; `SetChoice` overwrites; `HasConsequence`; `AllTasksChosen`).
@@ -167,6 +164,8 @@ Blocked by design answers: final tasks and their options (Q13, Q14, Q15), ending
 
 Newest first. One line per finished step: date, step, note.
 
+- 2026-11-28: Step 3 done. Module `Run` renamed to `Model` (namespace clash with class `Run`).
+- 2026-11-28: Step 2 done. Steps 3 and 4 merged; camera now follows the player (ARCHITECTURE D12).
 - 2026-11-28: Step 1 done. Layers: Player=8, Walls=9, Interactable=10. Side walls use center pivot (fix with final art).
 - 2026-11-28: Docs v1.1: Codex does editor setup through the Unity editor tools.
 - 2026-11-28: ARCHITECTURE.md, ROADMAP.md, AGENTS.md v1 created.

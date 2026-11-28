@@ -44,8 +44,9 @@ If the task conflicts with `ARCHITECTURE.md`, **stop and report the conflict**. 
 - Assembly definitions:
   - `GameChangers.Runtime` (in `Scripts/`). References: `Unity.InputSystem`, `Unity.TextMeshPro`, `UnityEngine.UI`. Add `Unity.RenderPipelines.Universal.Runtime` only if a step needs URP APIs.
   - `GameChangers.Tests.EditMode` (in `Tests/EditMode/`). References `GameChangers.Runtime` + test assemblies, Editor platform only.
-- Namespace = `GameChangers.<Module>`, matching the folder. Modules: `Core`, `Run`, `Input`, `Player`, `Interaction`, `Tasks`, `TimeTravel`, `Future`, `Endings`, `Flow`, `UI`, `DebugTools`.
+- Namespace = `GameChangers.<Module>`, matching the folder. Modules: `Core`, `Model`, `Input`, `Player`, `CameraRig`, `Interaction`, `Tasks`, `TimeTravel`, `Future`, `Endings`, `Flow`, `UI`, `DebugTools`.
 - One public type per file. File name = type name.
+- Never name a new namespace after a Unity type (`Camera`, `Physics`, `Debug`, `Time`): it shadows that type inside our code. `GameChangers.Input` is the one accepted exception.
 - No new module folder without updating `ARCHITECTURE.md` §3 in the same change (and say so in the report).
 
 ## 4. Architecture rules (summary of ARCHITECTURE §8, non-negotiable)
@@ -71,6 +72,7 @@ If the task conflicts with `ARCHITECTURE.md`, **stop and report the conflict**. 
   - subscribe in `OnEnable`, unsubscribe in `OnDisable`;
   - read `GameContext` in `Start` or later (`GameBootstrap` fills it in `Awake` with `[DefaultExecutionOrder(-1000)]`);
   - movement in `FixedUpdate`; no per-frame polling for things an event already reports.
+- When overriding a base class's `Awake` / `OnEnable` / `OnDisable` (e.g. `Interactable`), call the base method first.
 - Validate serialized references in `Awake`. On a missing reference: `Debug.LogError($"{name}: <field> is not assigned", this)` and `enabled = false`. Fail loudly, never silently.
 - Use `[RequireComponent]` for hard component dependencies. Use `[Min]`, `[Range]`, `[Tooltip]` on tunables.
 - ScriptableObjects get `[CreateAssetMenu(menuName = "GameChangers/<Kind>")]`.

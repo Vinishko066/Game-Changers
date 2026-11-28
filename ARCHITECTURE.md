@@ -22,12 +22,13 @@ Status: v1, 2026-11-28. Covers the vertical slice (Milestone 1) and the extensio
 | D9 | Art: one sprite per object. No tilemap required. |
 | D10 | 1 developer, code written by Codex. Codex also works **inside the Unity editor** through its editor integration: it creates and wires scenes, prefabs and assets through editor tools, never by hand-editing Unity YAML text. The human runs the in-engine check for every step. |
 | D11 | Restart = reload the scene. Only ending progress ("found X of N") survives, in `PlayerPrefs`. |
+| D12 | The camera follows the player with light smoothing, clamped to the room. In the Future the player walks around to see the consequences. |
 
 ## 2. Tech baseline
 
 - Unity `6000.3.9f1`, URP with the **2D Renderer** (`Assets/Settings/Renderer2D.asset`).
 - Input System only (`activeInputHandler: 1` in ProjectSettings). `UnityEngine.Input` is never used.
-- Pixel Perfect Camera (URP). One static camera. The whole room fits on one screen, so there is no camera follow.
+- Pixel Perfect Camera (URP). The camera follows the player, clamped to the room bounds (`CameraFollow`). The room is bigger than one screen.
 - UI: uGUI + TextMeshPro. UI does **not** use the uGUI `EventSystem` for navigation. All UI reads input through `InputReader` (§5.3).
 - Tests: Unity Test Framework, EditMode tests for pure logic only.
 - Existing `Assets/Coop/`, `Assets/Scenes/LocalCoop.unity`, `Assets/Scenes/SampleScene.unity`, `Assets/InputSystem_Actions.inputactions`: **sandbox, not used, not modified.**
@@ -43,9 +44,10 @@ Game-Changers/                      repo root (Codex working directory)
       │  ├─ Scripts/
       │  │  ├─ GameChangers.Runtime.asmdef
       │  │  ├─ Core/                GameEvents, GameContext, GameBootstrap, GameConfig
-      │  │  ├─ Run/                 TaskDefinition, ConsequenceDefinition, RunSetup, Run
+      │  │  ├─ Model/               TaskDefinition, ConsequenceDefinition, RunSetup, Run
       │  │  ├─ Input/               InputReader, InputMode
       │  │  ├─ Player/              PlayerMotor, PlayerInteractor
+│  │  ├─ CameraRig/           CameraFollow
       │  │  ├─ Interaction/         Interactable, InteractionContext, InteractionPrompt
       │  │  ├─ Tasks/               TaskStation, TaskPopupHost, TaskPopupBase
       │  │  │  └─ Popups/           SocketTaskPopup, (one file per mini-game)
@@ -67,14 +69,14 @@ Game-Changers/                      repo root (Codex working directory)
       └─ (sandbox folders, untouched)
 ```
 
-Namespaces match folders: `GameChangers.Core`, `GameChangers.Run`, `GameChangers.Input`, `GameChangers.Player`, `GameChangers.Interaction`, `GameChangers.Tasks`, `GameChangers.TimeTravel`, `GameChangers.Future`, `GameChangers.Endings`, `GameChangers.Flow`, `GameChangers.UI`, `GameChangers.DebugTools`.
+Namespaces match folders: `GameChangers.Core`, `GameChangers.Model`, `GameChangers.Input`, `GameChangers.Player`, `GameChangers.CameraRig`, `GameChangers.Interaction`, `GameChangers.Tasks`, `GameChangers.TimeTravel`, `GameChangers.Future`, `GameChangers.Endings`, `GameChangers.Flow`, `GameChangers.UI`, `GameChangers.DebugTools`.
 
 ## 4. Scene layout (`Main.unity`)
 
 ```
 Main
 ├─ Systems              GameBootstrap, GameFlowController, TimeTravelSystem
-├─ Main Camera          Camera + PixelPerfectCamera (static)
+├─ Main Camera          Camera + PixelPerfectCamera + CameraFollow (target = Player)
 ├─ Room
 │  ├─ Shared            LOGIC ONLY: wall/furniture colliders, interactable triggers,
 │  │                    PlayerSpawn. No SpriteRenderers.
@@ -83,7 +85,7 @@ Main
 │  │   └─ Door               (SubmitDoor)
 │  ├─ Layer_Now         VISUALS ONLY: sprites of the room in the Now
 │  └─ Layer_Future      VISUALS ONLY: sprites of the room in the Future + ConsequenceViews
-├─ Player               prefab: PlayerInput, InputReader, PlayerMotor, PlayerInteractor
+├─ Player               prefab: PlayerInput, InputReader, PlayerMotor, PlayerInteractor; child Visual (sprite)
 ├─ NPC_Student          sprite only (Now and Future variants live in the layers)
 └─ UI                   Canvas (Screen Space - Overlay)
    ├─ InteractionPrompt
@@ -158,7 +160,8 @@ Why static C# events and not ScriptableObject event channels: SO channels need m
 ### 5.4 Player
 
 - `PlayerMotor`: top-down movement. `Rigidbody2D` Dynamic, gravity 0, rotation frozen, interpolate on. Sets `linearVelocity` from `InputReader.Move` in `FixedUpdate`. Speed is 0 when the mode is not `Gameplay`.
-- `PlayerInteractor`: a trigger sensor. Tracks the overlapping `Interactable`s that are available in the current `TimeLayer`. Picks the closest one as the **focus**. Raises `GameEvents.InteractionFocusChanged(this, focus)`. On `InteractPressed`, calls `focus.Interact(context)`.
+- `PlayerInteractor`: each `FixedUpdate` runs a non-allocating `Physics2D.OverlapCircle` on the `Interactable` layer around the player's feet. From the hits available in the current `TimeLayer`, it picks the closest one as the **focus**. It uses a query instead of trigger callbacks because the player body has several colliders, and trigger callbacks would arrive twice. Raises `GameEvents.InteractionFocusChanged(this, focus)`. On `InteractPressed`, calls `focus.Interact(context)`.
+- `CameraFollow` (`GameChangers.CameraRig`, on Main Camera): follows one `Transform target` in `LateUpdate` with `SmoothDamp`, clamped so the view never leaves `roomBounds` (a serialized world-space `Rect`). On an axis where the room is smaller than the view, it centers on the room.
 
 ### 5.5 Interaction
 
@@ -168,6 +171,8 @@ Why static C# events and not ScriptableObject event channels: SO channels need m
 - Concrete interactables: `TaskStation` (Now only), `TimeTravelSpot` (Now + Future), `SubmitDoor` (Now only).
 
 ### 5.6 Run model (pure logic, no MonoBehaviour)
+
+Namespace `GameChangers.Model`. Not `GameChangers.Run`: a namespace with the same name as the `Run` class breaks compilation (CS0118).
 
 ```
 ConsequenceDefinition : ScriptableObject   e.g. "RoomOnFire", "LaptopsCharged"
@@ -353,7 +358,7 @@ Adding an event = add it to this table first.
 
 - `InputReader` is per player and passed through `InteractionContext`. Nothing finds "the" player.
 - `InteractionFocusChanged` carries the interactor, so prompts can become per-player.
-- The camera is static and the room fits one screen, so a second player needs no camera work.
+- `CameraFollow` follows one target. Co-op would follow the midpoint of both players (or zoom out). Not built.
 - Not done now: a join flow, `PlayerInputManager`, and a "both players at the station" rule.
 
 ## 11. Known risks and assumptions
