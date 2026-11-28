@@ -253,6 +253,7 @@ New mini-game = new `TaskPopupBase` subclass + prefab. Nothing else changes.
 - Several views can be active at once. That gives stacking: fire + wrecked room together.
 - The "default Future" room = the Future sprites that have no `ConsequenceView`.
 - The NPC's Future look (exhausted, crying) is also a `ConsequenceView`.
+- `TaskUnsetView`: shows its targets while a task has no choice yet (the station's default Future look). Same holder + child-targets rule as `ConsequenceView`.
 - v3 zone rule: each station's views touch only its own screen zone (IDEA §10.1). Station 3 owns the NPC's look. So any 3 views can stack.
 - `ComboView` `STRETCH` (IDEA §10.3): like `ConsequenceView`, but takes `ConsequenceDefinition[] requiresAll`. Shows an ending cue (butterfly on the window) only when the whole record is set.
 
