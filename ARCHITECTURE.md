@@ -53,7 +53,8 @@ Game-Changers/                      repo root (Codex working directory)
 │  │  ├─ CameraRig/           CameraFollow
       │  │  ├─ Interaction/         Interactable, InteractionContext, InteractionPrompt
       │  │  ├─ Tasks/               TaskStation, TaskPopupHost, TaskPopupBase
-      │  │  │  └─ Popups/           SocketTaskPopup, ChoiceListPopup (one file per mini-game)
+      │  │  │  ├─ Popups/           SocketTaskPopup, ChoiceListPopup, ChallengePopup
+      │  │  │  └─ Challenges/       MashMeter, KeySequenceModel, TimingNeedle, ChargeGauge (pure logic) + settings types
       │  │  ├─ TimeTravel/          TimeLayer, TimeTravelSystem, TimeTravelSpot, RoomLayerSwitcher
       │  │  ├─ Future/              ConsequenceView, ComboView (stretch)
       │  │  ├─ Endings/             EndingDefinition, EndingEvaluator, EndingProgress, SubmitDoor, EndingScreen
@@ -230,9 +231,18 @@ Example run: the seed shuffles `ChargeLaptops` so that "Top socket" → `RoomOnF
   A popup knows nothing about `Run`, the Future, or endings. It only turns input into an option index.
 - `SocketTaskPopup` (slice): Navigate up/down selects the top or bottom socket. Submit = "plug in" → `Completed(index)`. Cancel → `Cancelled`.
 - v3: `SocketTaskPopup` takes 3 sockets. Its label and highlight arrays are sized by `task.OptionCount`; ↑/↓ moves one step and clamps (no wrap).
-- v3: `ChoiceListPopup`, a generic vertical list of `task.OptionCount` buttons. Used by the AI station and the AC remote unless they get their own mini-game (IDEA Q36, Q37).
+- v3: `ChoiceListPopup`, a generic vertical list of `task.OptionCount` buttons. The AI station and the AC dial use `ChallengePopup` (below) and fall back to this list if their challenges are cut.
 
 New mini-game = new `TaskPopupBase` subclass + prefab. Nothing else changes.
+
+**Effort challenges** (IDEA §8.7, decided 2026-11-28):
+
+- A challenge turns effort into a commit. It never picks the outcome by skill. Success → `Complete(option)`. Fail or Esc → the popup returns to its list, or `Cancel()` from the list. Nothing else changes.
+- `ChallengePopup : TaskPopupBase`: phase 1 is the option list. Phase 2 runs the challenge configured for the chosen option. If the chosen option is already `CurrentChoice`, or has no challenge, it completes at once.
+- Challenge settings are data on the popup prefab: `OptionChallenge[]` (one entry per option; `ChallengeKind` None / Mash / KeySequence / later Timing). Code branches on `ChallengeKind`, never on a task or asset.
+- Challenge logic is pure C# with EditMode tests: `MashMeter`, `KeySequenceModel` (Step 12b), `TimingNeedle` (12c), `ChargeGauge` (13b). They use `System.Random`, never `UnityEngine.Random`.
+- A challenge popup stays sealed (rule 6): it reads input only through `TaskPopupBase` hooks. Hold/Charge needs a release hook: Step 13b adds `InputReader.SubmitReleased` + `SubmitHeld` and a matching `TaskPopupBase.OnSubmitReleased` hook.
+- `ChoiceListPopup` stays as the no-challenge fallback for any station.
 
 ### 5.8 Time travel
 

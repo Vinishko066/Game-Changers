@@ -131,7 +131,8 @@ namespace GameChangers.EditorTools
                 EndingTone.Bad, "End_IV_LoseWellFed", powerOut, roomTrashed, roomHot);
             var beatenUp = Ending(plan, "BeatenUp", "beaten_up", "Get Beaten Up",
                 "\"I don't want to talk about what happened here. There's a shoe print on the ceiling, my laptop is in three different locations, and I think someone is still looking for me. At least the presentation is over.\"",
-                EndingTone.Bad, "End_V_BeatenUp", roomOnFire, roomTrashed, roomHot);
+                EndingTone.Bad, "End_V_BeatenUp", new[] { roomOnFire, roomTrashed, roomHot },
+                source: null, artOverridePath: "Assets/GraphicsMagi/ThisIsFine.png");
             var basicLose = Ending(plan, "BasicLose", "basic_lose", "Lose the Hackathon",
                 string.Empty,
                 EndingTone.Bad, "End_VI_BasicLose");
@@ -179,7 +180,8 @@ namespace GameChangers.EditorTools
             Ending(plan, name, id, title, body, tone, artName, requires, null);
 
         private static EndingDefinition Ending(BuildPlan plan, string name, string id, string title,
-            string body, EndingTone tone, string artName, ConsequenceDefinition[] requires, EndingDefinition source)
+            string body, EndingTone tone, string artName, ConsequenceDefinition[] requires, EndingDefinition source,
+            string artOverridePath = null)
         {
             return plan.Define<EndingDefinition>($"{DataRoot}/Endings/{name}.asset", id, fields =>
             {
@@ -188,7 +190,7 @@ namespace GameChangers.EditorTools
                 fields.Set("tone", (int)tone, p => p.intValue, (p, value) => p.intValue = value);
                 fields.References("requiresAll", requires);
                 fields.References("forbids");
-                fields.SetEndingArt(artName);
+                fields.SetEndingArt(artName, artOverridePath);
             }, source);
         }
 
@@ -407,9 +409,11 @@ namespace GameChangers.EditorTools
             public void References(string field, params Object[] values) =>
                 SetArray(field, values, p => p.objectReferenceValue, (p, next) => p.objectReferenceValue = next);
 
-            public void SetEndingArt(string artName)
+            public void SetEndingArt(string artName, string artOverridePath)
             {
-                var art = AssetDatabase.LoadAssetAtPath<Sprite>($"{EndingArtRoot}{artName}.png");
+                var art = string.IsNullOrEmpty(artOverridePath) ? null : AssetDatabase.LoadAssetAtPath<Sprite>(artOverridePath);
+                if (!art)
+                    art = AssetDatabase.LoadAssetAtPath<Sprite>($"{EndingArtRoot}{artName}.png");
                 if (art)
                 {
                     Reference("art", art);

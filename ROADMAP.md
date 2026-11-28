@@ -120,10 +120,37 @@ Built on assumptions until the team answers: Q30-Q33 in `CLAUDE.md`. Steps 11 an
   - [ ] EditMode tests green
 
 ### [ ] Step 12: Station 2, "AI / Server"
-- **Codex builds:** `ChoiceListPopup` (generic vertical list, `task.OptionCount` entries). A mash mini-game only if Q36 asks for it.
+- **Codex builds:** `ChoiceListPopup` (generic vertical list, `task.OptionCount` entries). Mini-games are in Steps 12b, 12c and 13b.
 - **Editor setup:** consequences `AiDrankWater`, `RoomTrashed`. Task `BuildProject` (fixed mapping). Station on the server rack. Future views: steam + empty cooler + dead plant / trashed room props.
 - **Done when:**
   - [ ] the station works like the socket; its Future layer stacks with any socket outcome without overlap
+
+### [ ] Step 12b: Station 2 challenges (Mash + Key Sequence)
+- **Brief:** `wave3/C01.md`. Design: IDEA §8.7, ARCHITECTURE §5.7.
+- **Codex builds:** `ChallengePopup` (option list, then the challenge for the chosen option; skips the challenge when the option is already set), pure `MashMeter` and `KeySequenceModel` with EditMode tests, settings types. No `InputReader` change.
+- **Editor setup:** a `ChallengePopup` prefab (copy of `AiChoicePopup` plus a mash bar and 4 arrow slots) set as the popup of `BuildProject`.
+- **Done when:**
+  - [ ] "Code it myself" needs a mash to fill the bar, and the bar drains if you stop
+  - [ ] "Prompt the AI" needs the 4-key sequence, and a wrong key resets it
+  - [ ] Esc in a challenge returns to the list. Esc in the list closes with no change
+  - [ ] picking the option that is already set completes at once
+  - [ ] EditMode tests green
+
+### [ ] Step 12c: Station 1 challenge (Timing Bar)
+- **Codex builds:** `TimingNeedle` (pure, with tests), `ChallengeKind.Timing` in `ChallengePopup`.
+- **Editor setup:** the socket popup becomes a `ChallengePopup` with a timing bar (green zone about 25%).
+- **Done when:**
+  - [ ] a hit plugs in, a miss resets the needle, and the socket outcomes still match F1
+  - [ ] EditMode tests green
+
+### [ ] Step 13b: Station 3 challenge (Charge & Release dial)
+- **Codex builds:** `InputReader.SubmitReleased` + `SubmitHeld`, `TaskPopupBase.OnSubmitReleased`, `ChargeGauge` (pure, with tests), a selector challenge in `ChallengePopup`.
+- **Editor setup:** the AC popup with a dial gauge and 3 labeled zones.
+- **Done when:**
+  - [ ] hold E: the gauge rises and the zone label follows it. Release locks Cold / Off / Hot
+  - [ ] a quick tap = Cold, a mid hold = Off, a long hold = Hot
+  - [ ] EditMode tests green
+- **Cut order if late:** 13b first (use the plain list), then 12c, then the Key Sequence. Mash stays.
 
 ### [ ] Step 13: Station 3, "Room temperature" (AC remote)
 - **Codex builds:** nothing new if `ChoiceListPopup` fits (a remote skin is just a prefab).
@@ -182,6 +209,7 @@ Built on assumptions until the team answers: Q30-Q33 in `CLAUDE.md`. Steps 11 an
 
 Newest first. One line per finished step: date, step, note.
 
+- 2026-11-28: Effort challenges decided (IDEA §8.7): Mash + Key Sequence on Station 2, Timing on Station 1, Charge & Release on Station 3. Steps 12b, 12c, 13b added.
 - 2026-11-28: Wave 2 added the smaller room, shared collisions, flavor interactions, and an optional whiteboard. Ending source and art are pending.
 - 2026-11-28: Docs v1.2: v3 diagram (3/2/3 options, 6 endings). Milestone 2 re-planned; M3 steps renumbered 16-18.
 - 2026-11-28: Step 9 done. Full loop playable in the editor. 24 EditMode tests.

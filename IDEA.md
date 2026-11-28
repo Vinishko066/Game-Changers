@@ -159,7 +159,7 @@ The real state machine is in ARCHITECTURE §5.11. Player view:
 - Each station has a small physical interaction (pick a socket, press a button on a remote).
 - Order does not matter. Any station can be done first.
 - The player can come back and change a choice any time before submitting (ARCHITECTURE D1).
-- Can the player fail a station's interaction (not mash fast enough)? `TBD(Q16)`
+- A station may have an **effort challenge** (mash, key sequence, timing, hold). A challenge only gates the commit. It never decides the outcome by skill, and a failed or abandoned challenge changes nothing. See §8.7. (Answers Q16, decided 2026-11-28.)
 
 ### 8.2 Opening a station
 
@@ -171,7 +171,7 @@ The real state machine is in ARCHITECTURE §5.11. Player view:
 ### 8.3 Station 1: Outlet / Power
 
 - Object: a wall outlet with **3 sockets**, top, middle and bottom. A laptop charger hangs next to it.
-- Pop-up: the outlet, close up. ↑/↓ picks a socket. E plugs the charger in. A click, nothing else.
+- Pop-up: the outlet, close up. ↑/↓ picks a socket. E starts a **Timing Bar** check (§8.7). A hit plugs the charger in. A click, nothing else.
 - Each socket gives one of 3 outcomes. **Which socket gives which outcome is shuffled every run** `ASSUMED(Q32)`.
 
 | ID | Outcome | What it means | Future shows |
@@ -185,7 +185,7 @@ The real state machine is in ARCHITECTURE §5.11. Player view:
 ### 8.4 Station 2: AI / Server
 
 - Object: the server rack (with a water cooler beside it). The choice: how do we build the project?
-- Pop-up: a laptop screen with 2 buttons, "Prompt the AI" and "Code it myself". Mini-game for "by hand" (e.g. mash X): `TBD(Q36)`
+- Pop-up: a laptop screen with 2 buttons, "Prompt the AI" and "Code it myself". Each option has an effort challenge (§8.7): "Prompt the AI" = **Key Sequence** (type the prompt), "Code it myself" = **Button Mashing**. (Answers Q36, decided 2026-11-28.)
 - Fixed mapping. The labels say what they do.
 
 | ID | Option | Cause | Future shows |
@@ -195,8 +195,8 @@ The real state machine is in ARCHITECTURE §5.11. Player view:
 
 ### 8.5 Station 3: 24h deadline / Room temperature
 
-- Object: the AC unit on the wall. The player uses the remote on the desk. `TBD(Q37)`
-- Pop-up: the remote. 3 buttons: Cold, Hot, Off (snowflake, sun, power icons). ↑/↓ (or ←/→) picks, E presses.
+- Object: the AC unit on the wall. The player uses a dial on the AC (the remote may stay a prop). The dial is a **Charge & Release** gauge (§8.7). `ASSUMED(Q37)`
+- Pop-up: the dial. Hold E and the gauge runs Cold → Off → Hot. The zone under the needle is labeled live. Release locks it. A plain 3-button list is the fallback (`ChoiceListPopup`).
 - Fixed mapping `ASSUMED(Q32)`.
 - Why it matters (the "24h deadline" link) `ASSUMED(Q39)`: cold keeps you awake for the deadline and keeps the AI server cool. Hot makes you sleepy. Off makes the room stuffy, so someone opens the window.
 
@@ -219,7 +219,37 @@ Pick one line with ↑/↓. The whiteboard is optional, can stay blank when you 
 | 5 | It works on my machine | It works on my machine<br>(the machine is gone) |
 | 6 | Hire us pls | Hire us pls<br>UPDATE: no |
 
-### 8.7 Earlier task ideas `REFERENCE`
+### 8.7 Effort challenges (mini-games)
+
+Decided 2026-11-28. A challenge is a short skill check inside a station pop-up.
+
+**Rule: a challenge gates the commit. It never picks the outcome by skill.**
+
+```
+pick option --> (challenge for THAT option, if any)
+                  success --> Completed(option)   --> choice saved
+                  fail/Esc --> back to the list   --> nothing changes
+```
+
+- No timer and no hard fail. The player can retry as often as they want.
+- Re-picking the option that is already set skips the challenge. Otherwise every change would repeat it.
+- Esc inside a challenge goes back to the option list. Esc in the list closes the pop-up.
+- A challenge takes about 2-5 seconds, so a run stays 3-6 minutes.
+- Challenges are skill/execution only. They never read the narrative, the Future or the ending rules.
+
+| Station | Option | Challenge | Rules (starting values, tune in play) |
+|---|---|---|---|
+| 1 Outlet | each socket | **Timing Bar** | A needle ping-pongs across a bar. E inside the green zone (about 25% wide) = plug in. 1 hit. A miss resets the needle and shows sparks. The socket's outcome never depends on the hit. |
+| 2 AI | 4 Prompt the AI | **Key Sequence** | 4 random arrow keys (WASD or arrows). A correct key turns green. A wrong key turns red and resets the sequence. Diagonals are ignored. |
+| 2 AI | 5 Code it myself | **Button Mashing** | Mash E. +8% per press, -25% per second of decay. Full bar = done. About 5 presses/s fills it in about 5 s. 3 presses/s or fewer never fills. |
+| 3 AC | the dial (selector) | **Charge & Release** | Hold E: the gauge rises 0 → 100% in about 2.5 s. 3 equal zones: Cold, Off, Hot. Release locks the zone under the needle. Any release is valid, so there is no fail state. |
+
+- Balance: the Mash is slower than the Sequence, so "AI" stays slightly easier. Ending I and the secret ending III both need AI. Keep the Mash short.
+- Hardware `STRETCH`: an arcade button = the Mash input. The potentiometer = the AC dial.
+- Build order: ROADMAP Steps 12b, 12c, 13b. Cut order if late: Charge & Release (fall back to the plain list), then Timing, then Sequence. Mash stays.
+- Flavor mini-games (coffee, bug fix) are **not** planned.
+
+### 8.8 Earlier task ideas `REFERENCE`
 
 Replaced by the v3 stations. Kept as a source of mini-games.
 
@@ -323,10 +353,12 @@ Each ending shows an illustration, a title, any body text supplied by the source
 | II | Illustration in `image6.png` | Win without AI, get a job | "Wait... we actually did it? No AI, no shortcuts, just pure human suffering. Look at that! The project works! And someone left a job offer on the desk. Finally, my questionable life decisions are paying off." | `End_II_WinGetJob.png` | Confetti |
 | III | Illustration in `image2.png` | Butterfly + Tornado | "Okay... why is there a tornado in our room? And why is that butterfly just casually flying around like it pays rent here? I swear this place was normal five minutes ago. Actually, no. I don't think it ever was." | `End_III_ButterflyTornado.png` | Secret badge. Screen shake |
 | IV | Illustration in `image5.png` | Lose, but well-fed | "Well... the project is dead. The deadline is gone. I don't even know what day it is. But look at all this food! Honestly, I may have lost the hackathon, but I have never eaten this well in my life." | `End_IV_LoseWellFed.png` | "Try again" |
-| V | Illustration in `image3.png` | Get Beaten Up | "I don't want to talk about what happened here. There's a shoe print on the ceiling, my laptop is in three different locations, and I think someone is still looking for me. At least the presentation is over." | `End_V_BeatenUp.png` | "Try again". Screen shake |
+| V | A student sits in the burning room saying "This is fine." | Get Beaten Up | "I don't want to talk about what happened here. There's a shoe print on the ceiling, my laptop is in three different locations, and I think someone is still looking for me. At least the presentation is over." | `ThisIsFine.png` | "Try again". Screen shake |
 | VI | Illustration in `image1.png` | Lose the Hackathon | — | `End_VI_BasicLose.png` | "Try again" |
 
 Source: ENDINGS.docx (2026-11-28). Newest source wins.
+
+Ending V uses the later `ThisIsFine.png` illustration supplied for that ending.
 
 ### 9.7 End screen and replay
 
