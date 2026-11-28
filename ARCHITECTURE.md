@@ -40,6 +40,7 @@ v1.2: content follows the v3 diagram (3 stations with 3/2/3 options, 6 endings).
 ```
 Game-Changers/                      repo root (Codex working directory)
 ├─ AGENTS.md  ARCHITECTURE.md  ROADMAP.md  IDEA.md
+├─ tools/placeholders/              placeholder PNG generator (Python, stdlib only)
 └─ Hackathon2026/                   Unity project
    └─ Assets/
       ├─ _Game/                     everything we own lives here
@@ -59,6 +60,7 @@ Game-Changers/                      repo root (Codex working directory)
       │  │  ├─ Flow/                GameFlowState, GameFlowController
       │  │  ├─ UI/                  ScreenFader, ConfirmDialog (generic widgets only)
       │  │  └─ DebugTools/          DebugOverlay
+      │  ├─ Editor/                 GameChangers.Editor.asmdef: editor-only tools (namespace GameChangers.EditorTools)
       │  ├─ Tests/
       │  │  └─ EditMode/            GameChangers.Tests.EditMode.asmdef + tests
       │  ├─ Data/                   ScriptableObject assets (created in the editor)
@@ -66,12 +68,15 @@ Game-Changers/                      repo root (Codex working directory)
       │  │  ├─ Tasks/  Consequences/  Endings/
       │  ├─ Input/                  GameControls.inputactions
       │  ├─ Prefabs/                Player/  Interactables/  Popups/  UI/
-      │  ├─ Art/                    Sprites/{Characters,Now,Future,UI}  Audio/
+      │  ├─ Art/
+      │  │  ├─ Audio/
+      │  │  └─ Sprites/             Characters/  Now/  Future/  UI/
+      │  │     └─ Placeholders/V3/  generated placeholder sprites (swap = replace the PNG, keep the .meta)
       │  └─ Scenes/                 Main.unity
       └─ (sandbox folders, untouched)
 ```
 
-Namespaces match folders: `GameChangers.Core`, `GameChangers.Model`, `GameChangers.Input`, `GameChangers.Player`, `GameChangers.CameraRig`, `GameChangers.Interaction`, `GameChangers.Tasks`, `GameChangers.TimeTravel`, `GameChangers.Future`, `GameChangers.Endings`, `GameChangers.Flow`, `GameChangers.UI`, `GameChangers.DebugTools`.
+Namespaces match folders: `GameChangers.Core`, `GameChangers.Model`, `GameChangers.Input`, `GameChangers.Player`, `GameChangers.CameraRig`, `GameChangers.Interaction`, `GameChangers.Tasks`, `GameChangers.TimeTravel`, `GameChangers.Future`, `GameChangers.Endings`, `GameChangers.Flow`, `GameChangers.UI`, `GameChangers.DebugTools`, `GameChangers.EditorTools` (editor only).
 
 ## 4. Scene layout (`Main.unity`)
 
