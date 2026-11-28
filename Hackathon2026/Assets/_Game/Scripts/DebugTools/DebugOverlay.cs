@@ -4,6 +4,7 @@ using GameChangers.Core;
 using GameChangers.Endings;
 using GameChangers.Input;
 using GameChangers.Model;
+using GameChangers.Tasks;
 using UnityEngine;
 
 namespace GameChangers.DebugTools
@@ -14,6 +15,8 @@ namespace GameChangers.DebugTools
         private const float MaxWidth = 760f;
 
         [SerializeField] private InputReader input;
+        [SerializeField] private LocalPlayers players;
+        [SerializeField] private TaskPopupHost popupHost;
 
         private bool visible;
         private GUIStyle labelStyle;
@@ -87,13 +90,18 @@ namespace GameChangers.DebugTools
             GUILayout.EndArea();
         }
 
-        private static string BuildText()
+        private string BuildText()
         {
             if (!GameContext.IsReady)
                 return "Run not initialized";
 
             var run = GameContext.Run;
             var text = new StringBuilder().Append("Seed: ").Append(run.Setup.Seed).AppendLine();
+            text.AppendLine(players && players.IsCoop ? "Mode: Co-op" : "Mode: Single Player");
+            text.Append("P1: ").Append(input.DeviceLabel);
+            if (players && players.Second) text.Append("  P2: ").Append(players.Second.DeviceLabel);
+            text.AppendLine();
+            text.Append("Stations: ").AppendLine(popupHost && popupHost.IsOpen ? popupHost.DescribePopups() : "—");
             var travel = GameContext.TimeTravel;
             text.Append("Time: ").Append(travel ? travel.CurrentLayer.ToString() : "—");
             if (travel && travel.IsTraveling)

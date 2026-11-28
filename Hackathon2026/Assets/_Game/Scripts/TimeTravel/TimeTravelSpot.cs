@@ -5,6 +5,15 @@ namespace GameChangers.TimeTravel
 {
     public sealed class TimeTravelSpot : Interactable
     {
+        public override string PromptText
+        {
+            get
+            {
+                var travel = GameContext.TimeTravel;
+                return travel && !string.IsNullOrEmpty(travel.BlockedReason) ? travel.BlockedReason : base.PromptText;
+            }
+        }
+
         public override bool CanInteract(TimeLayer layer)
         {
             var travel = GameContext.TimeTravel;

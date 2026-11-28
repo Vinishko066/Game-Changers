@@ -194,9 +194,16 @@ Built on assumptions until the team answers: Q30-Q33 in `CLAUDE.md`. Steps 11 an
 
 ---
 
-## Milestone 4: Stretch (only if time remains)
+## Milestone 4: Local co-op
 
-- [ ] Co-op: 2 players, `PlayerInputManager`, "both at the station" rule (see ARCHITECTURE §10)
+- [ ] Phase 1: Mode selection, device pairing, shared camera, per-player popups, shared travel, and door attendance.
+- [ ] Phase 2: Co-op-only countdowns, in-place retries, and longer key sequences.
+- [ ] Phase 3: Required parallel helpers, one active station session, and a single team commit.
+
+---
+
+## Milestone 5: Stretch (only if time remains)
+
 - [ ] Arduino controller (Leonardo/Pro Micro as an HID gamepad = no code; Uno = serial bridge)
 - [ ] A code visible only in the Future, used in the Now (safe)
 - [ ] Ending foreshadowing in the Future (`ComboView`, IDEA §10.3)
@@ -209,6 +216,10 @@ Built on assumptions until the team answers: Q30-Q33 in `CLAUDE.md`. Steps 11 an
 
 Newest first. One line per finished step: date, step, note.
 
+- 2026-11-28: C04 Phase 2 co-op countdowns, fresh retries, and five-arrow sequences verified.
+- 2026-11-28: C04 Phase 1 local co-op foundation verified in Main with keyboard and virtual gamepad.
+
+- 2026-11-28: Steps 12b, 12c, 13b built by Codex (waves C01-C03). 154 EditMode + 20 PlayMode tests pass; Codex proved all 3 stations in Play Mode. Boxes stay unticked until a human plays them.
 - 2026-11-28: Effort challenges decided (IDEA §8.7): Mash + Key Sequence on Station 2, Timing on Station 1, Charge & Release on Station 3. Steps 12b, 12c, 13b added.
 - 2026-11-28: Wave 2 added the smaller room, shared collisions, flavor interactions, and an optional whiteboard. Ending source and art are pending.
 - 2026-11-28: Docs v1.2: v3 diagram (3/2/3 options, 6 endings). Milestone 2 re-planned; M3 steps renumbered 16-18.

@@ -63,7 +63,7 @@ namespace GameChangers.Tasks.Popups
                 optionLabels[index].gameObject.SetActive(hasOption);
             }
 
-            hint.text = hintText;
+            hint.text = FormatControls(hintText);
             int current = CurrentChoice.GetValueOrDefault();
             selected = current >= 0 && current < optionCount ? current : 0;
             RefreshHighlights();

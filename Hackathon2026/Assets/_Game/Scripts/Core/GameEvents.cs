@@ -12,11 +12,10 @@ namespace GameChangers.Core
 {
     public static class GameEvents
     {
-        public static event Action<InputMode> InputModeChanged;
         public static event Action<PlayerInteractor, Interactable> InteractionFocusChanged;
         public static event Action<Interactable, string> FlavorLineShown;
-        public static event Action<TaskDefinition> PopupOpened;
-        public static event Action<TaskDefinition> PopupClosed;
+        public static event Action<TaskDefinition, InputReader> PopupOpened;
+        public static event Action<TaskDefinition, InputReader> PopupClosed;
         public static event Action<TaskDefinition, int> ChoiceChanged;
         public static event Action<GameFlowState> FlowStateChanged;
         public static event Action<TimeLayer> TravelStarted;
@@ -25,19 +24,14 @@ namespace GameChangers.Core
         public static event Action<InputReader> SubmitRequested;
         public static event Action<EndingDefinition> EndingReached;
 
-        public static void RaiseInputModeChanged(InputMode mode)
-        {
-            InputModeChanged?.Invoke(mode);
-        }
-
         public static void RaiseInteractionFocusChanged(PlayerInteractor player, Interactable focus)
         {
             InteractionFocusChanged?.Invoke(player, focus);
         }
 
-        public static void RaisePopupOpened(TaskDefinition task) => PopupOpened?.Invoke(task);
+        public static void RaisePopupOpened(TaskDefinition task, InputReader input) => PopupOpened?.Invoke(task, input);
         public static void RaiseFlavorLineShown(Interactable source, string line) => FlavorLineShown?.Invoke(source, line);
-        public static void RaisePopupClosed(TaskDefinition task) => PopupClosed?.Invoke(task);
+        public static void RaisePopupClosed(TaskDefinition task, InputReader input) => PopupClosed?.Invoke(task, input);
         public static void RaiseChoiceChanged(TaskDefinition task, int option) => ChoiceChanged?.Invoke(task, option);
         public static void RaiseFlowStateChanged(GameFlowState state) => FlowStateChanged?.Invoke(state);
         public static void RaiseTravelStarted(TimeLayer target) => TravelStarted?.Invoke(target);
@@ -50,7 +44,6 @@ namespace GameChangers.Core
         private static void Reset()
         {
             // Clear every future event here because domain reload may be disabled.
-            InputModeChanged = null;
             InteractionFocusChanged = null;
             FlavorLineShown = null;
             PopupOpened = null;

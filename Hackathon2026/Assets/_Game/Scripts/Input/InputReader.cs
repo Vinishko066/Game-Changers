@@ -37,12 +37,17 @@ namespace GameChangers.Input
         private Vector2 previousNavigation;
 
         public InputMode Mode { get; private set; }
-        public Vector2 Move => Mode == InputMode.Gameplay ? moveAction.ReadValue<Vector2>() : Vector2.zero;
-        public Vector2 Navigate => Mode == InputMode.UI ? navigateAction.ReadValue<Vector2>() : Vector2.zero;
+        public int PlayerNumber => playerInput ? playerInput.playerIndex + 1 : 1;
+        public string InteractKey => playerInput && playerInput.currentControlScheme == "Gamepad" ? "A" : "E";
+        public string DeviceLabel => playerInput && playerInput.devices.Count > 0 ? playerInput.devices[0].displayName : "Disconnected";
+        public Vector2 Move => Mode == InputMode.Gameplay && playerInput.devices.Count > 0 ? previousMove : Vector2.zero;
+        public Vector2 Navigate => Mode == InputMode.UI ? previousNavigation : Vector2.zero;
+        public bool SubmitHeld => Mode == InputMode.UI && submitAction != null && submitAction.IsPressed();
 
         public event Action InteractPressed;
         public event Action<Vector2> NavigatePerformed;
         public event Action SubmitPressed;
+        public event Action SubmitReleased;
         public event Action CancelPressed;
         public event Action ToggleOverlayPressed;
         public event Action ResetProgressPressed;
@@ -89,10 +94,10 @@ namespace GameChangers.Input
             navigateAction.performed += OnNavigate;
             navigateAction.canceled += OnNavigateCanceled;
             submitAction.performed += OnSubmit;
+            submitAction.canceled += OnSubmitReleased;
             cancelAction.performed += OnCancel;
             toggleOverlayAction.performed += OnToggleOverlay;
             resetProgressAction.performed += OnResetProgress;
-            GameEvents.InputModeChanged += SetMode;
 
             SetMode(initialMode);
             if (Debug.isDebugBuild)
@@ -104,13 +109,13 @@ namespace GameChangers.Input
             if (resetProgressAction == null)
                 return;
 
-            GameEvents.InputModeChanged -= SetMode;
             moveAction.performed -= OnMoveChanged;
             moveAction.canceled -= OnMoveChanged;
             interactAction.performed -= OnInteract;
             navigateAction.performed -= OnNavigate;
             navigateAction.canceled -= OnNavigateCanceled;
             submitAction.performed -= OnSubmit;
+            submitAction.canceled -= OnSubmitReleased;
             cancelAction.performed -= OnCancel;
             toggleOverlayAction.performed -= OnToggleOverlay;
             resetProgressAction.performed -= OnResetProgress;
@@ -181,6 +186,9 @@ namespace GameChangers.Input
 
         private void OnSubmit(InputAction.CallbackContext context) =>
             RaisePressed(SubmitPressed, nameof(SubmitPressed));
+
+        private void OnSubmitReleased(InputAction.CallbackContext context) =>
+            RaisePressed(SubmitReleased, nameof(SubmitReleased));
 
         private void OnCancel(InputAction.CallbackContext context) =>
             RaisePressed(CancelPressed, nameof(CancelPressed));

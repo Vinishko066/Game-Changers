@@ -19,7 +19,10 @@ namespace GameChangers.UI
             "WASD / Arrows: move    E: interact\nNap on the pink beanbag to see the future.\nSubmit your project at the door.";
 
         private InputReader input;
+        private LocalPlayers players;
         private Action onStart;
+        private bool coopSelected;
+        private bool waiting;
 
         private void Awake()
         {
@@ -35,7 +38,7 @@ namespace GameChangers.UI
             root.SetActive(false);
         }
 
-        public void Show(InputReader input, Action onStart)
+        public void Show(InputReader input, LocalPlayers players, Action onStart)
         {
             if (!isActiveAndEnabled || this.onStart != null)
                 return;
@@ -44,15 +47,81 @@ namespace GameChangers.UI
 
             this.onStart = onStart ?? throw new ArgumentNullException(nameof(onStart));
             this.input = input;
+            this.players = players;
+            coopSelected = false;
+            waiting = false;
             title.text = titleText;
             premise.text = premiseText;
             controls.text = controlsText;
-            hint.text = "Press E to start";
             root.SetActive(true);
             input.SubmitPressed += Submit;
+            input.NavigatePerformed += Navigate;
+            input.CancelPressed += Back;
+            if (players)
+            {
+                players.MenuSubmit += GamepadSubmit;
+                players.MenuNavigate += Navigate;
+                players.MenuCancel += Back;
+                players.DevicesChanged += Refresh;
+                players.BeginMenu();
+            }
+            Refresh();
         }
 
         private void Submit()
+        {
+            if (waiting)
+                return;
+            if (players && coopSelected)
+            {
+                waiting = true;
+                Refresh();
+            }
+            else
+                Finish();
+        }
+
+        private void GamepadSubmit()
+        {
+            if (!waiting)
+                Submit();
+            else if (players.JoinFromMenu())
+                Finish();
+        }
+
+        private void Navigate(Vector2 direction)
+        {
+            if (waiting || direction == Vector2.zero)
+                return;
+            coopSelected = Mathf.Abs(direction.y) >= Mathf.Abs(direction.x) ? direction.y < 0f : direction.x > 0f;
+            Refresh();
+        }
+
+        private void Back()
+        {
+            if (!waiting)
+                return;
+            waiting = false;
+            Refresh();
+        }
+
+        private void Refresh()
+        {
+            if (!players)
+            {
+                hint.text = "Press E to start";
+                return;
+            }
+            controls.text = waiting ? controlsText :
+                $"{(coopSelected ? "  " : "› ")}Single Player\n{(coopSelected ? "› " : "  ")}Co-op";
+            if (waiting)
+                hint.text = players.HasGamepad ? "Player 2: press A on a controller    Esc / B back" :
+                    "Connect a controller    Esc / B back";
+            else
+                hint.text = "↑/↓ choose    E / A confirm";
+        }
+
+        private void Finish()
         {
             var callback = onStart;
             Hide();
@@ -64,9 +133,22 @@ namespace GameChangers.UI
         private void Hide()
         {
             if (input)
+            {
                 input.SubmitPressed -= Submit;
+                input.NavigatePerformed -= Navigate;
+                input.CancelPressed -= Back;
+            }
+            if (players)
+            {
+                players.MenuSubmit -= GamepadSubmit;
+                players.MenuNavigate -= Navigate;
+                players.MenuCancel -= Back;
+                players.DevicesChanged -= Refresh;
+                players.EndMenu();
+            }
 
             input = null;
+            players = null;
             onStart = null;
             if (root)
                 root.SetActive(false);

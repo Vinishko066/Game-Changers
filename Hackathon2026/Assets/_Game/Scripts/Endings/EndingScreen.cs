@@ -48,7 +48,8 @@ namespace GameChangers.Endings
             title.text = ending.Title;
             body.text = ending.Body;
             progress.text = $"You found {found} of {total} endings";
-            hint.text = ending.Tone == EndingTone.Bad ? "Try again: press E" : "Press E to play again";
+            hint.text = ending.Tone == EndingTone.Bad ? $"Try again: press {input.InteractKey}" :
+                $"Press {input.InteractKey} to play again";
             root.SetActive(true);
             input.SubmitPressed += Continue;
         }

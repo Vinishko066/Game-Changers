@@ -42,7 +42,8 @@ namespace GameChangers.UI
             this.input = input;
             yesSelected = false;
             message.text = text;
-            hint.text = "←/→ choose    E confirm    Esc cancel";
+            hint.text = input.InteractKey == "A" ? "←/→ choose    A confirm    B cancel" :
+                "←/→ choose    E confirm    Esc cancel";
             RefreshHighlights();
             root.SetActive(true);
             input.NavigatePerformed += Navigate;

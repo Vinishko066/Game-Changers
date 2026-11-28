@@ -231,7 +231,7 @@ pick option --> (challenge for THAT option, if any)
                   fail/Esc --> back to the list   --> nothing changes
 ```
 
-- No timer and no hard fail. The player can retry as often as they want.
+- Single player has no timer. Co-op challenges have a countdown and restart in place with fresh content on expiry. A timeout does not change the run.
 - Re-picking the option that is already set skips the challenge. Otherwise every change would repeat it.
 - Esc inside a challenge goes back to the option list. Esc in the list closes the pop-up.
 - A challenge takes about 2-5 seconds, so a run stays 3-6 minutes.
@@ -240,10 +240,11 @@ pick option --> (challenge for THAT option, if any)
 | Station | Option | Challenge | Rules (starting values, tune in play) |
 |---|---|---|---|
 | 1 Outlet | each socket | **Timing Bar** | A needle ping-pongs across a bar. E inside the green zone (about 25% wide) = plug in. 1 hit. A miss resets the needle and shows sparks. The socket's outcome never depends on the hit. |
-| 2 AI | 4 Prompt the AI | **Key Sequence** | 4 random arrow keys (WASD or arrows). A correct key turns green. A wrong key turns red and resets the sequence. Diagonals are ignored. |
-| 2 AI | 5 Code it myself | **Button Mashing** | Mash E. +8% per press, -25% per second of decay. Full bar = done. About 5 presses/s fills it in about 5 s. 3 presses/s or fewer never fills. |
+| 2 AI | 4 Prompt the AI | **Key Sequence** | Five to eight random arrows, five by default, with no adjacent repeats (WASD, arrows, or gamepad navigate). A correct key turns green. A wrong key turns red and resets the sequence. Diagonals are ignored. |
+| 2 AI | 5 Code it myself | **Button Mashing** | Mash E. +8% per press, -25% per second of decay. Full bar = done. Simulated: 8 presses/s fills it in 2.4 s, 6/s in 4.2 s, 5/s in 6.2 s, 4/s in 13 s, 3/s never. |
 | 3 AC | the dial (selector) | **Charge & Release** | Hold E: the gauge rises 0 → 100% in about 2.5 s. 3 equal zones: Cold, Off, Hot. Release locks the zone under the needle. Any release is valid, so there is no fail state. |
 
+- Mash tuning: the 0.08 / 0.25 starting values have a cliff between 3 and 4 presses/s. A softer alternative is +10% per press and -20% per second: 8/s = 1.6 s, 6/s = 2.3 s, 5/s = 3.2 s, 4/s = 4.8 s, 3/s = 9.3 s, and it never fills only below 2/s. Decide after the first play-test.
 - Balance: the Mash is slower than the Sequence, so "AI" stays slightly easier. Ending I and the secret ending III both need AI. Keep the Mash short.
 - Hardware `STRETCH`: an arcade button = the Mash input. The potentiometer = the AC dial.
 - Build order: ROADMAP Steps 12b, 12c, 13b. Cut order if late: Charge & Release (fall back to the plain list), then Timing, then Sequence. Mash stays.
@@ -443,11 +444,13 @@ When all 3 parts of a special record are set, the Future shows one extra cue:
 - Actions: move, interact, choose an option (↑/↓), confirm, back, and station-specific inputs (e.g. mash).
 - The player controls one hero. The teammate is an NPC.
 
-### 13.2 Two players `STRETCH`
+### 13.2 Local co-op
 
-- 2 players on one screen. 2 controllers.
-- Both must reach the same station to start it.
-- Stations split their input. Example: one picks the socket, the other plugs it in.
+- Both players share one screen, room, time layer, and run. The intro offers Single Player or Co-op. P1 uses a keyboard and P2 joins by pressing A on a gamepad.
+- The camera follows the midpoint of the two players. Each player has their own station input and a color-coded prompt. The mode and pairing carry over when the ending restarts the game.
+- Either player can use the beanbag to take both players to the Future or back. Close any station popup or dialog before traveling.
+- Once the required choices are complete, both players must overlap the door. The player who presses Interact controls confirmation and the ending.
+- Co-op challenges use a visible countdown. Timing and Mash start at 10 seconds. Key Sequence and Charge & Release start at 8 seconds. The next phase adds required helpers.
 
 ### 13.3 Custom hardware `STRETCH`
 
@@ -497,6 +500,8 @@ When all 3 parts of a special record are set, the Future shows one extra cue:
 - What survived into v2: "a code visible only in the Future, used in the Now". `TBD(Q19)`
 
 ## 18. Glossary
+
+- **Local co-op** — Keyboard P1 and gamepad P2 share a screen, room, time layer, and run.
 
 | Term | Meaning here |
 |---|---|

@@ -1,4 +1,5 @@
 using GameChangers.Input;
+using GameChangers.CameraRig;
 using UnityEngine;
 
 namespace GameChangers.Player
@@ -10,6 +11,9 @@ namespace GameChangers.Player
 
         private Rigidbody2D body;
         private InputReader input;
+        private CameraFollow cameraLimit;
+
+        public void SetCameraLimit(CameraFollow sharedCamera) => cameraLimit = sharedCamera;
 
         private void Awake()
         {
@@ -19,7 +23,8 @@ namespace GameChangers.Player
 
         private void FixedUpdate()
         {
-            body.linearVelocity = Vector2.ClampMagnitude(input.Move, 1f) * speed;
+            Vector2 desired = Vector2.ClampMagnitude(input.Move, 1f) * speed;
+            body.linearVelocity = cameraLimit ? cameraLimit.LimitVelocity(body.position, desired) : desired;
         }
     }
 }

@@ -2,6 +2,9 @@
     "name": "GameChangers.Tests.EditMode",
     "references": [
         "GameChangers.Runtime",
+        "Unity.InputSystem",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

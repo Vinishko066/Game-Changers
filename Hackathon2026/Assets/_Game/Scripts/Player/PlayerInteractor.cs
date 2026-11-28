@@ -20,6 +20,8 @@ namespace GameChangers.Player
         private InputReader input;
         private Interactable focus;
 
+        public InputReader Input => input;
+
         private Vector2 QueryOrigin => (Vector2)transform.position + offset;
 
         private void Awake()

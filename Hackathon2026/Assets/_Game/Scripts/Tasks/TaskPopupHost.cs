@@ -1,6 +1,11 @@
+using System.Collections.Generic;
+using System.Linq;
+using System;
 using GameChangers.Core;
 using GameChangers.Input;
 using GameChangers.Model;
+using GameChangers.Tasks.Challenges;
+using GameChangers.Tasks.Popups;
 using UnityEngine;
 
 namespace GameChangers.Tasks
@@ -8,11 +13,43 @@ namespace GameChangers.Tasks
     public sealed class TaskPopupHost : MonoBehaviour
     {
         [SerializeField] private RectTransform popupParent;
+        [SerializeField] private LocalPlayers players;
+        [SerializeField] private bool requireHelper = false;
+        [SerializeField] private CoopHelperPopup helperPopup;
+        [SerializeField] private ChallengeCountdown sharedCountdown;
 
-        private TaskPopupBase popup;
-        private TaskDefinition openTask;
+        private readonly Dictionary<InputReader, TaskPopupBase> popups = new Dictionary<InputReader, TaskPopupBase>();
+        private ActiveSession active;
 
-        public bool IsOpen => popup != null;
+        private sealed class ActiveSession
+        {
+            public readonly TaskDefinition Task;
+            public readonly InputReader Owner;
+            public readonly int? Current;
+            public readonly StationSession Progress;
+            public InputReader Helper { get; set; }
+            public ChallengeCountdown Countdown { get; set; }
+            public KeySequenceModel PreviousOwnerSequence { get; set; }
+            public SequenceDirection? PreviousHelperFirst { get; set; }
+
+            public ActiveSession(TaskDefinition task, InputReader owner, int? current)
+            {
+                Task = task;
+                Owner = owner;
+                Current = current;
+                Progress = new StationSession(current);
+            }
+        }
+
+        public bool IsOpen => popups.Count != 0;
+        public bool RequireHelper => requireHelper;
+        public bool HasPopup(InputReader input) => input && popups.ContainsKey(input);
+        public string DescribePopups() => active != null
+            ? $"{active.Task.DisplayName} · P{active.Owner.PlayerNumber} owner · {active.Progress.State}"
+            : string.Join(", ", popups.Select(pair => $"P{pair.Key.PlayerNumber} {pair.Value.name}"));
+
+        public string BlockedStationPrompt(TaskDefinition task) =>
+            active != null && active.Task != task ? $"Finish {active.Task.DisplayName} first" : string.Empty;
 
         private void Awake()
         {
@@ -25,9 +62,18 @@ namespace GameChangers.Tasks
 
         public bool Open(TaskDefinition task, InputReader input)
         {
-            if (!isActiveAndEnabled || IsOpen || !GameContext.IsReady || !task || !task.PopupPrefab || !input)
+            if (!isActiveAndEnabled || !GameContext.IsReady || !task || !task.PopupPrefab || !input || HasPopup(input))
                 return false;
 
+            if (active != null)
+                return TryJoin(task, input);
+            if (requireHelper && players && players.IsCoop && IsChallenge(task.PopupPrefab))
+                return OpenShared(task, input);
+            return OpenIndependent(task, input);
+        }
+
+        private bool OpenIndependent(TaskDefinition task, InputReader input)
+        {
             var instance = Instantiate(task.PopupPrefab, popupParent);
             if (!instance.isActiveAndEnabled)
             {
@@ -36,45 +82,231 @@ namespace GameChangers.Tasks
             }
 
             int? current = GameContext.Run.TryGetChoice(task, out var option) ? option : null;
-            popup = instance;
-            openTask = task;
-            popup.Completed += OnCompleted;
-            popup.Cancelled += Close;
-            popup.Begin(task, current, input);
-            if (popup == instance)
-                GameEvents.RaisePopupOpened(task);
+            PlacePopup(instance, input);
+            popups.Add(input, instance);
+            instance.Completed += OnCompleted;
+            instance.Cancelled += Close;
+            instance.Begin(task, current, input, players && players.IsCoop);
+            if (HasPopup(input))
+                GameEvents.RaisePopupOpened(task, input);
 
+            return true;
+
+            void OnCompleted(int option)
+            {
+                Commit(task, option);
+                Close();
+            }
+
+            void Close()
+            {
+                if (!popups.Remove(input))
+                    return;
+                instance.Completed -= OnCompleted;
+                instance.Cancelled -= Close;
+                Destroy(instance.gameObject);
+                GameEvents.RaisePopupClosed(task, input);
+            }
+        }
+
+        private bool OpenShared(TaskDefinition task, InputReader owner)
+        {
+            if (IsOpen || !helperPopup || !sharedCountdown)
+                return false;
+            int? current = GameContext.Run.TryGetChoice(task, out var option) ? option : null;
+            var session = new ActiveSession(task, owner, current);
+            active = session;
+            if (task.PopupPrefab is ChallengePopup)
+                Install(task.PopupPrefab, session, owner, selection => Pick(session, selection), true);
+            else
+                Pick(session, null);
             return true;
         }
 
-        private void OnCompleted(int option)
+        private bool TryJoin(TaskDefinition task, InputReader input)
         {
-            GameContext.Run.SetChoice(openTask, option);
-            GameEvents.RaiseChoiceChanged(openTask, option);
-            Close();
+            var session = active;
+            if (session.Task != task || session.Owner == input || !session.Progress.Join())
+                return false;
+            session.Helper = input;
+            if (session.Progress.State == StationSessionState.Running)
+                StartAttempt(session, true);
+            else
+                Wait(session, input, "Waiting for your partner to choose");
+            return true;
         }
 
-        private void Close()
+        private void Pick(ActiveSession session, int? selection)
         {
-            var task = openTask;
-            ReleasePopup();
-            GameEvents.RaisePopupClosed(task);
+            var list = session.Task.PopupPrefab as ChallengePopup;
+            bool needsChallenge = list == null || list.SettingsAt(selection.Value).Kind != ChallengeKind.None;
+            if (!session.Progress.Pick(selection, needsChallenge))
+                return;
+            if (TryCommit(session))
+                return;
+            if (session.Progress.State == StationSessionState.Running)
+                StartAttempt(session, true);
+            else
+            {
+                int helperNumber = session.Owner == players.First ? 2 : 1;
+                Wait(session, session.Owner, $"Waiting for P{helperNumber} to help");
+            }
         }
+
+        private void StartAttempt(ActiveSession session, bool startClock)
+        {
+            var taskPopup = session.Task.PopupPrefab;
+            var list = taskPopup as ChallengePopup;
+            var settings = list ? list.SettingsAt(session.Progress.SelectedOption.Value) : null;
+            var dial = taskPopup as DialPopup;
+            HelperChallenge profile = list ? settings.Helper : dial.Helper;
+            if (profile == null || (profile.Kind != ChallengeKind.Mash &&
+                profile.Kind != ChallengeKind.KeySequence && profile.Kind != ChallengeKind.HoldBalance) ||
+                (profile.Kind == ChallengeKind.KeySequence && (!list || settings.Kind != ChallengeKind.KeySequence)))
+            {
+                Debug.LogError($"{name}: {session.Task.DisplayName} is missing valid helper settings", this);
+                Cancel(session);
+                return;
+            }
+
+            var owner = Install(taskPopup, session, session.Owner, option => OwnerFinished(session, option),
+                selected: session.Progress.SelectedOption, configure: popup =>
+                    (popup as ChallengePopup)?.AvoidInitialSequence(session.PreviousOwnerSequence));
+            var sequence = (owner as ChallengePopup)?.ActiveSequence;
+            if (!owner || active != session)
+                return;
+            string help = profile.Kind switch
+            {
+                ChallengeKind.Mash => "Mash E    Esc cancel",
+                ChallengeKind.KeySequence => "Type your arrows    Esc cancel",
+                _ => "Hold E to lift, release to fall    Esc cancel"
+            };
+            session.PreviousOwnerSequence = sequence;
+            var helper = Install(helperPopup, session, session.Helper, _ => HelperFinished(session), configure: popup =>
+                popup.Configure($"Helping P{session.Owner.PlayerNumber} at {session.Task.DisplayName}", help, profile,
+                    sequence, session.PreviousHelperFirst));
+            session.PreviousHelperFirst = helper?.FirstKey;
+
+            if (startClock && active == session)
+            {
+                float ownerLimit = list ? settings.CoopTimeLimitSeconds : dial.CoopTimeLimitSeconds;
+                float helperLimit = profile.TimeLimitSeconds;
+                float limit = ownerLimit > 0f && helperLimit > 0f ? Mathf.Min(ownerLimit, helperLimit) :
+                    Mathf.Max(ownerLimit, helperLimit);
+                session.Countdown = Instantiate(sharedCountdown, popupParent);
+                session.Countdown.Begin(limit, () => Timeout(session), () => StartAttempt(session, false));
+            }
+        }
+
+        private void OwnerFinished(ActiveSession session, int option)
+        {
+            if (active == session && session.Progress.FinishOwner(option) && !TryCommit(session))
+                Wait(session, session.Owner, "Waiting for your partner");
+        }
+
+        private void HelperFinished(ActiveSession session)
+        {
+            if (active == session && session.Progress.FinishHelper() && !TryCommit(session))
+                Wait(session, session.Helper, "Waiting for your partner");
+        }
+
+        private void Timeout(ActiveSession session)
+        {
+            if (active != session || !session.Progress.Retry())
+                return;
+            Wait(session, session.Owner, "Resetting the attempt");
+            Wait(session, session.Helper, "Resetting the attempt");
+        }
+
+        private void Wait(ActiveSession session, InputReader input, string message) =>
+            Install(helperPopup, session, input, null, configure: popup =>
+                popup.Configure(session.Task.DisplayName, message + "\nEsc cancel"));
+
+        private T Install<T>(T prefab, ActiveSession session, InputReader input, Action<int> completed,
+            bool pickOnly = false, int? selected = null, Action<T> configure = null) where T : TaskPopupBase
+        {
+            bool hadPopup = HasPopup(input);
+            if (hadPopup) Retire(input);
+            var instance = Instantiate(prefab, popupParent);
+            if (!instance.isActiveAndEnabled)
+            {
+                Destroy(instance.gameObject);
+                if (hadPopup) GameEvents.RaisePopupClosed(session.Task, input);
+                Cancel(session);
+                return null;
+            }
+            PlacePopup(instance, input);
+            configure?.Invoke(instance);
+            popups.Add(input, instance);
+            if (completed != null) instance.Completed += completed;
+            instance.Cancelled += () => Cancel(session);
+            instance.BeginShared(session.Task, session.Current, input, pickOnly, selected);
+            if (!hadPopup && HasPopup(input))
+                GameEvents.RaisePopupOpened(session.Task, input);
+            return instance;
+        }
+
+        private void PlacePopup(TaskPopupBase popup, InputReader input)
+        {
+            if (!players || !players.IsCoop || !(popup.transform is RectTransform rect))
+                return;
+            float side = input == players.First ? -1f : 1f;
+            rect.localScale *= 0.53f;
+            rect.anchoredPosition += Vector2.right * (side * popupParent.rect.width * 0.25f);
+        }
+
+        private bool TryCommit(ActiveSession session)
+        {
+            if (!session.Progress.TryTakeCommit(out int selected))
+                return false;
+            Commit(session.Task, selected);
+            End(session);
+            return true;
+        }
+
+        private static void Commit(TaskDefinition task, int option)
+        {
+            GameContext.Run.SetChoice(task, option);
+            GameEvents.RaiseChoiceChanged(task, option);
+        }
+
+        private void Cancel(ActiveSession session)
+        {
+            if (active == session && session.Progress.Cancel()) End(session);
+        }
+
+        private void End(ActiveSession session)
+        {
+            active = null;
+            if (session.Countdown) Destroy(session.Countdown.gameObject);
+            if (HasPopup(session.Owner))
+            {
+                Retire(session.Owner);
+                GameEvents.RaisePopupClosed(session.Task, session.Owner);
+            }
+            if (HasPopup(session.Helper))
+            {
+                Retire(session.Helper);
+                GameEvents.RaisePopupClosed(session.Task, session.Helper);
+            }
+        }
+
+        private void Retire(InputReader input)
+        {
+            var popup = popups[input];
+            popups.Remove(input);
+            popup.Retire();
+            popup.gameObject.SetActive(false);
+            Destroy(popup.gameObject);
+        }
+
+        private static bool IsChallenge(TaskPopupBase popup) => popup is ChallengePopup || popup is DialPopup;
 
         private void OnDestroy()
         {
-            if (popup)
-                ReleasePopup();
-        }
-
-        private void ReleasePopup()
-        {
-            var instance = popup;
-            popup = null;
-            openTask = null;
-            instance.Completed -= OnCompleted;
-            instance.Cancelled -= Close;
-            Destroy(instance.gameObject);
+            foreach (var instance in popups.Values)
+                if (instance) Destroy(instance.gameObject);
+            popups.Clear();
         }
     }
 }

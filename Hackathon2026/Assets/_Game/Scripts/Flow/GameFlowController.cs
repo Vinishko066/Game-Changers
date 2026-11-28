@@ -4,6 +4,7 @@ using GameChangers.Endings;
 using GameChangers.Input;
 using GameChangers.Model;
 using GameChangers.TimeTravel;
+using GameChangers.Tasks;
 using GameChangers.UI;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -19,10 +20,15 @@ namespace GameChangers.Flow
         [SerializeField] private EndingScreen endingScreen;
         [SerializeField] private IntroScreen introScreen;
         [SerializeField] private InputReader introInput;
+        [SerializeField] private LocalPlayers players;
+        [SerializeField] private TaskPopupHost popupHost;
 
         private InputReader submittingInput;
+        private InputReader dialogOwner;
 
         public GameFlowState State { get; private set; }
+        public bool CanTravel => State == GameFlowState.Explore && (!popupHost || !popupHost.IsOpen);
+        public string TravelBlockedReason => popupHost && popupHost.IsOpen ? "Finish or close the station first" : "Finish the dialog first";
 
         private void Awake()
         {
@@ -58,30 +64,47 @@ namespace GameChangers.Flow
 
         private void Start()
         {
+            players?.PrepareKeyboard();
             if (initialState == GameFlowState.Intro && !skipIntroOnce)
             {
+                dialogOwner = introInput;
                 Enter(GameFlowState.Intro);
-                introScreen.Show(introInput, () => Enter(GameFlowState.Explore));
+                introScreen.Show(introInput, players, () => Enter(GameFlowState.Explore));
             }
             else
             {
+                if (skipIntroOnce) players?.RestoreCoop();
                 Enter(GameFlowState.Explore);
             }
 
             skipIntroOnce = false;
         }
 
-        private void OnPopupOpened(TaskDefinition task) => Enter(GameFlowState.Popup);
-        private void OnPopupClosed(TaskDefinition task) => Enter(GameFlowState.Explore);
+        private void OnPopupOpened(TaskDefinition task, InputReader input)
+        {
+            if (players && players.IsCoop)
+                RefreshModes();
+            else
+                Enter(GameFlowState.Popup);
+        }
+
+        private void OnPopupClosed(TaskDefinition task, InputReader input)
+        {
+            if (State == GameFlowState.Popup)
+                Enter(GameFlowState.Explore);
+            else
+                RefreshModes();
+        }
         private void OnTravelStarted(TimeLayer target) => Enter(GameFlowState.Traveling);
         private void OnTravelFinished(TimeLayer layer) => Enter(GameFlowState.Explore);
 
         private void OnSubmitRequested(InputReader input)
         {
-            if (State != GameFlowState.Explore || !input || !GameContext.IsReady || !GameContext.Run.AllTasksChosen)
+            if (!CanTravel || !input || !GameContext.IsReady || !GameContext.Run.AllTasksChosen)
                 return;
 
             submittingInput = input;
+            dialogOwner = input;
             Enter(GameFlowState.ConfirmSubmit);
             confirmDialog.Show("Submit your project?\nYour choices decide how the hackathon ends.", input, OnConfirm);
         }
@@ -108,9 +131,10 @@ namespace GameChangers.Flow
             endingScreen.Show(ending, EndingProgress.FoundCount(all), all.Count, input, Restart);
         }
 
-        private static void Restart()
+        private void Restart()
         {
             skipIntroOnce = true;
+            players?.PreserveForRestart();
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
 
@@ -118,15 +142,18 @@ namespace GameChangers.Flow
         {
             State = state;
             GameEvents.RaiseFlowStateChanged(state);
-            GameEvents.RaiseInputModeChanged(ModeFor(state));
+            RefreshModes();
         }
 
-        private static InputMode ModeFor(GameFlowState state) => state switch
+        private void RefreshModes()
         {
-            GameFlowState.Explore => InputMode.Gameplay,
-            GameFlowState.Popup or GameFlowState.Intro or GameFlowState.ConfirmSubmit or GameFlowState.Ending => InputMode.UI,
-            GameFlowState.Traveling => InputMode.None,
-            _ => throw new ArgumentOutOfRangeException(nameof(state), state, null)
-        };
+            ApplyMode(introInput);
+            if (players && players.Second)
+                ApplyMode(players.Second);
+        }
+
+        private void ApplyMode(InputReader input) =>
+            input.SetMode(PlayerInputPolicy.ModeFor(State, popupHost ? popupHost.HasPopup(input) : State == GameFlowState.Popup,
+                input == dialogOwner));
     }
 }

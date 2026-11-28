@@ -5,6 +5,8 @@ using GameChangers.Core;
 using GameChangers.Endings;
 using GameChangers.Model;
 using GameChangers.Tasks;
+using GameChangers.Tasks.Challenges;
+using GameChangers.Tasks.Popups;
 using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -17,10 +19,12 @@ namespace GameChangers.EditorTools
         private const string ConfigPath = DataRoot + "/GameConfig.asset";
         private const string LegacyWinPath = DataRoot + "/Endings/Win.asset";
         private const string WinGetJobPath = DataRoot + "/Endings/WinGetJob.asset";
-        private const string ChoicePopupPath = "Assets/_Game/Prefabs/Popups/ChoiceListPopup.prefab";
-        private const string AiPopupPath = "Assets/_Game/Prefabs/Popups/AiChoicePopup.prefab";
-        private const string AcPopupPath = "Assets/_Game/Prefabs/Popups/AcChoicePopup.prefab";
+        private const string SocketPopupPath = "Assets/_Game/Prefabs/Popups/SocketChallengePopup.prefab";
+        private const string AiPopupPath = "Assets/_Game/Prefabs/Popups/AiChallengePopup.prefab";
+        private const string AcPopupPath = "Assets/_Game/Prefabs/Popups/AcDialPopup.prefab";
         private const string BoardPopupPath = "Assets/_Game/Prefabs/Popups/BoardPopup.prefab";
+        private const string CoopHelperPath = "Assets/_Game/Prefabs/Popups/CoopHelperPopup.prefab";
+        private const string CoopClockPath = "Assets/_Game/Prefabs/Popups/CoopSessionCountdown.prefab";
         private const string EndingArtRoot = "Assets/_Game/Art/Sprites/Endings/";
         private const string PlaceholderEndingArtRoot = "Assets/_Game/Art/Sprites/Placeholders/V3/Endings/";
 
@@ -86,18 +90,24 @@ namespace GameChangers.EditorTools
             for (int i = 0; i < boardLabels.Length; i++)
                 boardLines[i] = Consequence(plan, $"BoardLine{i + 1}", $"board_line_{i + 1}", boardLabels[i]);
 
-            var choicePopup = LoadPopup(ChoicePopupPath);
+            var socketPopup = LoadPopup(SocketPopupPath);
+            if (!(socketPopup is ChallengePopup))
+                throw new InvalidOperationException($"Missing ChallengePopup at {SocketPopupPath}. Restore it before building v3 content.");
+
             var aiPopup = LoadPopup(AiPopupPath);
+            if (!(aiPopup is ChallengePopup))
+                throw new InvalidOperationException($"Missing ChallengePopup at {AiPopupPath}. Restore it before building v3 content.");
+
             var acPopup = LoadPopup(AcPopupPath);
-            if (!aiPopup)
-                aiPopup = choicePopup;
-            if (!acPopup)
-                acPopup = choicePopup;
-            if (!aiPopup || !acPopup)
-            {
-                plan.Warn("ChoiceListPopup prefab missing: create it, then run Build again. " +
-                    "The game will not start until BuildProject and SetTemperature have a popup prefab.");
-            }
+            if (!(acPopup is DialPopup))
+                throw new InvalidOperationException($"Missing DialPopup at {AcPopupPath}. Restore it before building v3 content.");
+
+            var clock = AssetDatabase.LoadAssetAtPath<GameObject>(CoopClockPath);
+            if (!(LoadPopup(CoopHelperPath) is CoopHelperPopup) || !clock || !clock.GetComponent<ChallengeCountdown>())
+                throw new InvalidOperationException("Restore the co-op helper and countdown prefabs before building v3 content.");
+            ValidateHelperSettings(socketPopup);
+            ValidateHelperSettings(aiPopup);
+            ValidateHelperSettings(acPopup);
 
             var boardPopup = LoadPopup(BoardPopupPath);
             if (!boardPopup)
@@ -107,7 +117,7 @@ namespace GameChangers.EditorTools
             }
 
             var chargeLaptops = Task(plan, "ChargeLaptops", "charge_laptops", "Charge the laptops",
-                new[] { "Top socket", "Middle socket", "Bottom socket" }, true, false, null,
+                new[] { "Top socket", "Middle socket", "Bottom socket" }, true, false, socketPopup,
                 roomOnFire, powerOut, laptopsCharged);
             var buildProject = Task(plan, "BuildProject", "build_project", "Build the project",
                 new[] { "Prompt the AI", "Code it myself" }, false, false, aiPopup, aiDrankWater, roomTrashed);
@@ -152,6 +162,30 @@ namespace GameChangers.EditorTools
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
             return prefab ? prefab.GetComponent<TaskPopupBase>() : null;
+        }
+
+        private static void ValidateHelperSettings(TaskPopupBase popup)
+        {
+            using var data = new SerializedObject(popup);
+            if (popup is DialPopup)
+            {
+                Require(data.FindProperty("helper"), ChallengeKind.HoldBalance);
+                return;
+            }
+            var options = data.FindProperty("optionChallenges");
+            for (int i = 0; i < options.arraySize; i++)
+            {
+                var option = options.GetArrayElementAtIndex(i);
+                var kind = (ChallengeKind)option.FindPropertyRelative("kind").intValue;
+                var expected = kind == ChallengeKind.Timing ? ChallengeKind.HoldBalance : kind;
+                Require(option.FindPropertyRelative("helper"), expected);
+            }
+
+            void Require(SerializedProperty profile, ChallengeKind expected)
+            {
+                if (profile == null || (ChallengeKind)profile.FindPropertyRelative("kind").intValue != expected)
+                    throw new InvalidOperationException($"Invalid co-op helper settings on {popup.name}. Expected {expected}.");
+            }
         }
 
         private static ConsequenceDefinition Consequence(BuildPlan plan, string name, string id, string displayName)

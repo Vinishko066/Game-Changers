@@ -10,8 +10,15 @@ namespace GameChangers.Tasks
         [SerializeField] private TaskDefinition task;
         [SerializeField] private TaskPopupHost host;
 
-        public override string PromptText =>
-            string.IsNullOrEmpty(base.PromptText) && task ? task.DisplayName : base.PromptText;
+        public override string PromptText
+        {
+            get
+            {
+                string blocked = host ? host.BlockedStationPrompt(task) : string.Empty;
+                if (!string.IsNullOrEmpty(blocked)) return blocked;
+                return string.IsNullOrEmpty(base.PromptText) && task ? task.DisplayName : base.PromptText;
+            }
+        }
 
         protected override void Awake()
         {
@@ -23,7 +30,7 @@ namespace GameChangers.Tasks
             }
         }
 
-        public override bool CanInteract(TimeLayer layer) => base.CanInteract(layer) && host && !host.IsOpen;
+        public override bool CanInteract(TimeLayer layer) => base.CanInteract(layer) && host;
 
         public override void Interact(InteractionContext context)
         {

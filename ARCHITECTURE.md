@@ -13,17 +13,17 @@ v1.2: content follows the v3 diagram (3 stations with 3/2/3 options, 6 endings).
 | # | Decision |
 |---|---|
 | D1 | Core loop: the player may change any task's choice at any time. The run ends only when the player **submits at the door**. |
-| D2 | No timer. Judges play at their own pace. |
+| D2 | Single player has no timer. Co-op challenges can use a countdown and restart on timeout. |
 | D3 | **One shared room.** Two visual layers: `Now` and `Future`. Travel = screen fade + layer swap. |
 | D4 | Time travel trigger: a **pink beanbag**. It has no task. |
 | D5 | Future is **view-only**. Tasks and the door work only in the Now. |
 | D6 | Randomness: per run, a task with `randomizeMapping` shuffles its options onto its consequences. In v3 only the outlet shuffles; the AI and AC stations are fixed. Endings are **fixed rules over consequences**, never over raw options. |
-| D7 | Input: keyboard first, through the Input System. Gamepad = extra bindings later, no code change. |
-| D8 | Single player. One controlled student, one NPC student (visual only). Co-op is not built, but nothing may assume "there is exactly one player" (see §10). |
+| D7 | Keyboard P1 and gamepad P2 use separate Input System schemes. |
+| D8 | Single player or two local players, selected at the intro (see §10). |
 | D9 | Art: one sprite per object. No tilemap required. |
 | D10 | 1 developer, code written by Codex. Codex also works **inside the Unity editor** through its editor integration: it creates and wires scenes, prefabs and assets through editor tools, never by hand-editing Unity YAML text. The human runs the in-engine check for every step. |
-| D11 | Restart = reload the scene. Only ending progress ("found X of N") survives, in `PlayerPrefs`. |
-| D12 | The camera follows the player with light smoothing, clamped to the room. In the Future the player walks around to see the consequences. |
+| D11 | Restart reloads the scene. Local mode and gamepad pairing carry over in memory. `PlayerPrefs` stores ending progress. |
+| D12 | The camera follows the solo player or co-op midpoint with light smoothing, clamped to the room. In the Future the player walks around to see the consequences. |
 | D13 | A task has **2 to 6 options** (`TaskDefinition.MinOptions` = 2, `MaxOptions` = 6). The option count is data, never a constant in gameplay code. |
 
 ## 2. Tech baseline
@@ -162,22 +162,21 @@ Why static C# events and not ScriptableObject event channels: SO channels need m
   - `Player`: `Move` (Vector2), `Interact` (Button).
   - `UI`: `Navigate` (Vector2), `Submit` (Button), `Cancel` (Button). Mini-games add actions here when they need them (e.g. `Mash`).
   - `Debug`: `ToggleOverlay` (F1), `ResetProgress` (F9). Always enabled in editor and development builds.
-- Keyboard bindings first: WASD + arrows, `E`/`Space` = Interact/Submit, `Esc` = Cancel, `Enter` = Submit. Gamepad bindings are added later in the same asset.
-- `InputReader` (MonoBehaviour on the Player, next to `PlayerInput`) is the **only** class that touches the Input System. It exposes `Vector2 Move`, `Vector2 Navigate`, and C# events `InteractPressed`, `SubmitPressed`, `CancelPressed`, and so on.
-- `InputMode { None, Gameplay, UI }`. `InputReader` listens to `GameEvents.InputModeChanged` and enables the matching action map.
-- An `InputReader` instance is passed to whoever needs it (popups, dialogs) through `InteractionContext`. Nothing finds it globally. That keeps co-op possible.
+- Keyboard uses WASD or arrows, E, Space, or Enter to interact and submit, and Esc to cancel. Gamepad uses the left stick or D-pad, South to interact and submit, and East to cancel. Debug bindings are keyboard-only.
+- `InputReader` publishes per-player action values and events. `LocalPlayers` handles intro gamepad actions, device pairing, and restart continuity.
+- `GameFlowController` assigns each reader its mode from the shared phase and the owner of any popup or dialog. Each interaction and modal receives its reader explicitly.
 
 ### 5.4 Player
 
 - `PlayerMotor`: top-down movement. `Rigidbody2D` Dynamic, gravity 0, rotation frozen, interpolate on. Sets `linearVelocity` from `InputReader.Move` in `FixedUpdate`. Speed is 0 when the mode is not `Gameplay`.
 - `PlayerInteractor`: each `FixedUpdate` runs a non-allocating `Physics2D.OverlapCircle` on the `Interactable` layer around the player's feet. From the hits available in the current `TimeLayer`, it picks the closest one as the **focus**. It uses a query instead of trigger callbacks because the player body has several colliders, and trigger callbacks would arrive twice. Raises `GameEvents.InteractionFocusChanged(this, focus)`. On `InteractPressed`, calls `focus.Interact(context)`.
-- `CameraFollow` (`GameChangers.CameraRig`, on Main Camera): follows one `Transform target` in `LateUpdate` with `SmoothDamp`, clamped so the view never leaves `roomBounds` (a serialized world-space `Rect`). On an axis where the room is smaller than the view, it centers on the room.
+- `CameraFollow` (`GameChangers.CameraRig`, on Main Camera): follows the solo target or co-op midpoint in `LateUpdate` with `SmoothDamp`, clamped so the view never leaves `roomBounds` (a serialized world-space `Rect`). On an axis where the room is smaller than the view, it centers on the room.
 
 ### 5.5 Interaction
 
 - `Interactable` (abstract MonoBehaviour): `string PromptText`, `TimeLayerMask AvailableIn`, `bool CanInteract(TimeLayer)`, `abstract void Interact(InteractionContext ctx)`. It needs a trigger `Collider2D` on the `Interactable` layer.
 - `InteractionContext` (struct): `InputReader Input`, `Transform Actor`.
-- `InteractionPrompt` (UI view): shows "E: Charge the laptops" for the current focus and hides when the focus is null.
+- `InteractionPrompt` (UI view): shows "E: Charge the laptops" for the current focus and hides when the focus is null. Co-op has two color-coded, device-labeled prompts.
 - Concrete interactables: `TaskStation` (Now only), `TimeTravelSpot` (Now + Future), `SubmitDoor` (Now only), and `FlavorInteractable` (Now only). Flavor lines advance per object and reset on scene reload.
 
 ### 5.6 Run model (pure logic, no MonoBehaviour)
@@ -239,10 +238,11 @@ New mini-game = new `TaskPopupBase` subclass + prefab. Nothing else changes.
 
 - A challenge turns effort into a commit. It never picks the outcome by skill. Success → `Complete(option)`. Fail or Esc → the popup returns to its list, or `Cancel()` from the list. Nothing else changes.
 - `ChallengePopup : TaskPopupBase`: phase 1 is the option list. Phase 2 runs the challenge configured for the chosen option. If the chosen option is already `CurrentChoice`, or has no challenge, it completes at once.
-- Challenge settings are data on the popup prefab: `OptionChallenge[]` (one entry per option; `ChallengeKind` None / Mash / KeySequence / later Timing). Code branches on `ChallengeKind`, never on a task or asset.
-- Challenge logic is pure C# with EditMode tests: `MashMeter`, `KeySequenceModel` (Step 12b), `TimingNeedle` (12c), `ChargeGauge` (13b). They use `System.Random`, never `UnityEngine.Random`.
-- A challenge popup stays sealed (rule 6): it reads input only through `TaskPopupBase` hooks. Hold/Charge needs a release hook: Step 13b adds `InputReader.SubmitReleased` + `SubmitHeld` and a matching `TaskPopupBase.OnSubmitReleased` hook.
-- `ChoiceListPopup` stays as the no-challenge fallback for any station.
+- Challenge settings are data on the popup prefab: `OptionChallenge[]` (one entry per option; `ChallengeKind` None / Mash / KeySequence / Timing). Code branches on `ChallengeKind`, never on a task or asset.
+- Challenge logic is pure C# with EditMode tests: `MashMeter`, `KeySequenceModel` (Step 12b), `TimingNeedle` (12c), `ChargeGauge` (13b). All four are built. They use `System.Random`, never `UnityEngine.Random`.
+- A challenge popup stays sealed (rule 6): it reads input only through `TaskPopupBase` hooks. Hold/Charge uses a release hook: `InputReader.SubmitReleased` + `SubmitHeld` and a matching `TaskPopupBase.OnSubmitReleased` (Step 13b).
+- `DialPopup : TaskPopupBase` is a selector challenge with no option list: press E inside the popup to start charging, release to lock the zone under the needle. A serialized `zoneOptions` array maps zones to option indices (AC: Cold, Off, Hot = options 0, 2, 1). Esc while charging aborts, Esc while idle closes. Station popups: Socket = `ChallengePopup` (Timing), AI = `ChallengePopup` (KeySequence / Mash), AC = `DialPopup`.
+- `ChoiceListPopup` stays as the no-challenge fallback for any station. Authored co-op time limits drive `ChallengeCountdown` and the pure `ChallengeTimer`. A timeout suspends challenge input during the banner and restarts the attempt without writing to the run. Key sequences use five to eight arrows with no adjacent repeats.
 
 ### 5.8 Time travel
 
@@ -325,7 +325,7 @@ A **state machine** means the game is always in exactly one named state. Each st
 | `ConfirmSubmit` | UI | "Submit your project? Yes / No" via `ConfirmDialog`. |
 | `Ending` | UI | `EndingScreen` visible. |
 
-`GameFlowController` is the **only** owner of the flow state. It listens to events, changes state, raises `FlowStateChanged` and `InputModeChanged`, and on "Yes" calls `EndingEvaluator`, `EndingProgress.MarkFound`, then raises `EndingReached`. It contains no gameplay logic beyond that.
+`GameFlowController` is the **only** owner of the flow state. It listens to events, changes state, raises `FlowStateChanged` and applies per-player input modes, and on "Yes" calls `EndingEvaluator`, `EndingProgress.MarkFound`, then raises `EndingReached`. It contains no gameplay logic beyond that.
 
 ### 5.12 Debug tools
 
@@ -359,13 +359,12 @@ Asset names for the editor. IDs match IDEA §8.
 |---|---|---|---|
 | `InteractionFocusChanged` | `PlayerInteractor`, `Interactable` (nullable) | `PlayerInteractor` | `InteractionPrompt` |
 | `FlavorLineShown` | `Interactable` source, `string` line | `FlavorInteractable` | `FlavorMessageView` |
-| `PopupOpened` / `PopupClosed` | `TaskDefinition` | `TaskPopupHost` | `GameFlowController` |
+| `PopupOpened` / `PopupClosed` | `TaskDefinition`, owning `InputReader` | `TaskPopupHost` | `GameFlowController` |
 | `ChoiceChanged` | `TaskDefinition`, `int` | `TaskPopupHost` | `ConsequenceView`, `SubmitDoor`, `DebugOverlay` |
 | `TravelStarted` / `TravelFinished` | `TimeLayer` (target) | `TimeTravelSystem` | `GameFlowController` |
 | `TimeLayerChanged` | `TimeLayer` | `TimeTravelSystem` | `RoomLayerSwitcher`, `PlayerInteractor` |
 | `SubmitRequested` | `InputReader` (of the actor) | `SubmitDoor` | `GameFlowController` |
 | `FlowStateChanged` | `GameFlowState` | `GameFlowController` | UI views |
-| `InputModeChanged` | `InputMode` | `GameFlowController` | `InputReader` |
 | `EndingReached` | `EndingDefinition` | `GameFlowController` | juice / audio (later), `DebugOverlay` |
 
 Adding an event = add it to this table first.
@@ -391,7 +390,7 @@ Adding an event = add it to this table first.
 1. **One writer per piece of state.** `Run` ← `TaskPopupHost`. Flow state ← `GameFlowController`. Time layer ← `TimeTravelSystem`. `GameContext` ← `GameBootstrap`. Everyone else reads.
 2. **Views never mutate.** A view (prompt, consequence view, ending screen, layer switcher) only listens and shows.
 3. **Cross-system calls go through events**, except these direct calls by design: `Interactable.Interact`, `TaskPopupHost.Open`, `TimeTravelSystem.Travel`, and `GameFlowController` → `IntroScreen.Show` / `ConfirmDialog.Show` / `EndingScreen.Show` (modal widgets that need an `InputReader`).
-4. **Only `InputReader` touches the Input System.** No `Keyboard.current`, no `Gamepad.current` anywhere else.
+4. **Only `InputReader` and the local join and pairing code touch the Input System.** No `Keyboard.current`, no `Gamepad.current` anywhere else.
 5. **Content is data.** Tasks, consequences and endings are ScriptableObjects. Code never names a specific task or ending (no `if (task.id == "ChargeLaptops")`).
 6. **Mini-games are sealed boxes.** A popup outputs an option index. It never reads `Run`, `GameContext` or other systems.
 7. **No `Find*` calls, no singletons** besides the static `GameContext` / `GameEvents`. Scene references are `[SerializeField]` and wired in the editor.
@@ -410,12 +409,12 @@ Adding an event = add it to this table first.
 | Gamepad | none | bindings in `GameControls.inputactions` |
 | Juice (sound, sparks, shake) | listener components on existing events | prefabs, clips |
 
-## 10. Co-op readiness (not built, not blocked)
+## 10. Local co-op
 
-- `InputReader` is per player and passed through `InteractionContext`. Nothing finds "the" player.
-- `InteractionFocusChanged` carries the interactor, so prompts can become per-player.
-- `CameraFollow` follows one target. Co-op would follow the midpoint of both players (or zoom out). Not built.
-- Not done now: a join flow, `PlayerInputManager`, and a "both players at the station" rule.
+- `LocalPlayers` pins P1 to the keyboard and spawns P2 on a paired gamepad. A lost gamepad freezes P2 and prompts reconnection.
+- Co-op stays in Explore while an independent station popup owns one reader. Global travel and modals freeze both players. The modal owner receives UI controls.
+- The camera follows the midpoint and applies a soft movement limit. The room is 17.6 × 11 world units and the pixel-perfect reference view is 528 × 296 pixels at 32 PPU.
+- Both players must overlap the door after the required tasks are complete. `TaskPopupHost` remains the only writer to the team run.
 
 ## 11. Known risks and assumptions
 

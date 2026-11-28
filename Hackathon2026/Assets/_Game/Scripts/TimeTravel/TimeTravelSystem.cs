@@ -1,5 +1,6 @@
 using System.Collections;
 using GameChangers.Core;
+using GameChangers.Flow;
 using GameChangers.UI;
 using UnityEngine;
 
@@ -8,11 +9,13 @@ namespace GameChangers.TimeTravel
     public sealed class TimeTravelSystem : MonoBehaviour
     {
         [SerializeField] private ScreenFader fader;
+        [SerializeField] private GameFlowController flow;
         [SerializeField] private TimeLayer initialLayer = TimeLayer.Now;
         [SerializeField, Min(0f)] private float holdInDark = 0.1f;
 
         public TimeLayer CurrentLayer { get; private set; }
         public bool IsTraveling { get; private set; }
+        public string BlockedReason => flow && !flow.CanTravel ? flow.TravelBlockedReason : string.Empty;
 
         private void Awake()
         {
@@ -28,7 +31,7 @@ namespace GameChangers.TimeTravel
 
         public bool Travel()
         {
-            if (!isActiveAndEnabled || IsTraveling)
+            if (!isActiveAndEnabled || IsTraveling || (flow && !flow.CanTravel))
                 return false;
 
             StartCoroutine(TravelRoutine());
