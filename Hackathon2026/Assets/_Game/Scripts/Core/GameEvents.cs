@@ -14,6 +14,7 @@ namespace GameChangers.Core
     {
         public static event Action<InputMode> InputModeChanged;
         public static event Action<PlayerInteractor, Interactable> InteractionFocusChanged;
+        public static event Action<Interactable, string> FlavorLineShown;
         public static event Action<TaskDefinition> PopupOpened;
         public static event Action<TaskDefinition> PopupClosed;
         public static event Action<TaskDefinition, int> ChoiceChanged;
@@ -35,6 +36,7 @@ namespace GameChangers.Core
         }
 
         public static void RaisePopupOpened(TaskDefinition task) => PopupOpened?.Invoke(task);
+        public static void RaiseFlavorLineShown(Interactable source, string line) => FlavorLineShown?.Invoke(source, line);
         public static void RaisePopupClosed(TaskDefinition task) => PopupClosed?.Invoke(task);
         public static void RaiseChoiceChanged(TaskDefinition task, int option) => ChoiceChanged?.Invoke(task, option);
         public static void RaiseFlowStateChanged(GameFlowState state) => FlowStateChanged?.Invoke(state);
@@ -50,6 +52,7 @@ namespace GameChangers.Core
             // Clear every future event here because domain reload may be disabled.
             InputModeChanged = null;
             InteractionFocusChanged = null;
+            FlavorLineShown = null;
             PopupOpened = null;
             PopupClosed = null;
             ChoiceChanged = null;

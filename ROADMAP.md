@@ -182,6 +182,7 @@ Built on assumptions until the team answers: Q30-Q33 in `CLAUDE.md`. Steps 11 an
 
 Newest first. One line per finished step: date, step, note.
 
+- 2026-11-28: Wave 2 added the smaller room, shared collisions, flavor interactions, and an optional whiteboard. Ending source and art are pending.
 - 2026-11-28: Docs v1.2: v3 diagram (3/2/3 options, 6 endings). Milestone 2 re-planned; M3 steps renumbered 16-18.
 - 2026-11-28: Step 9 done. Full loop playable in the editor. 24 EditMode tests.
 - 2026-11-28: Step 8 done. Future shows fire / charged laptops. Design for Step 9: EndingTone, flow drives ConfirmDialog/EndingScreen directly.

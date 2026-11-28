@@ -37,6 +37,14 @@ BAD (229, 57, 53), and UI (236, 239, 241). Alpha is 255 unless specified.
 | Now/Obj_AcRemote.png | 16×24 | object | NOW |
 | Now/Obj_Window.png | 64×48 | object | NOW |
 | Now/Obj_Fridge.png | 48×80 | object | NOW |
+| Now/Obj_MeetingTable.png | 128×64 | object | NOW |
+| Now/Obj_Chair.png | 28×28 | object | NOW |
+| Now/Obj_Whiteboard.png | 96×64 | object | NOW |
+| Now/Obj_CoffeeMachine.png | 32×40 | object | NOW |
+| Now/Obj_TrashBin.png | 24×28 | object | NOW |
+| Now/Obj_Plant.png | 24×36 | object | NOW |
+| Now/Obj_PizzaBoxes.png | 40×24 | object | NOW |
+| Now/Obj_RedBullCan.png | 12×20 | object | (40, 70, 200) |
 | Future/Fut_S1_Fire_Flames.png | 96×96 | object | S1 |
 | Future/Fut_S1_Fire_GlowOverlay.png | 768×448 | overlay | (255,120,0) alpha 80 |
 | Future/Fut_S1_Fire_CharredCharger.png | 16×16 | object | S1 |
@@ -74,5 +82,6 @@ BAD (229, 57, 53), and UI (236, 239, 241). Alpha is 255 unless specified.
 | UI/Ui_SocketCloseup.png | 256×256 | ui | UI |
 | UI/Ui_AiLaptopScreen.png | 320×200 | ui | UI |
 | UI/Ui_AcRemoteCloseup.png | 160×256 | ui | UI |
+| UI/Ui_BoardCloseup.png | 320×200 | ui | UI |
 
 Total of 48 files.

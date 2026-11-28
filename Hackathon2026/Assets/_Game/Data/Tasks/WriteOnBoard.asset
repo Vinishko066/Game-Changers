@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b65f7b94922fde1428dea5231f3c8c7a, type: 3}
+  m_Name: WriteOnBoard
+  m_EditorClassIdentifier: GameChangers.Runtime::GameChangers.Model.TaskDefinition
+  id: write_on_board
+  displayName: Write on the board
+  optionLabels:
+  - 'TODO: sleep'
+  - AI will save us
+  - 'Deadline: yesterday'
+  - Who ate my pizza?
+  - It works on my machine
+  - Hire us pls
+  consequencePool:
+  - {fileID: 11400000, guid: 0d7f6fd0486f80d45bc7afa03df5369d, type: 2}
+  - {fileID: 11400000, guid: cc1cb09664918274bb6efa01553789b3, type: 2}
+  - {fileID: 11400000, guid: e47ac9f11f27aba4a96cd1786bef6537, type: 2}
+  - {fileID: 11400000, guid: 79c3398b165b6e54ab2a3d1c7738a985, type: 2}
+  - {fileID: 11400000, guid: bff2233adc203714581a60ef1c0034a0, type: 2}
+  - {fileID: 11400000, guid: e2cfd2ea41d4f264f8544d2fa37dccbe, type: 2}
+  randomizeMapping: 0
+  isOptional: 1
+  popupPrefab: {fileID: 5975623020015707190, guid: 6f251d6f357e5044387243cbdc8929fa, type: 3}

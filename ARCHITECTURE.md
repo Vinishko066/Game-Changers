@@ -24,7 +24,7 @@ v1.2: content follows the v3 diagram (3 stations with 3/2/3 options, 6 endings).
 | D10 | 1 developer, code written by Codex. Codex also works **inside the Unity editor** through its editor integration: it creates and wires scenes, prefabs and assets through editor tools, never by hand-editing Unity YAML text. The human runs the in-engine check for every step. |
 | D11 | Restart = reload the scene. Only ending progress ("found X of N") survives, in `PlayerPrefs`. |
 | D12 | The camera follows the player with light smoothing, clamped to the room. In the Future the player walks around to see the consequences. |
-| D13 | A task has **2 or 3 options** (`TaskDefinition.MinOptions` = 2, `MaxOptions` = 3). The option count is data, never a constant in gameplay code. |
+| D13 | A task has **2 to 6 options** (`TaskDefinition.MinOptions` = 2, `MaxOptions` = 6). The option count is data, never a constant in gameplay code. |
 
 ## 2. Tech baseline
 
@@ -96,6 +96,7 @@ Main
 ├─ NPC_Student          sprite only (Now and Future variants live in the layers)
 └─ UI                   Canvas (Screen Space - Overlay)
    ├─ InteractionPrompt
+   ├─ FlavorMessageView
    ├─ TaskPopupHost     (popup instances spawn under it)
    ├─ ConfirmDialog
    ├─ EndingScreen
@@ -176,7 +177,7 @@ Why static C# events and not ScriptableObject event channels: SO channels need m
 - `Interactable` (abstract MonoBehaviour): `string PromptText`, `TimeLayerMask AvailableIn`, `bool CanInteract(TimeLayer)`, `abstract void Interact(InteractionContext ctx)`. It needs a trigger `Collider2D` on the `Interactable` layer.
 - `InteractionContext` (struct): `InputReader Input`, `Transform Actor`.
 - `InteractionPrompt` (UI view): shows "E: Charge the laptops" for the current focus and hides when the focus is null.
-- Concrete interactables: `TaskStation` (Now only), `TimeTravelSpot` (Now + Future), `SubmitDoor` (Now only).
+- Concrete interactables: `TaskStation` (Now only), `TimeTravelSpot` (Now + Future), `SubmitDoor` (Now only), and `FlavorInteractable` (Now only). Flavor lines advance per object and reset on scene reload.
 
 ### 5.6 Run model (pure logic, no MonoBehaviour)
 
@@ -188,22 +189,23 @@ ConsequenceDefinition : ScriptableObject   e.g. "RoomOnFire", "LaptopsCharged"
 
 TaskDefinition : ScriptableObject          e.g. "ChargeLaptops"
   string id, string displayName
-  string[] optionLabels                    2..3 entries: "Top socket", "Middle socket", "Bottom socket"
+  string[] optionLabels                    2..6 entries: "Top socket", "Middle socket", "Bottom socket"
   ConsequenceDefinition[] consequencePool  same length, all distinct: { RoomOnFire, PowerOut, LaptopsCharged }
   int OptionCount => optionLabels.Length
   bool randomizeMapping = true             false = option i always gives pool[i]
+  bool isOptional = false                   true = the task can stay unset on submission
   TaskPopupBase popupPrefab
 
 RunSetup        built once per run from GameConfig + System.Random(seed)
   ConsequenceDefinition GetConsequence(TaskDefinition task, int option)
-  // randomizeMapping: Fisher-Yates shuffle of a copy of the pool (any length 2..3).
+  // randomizeMapping: Fisher-Yates shuffle of a copy of the pool (any length 2..6).
   // Tasks are processed in GameConfig order, so one seed always gives the same mapping.
 
 Run
   RunSetup Setup
   bool TryGetChoice(TaskDefinition task, out int option)
   void SetChoice(TaskDefinition task, int option)       // overwrite allowed (D1)
-  bool AllTasksChosen
+  bool AllTasksChosen                                  // Each non-optional task has a choice.
   bool HasConsequence(ConsequenceDefinition c)
   IReadOnlyCollection<ConsequenceDefinition> ActiveConsequences
 ```
@@ -346,6 +348,7 @@ Asset names for the editor. IDs match IDEA §8.
 | Event | Payload | Raised only by | Typical listeners |
 |---|---|---|---|
 | `InteractionFocusChanged` | `PlayerInteractor`, `Interactable` (nullable) | `PlayerInteractor` | `InteractionPrompt` |
+| `FlavorLineShown` | `Interactable` source, `string` line | `FlavorInteractable` | `FlavorMessageView` |
 | `PopupOpened` / `PopupClosed` | `TaskDefinition` | `TaskPopupHost` | `GameFlowController` |
 | `ChoiceChanged` | `TaskDefinition`, `int` | `TaskPopupHost` | `ConsequenceView`, `SubmitDoor`, `DebugOverlay` |
 | `TravelStarted` / `TravelFinished` | `TimeLayer` (target) | `TimeTravelSystem` | `GameFlowController` |
@@ -392,8 +395,8 @@ Adding an event = add it to this table first.
 | A task with an existing mini-game type | none | `TaskDefinition` + 2-3 `ConsequenceDefinition` assets, a `TaskStation` in `Shared`, sprites in both layers, `ConsequenceView`s in `Layer_Future`, add it to `GameConfig.tasks` |
 | A task with a new mini-game | one `TaskPopupBase` subclass (+ UI actions if needed) | the above + a popup prefab |
 | An ending | none | `EndingDefinition` asset, place it in `GameConfig.endings` |
-| An optional toggle `REFERENCE` (dropped in v3: the window opens via AC off) | small: `TaskDefinition.isOptional` + `defaultOption`; `Run.AllTasksChosen` ignores optional tasks | window `TaskStation` with an instant popup |
-| A 4th option on a task | raise `TaskDefinition.MaxOptions` | popup must fit it |
+| An optional toggle (built) | `TaskDefinition.isOptional` lets the task stay unset at submission | set the optional flag on the task asset |
+| A 4th option on a task (built) | `TaskDefinition` supports up to six options | popup must fit the configured options |
 | Gamepad | none | bindings in `GameControls.inputactions` |
 | Juice (sound, sparks, shake) | listener components on existing events | prefabs, clips |
 

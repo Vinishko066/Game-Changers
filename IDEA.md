@@ -75,25 +75,25 @@ Example: plug a charger into a socket. Nothing happens. Travel to the Future. Th
 |---|---|
 | Wall outlet with **3 sockets** (top, middle, bottom) + laptop charger | Station 1: Outlet / Power |
 | Server rack (or a desk PC) + water cooler next to it | Station 2: AI / Server |
-| Desk with laptops + NPC teammate | Where Station 2's choice is made `TBD(Q36)`. Shows power and mood in the Future |
-| AC unit on the wall + remote on the desk | Station 3: 24h deadline / Room temperature `TBD(Q37)` |
+| Meeting table with six chairs, two laptops and the NPC teammate | Two chairs on each long side and one at each end. The laptops and teammate show power and mood changes in the Future. |
+| AC unit on the wall + remote on the meeting table | Station 3: 24h deadline / Room temperature |
 | Window | Opens in the Future when the AC is off (option 8). The butterfly's way in |
-| Fridge / pizza boxes | Props. Feed the "Lose, well-fed" ending |
+| Whiteboard | Optional station. What you write changes how the board reads in the Future. |
+| Fridge, coffee machine, trash bin, plant and pizza boxes | Now-only flavor interactions (§5.4). |
 | Pink beanbag ("барбарон") | Time travel. No task (ARCHITECTURE D4) |
 | Door | Submit the project. Ends the run (ARCHITECTURE D1) |
 
-Room sketch (positions are placeholders until the art exists):
+Room sketch (room 16 × 10 units):
 
 ```
-+--------------------------------------------------------+
-|  [window]         [AC unit]            [outlet: 3x]    |
-|                                          + charger     |
-|  [server rack]                                         |
-|  [water cooler]       [desk: laptops + NPC]            |
-|                       [remote on the desk]             |
-|  [fridge]                                              |
-|          [pink beanbag]                       [door]   |
-+--------------------------------------------------------+
++------------------------------------------------------------------+
+| [window]       [AC unit]       [whiteboard]     [outlet+charger] |
+|                         [chair]    [chair]       [coffee machine] |
+| [server rack]  [chair]  [table: laptops, NPC, remote]   [chair]   |
+| [water cooler]                                         [trash]  |
+|                         [chair]    [chair]               [plant] |
+| [fridge]     [pink beanbag]      [door]         [pizza boxes]    |
++------------------------------------------------------------------+
 ```
 
 ### 5.3 Butterfly in the world
@@ -102,6 +102,18 @@ Room sketch (positions are placeholders until the art exists):
 - It appears in the secret ending (1 + 4 + 8). It flies in through the open window.
 - The window opens because the AC is off (option 8). So the window is part of Station 3, not a separate toggle.
 - Whether it is visible in the Future before the ending (as a hint): `TBD(Q34)`
+
+### 5.4 Flavor objects (no gameplay effect)
+
+| Object | Prompt | Lines (in order) | Loop |
+|---|---|---|---|
+| Fridge | Open the fridge | "You take a Red Bull. 5 left." / "Another one. 4 left." / "3 left. Your hands are shaking." / "2 left. You can hear colors." / "Last one. No regrets." / "The fridge is empty. Your heart rate is not." | no |
+| Coffee machine | Make coffee | "Out of order. Since 2019." / "You press it anyway. Nothing." / "It hums at you, judgmentally." | yes |
+| Trash bin | Look in the bin | "Full of failed prototypes." / "You find yesterday's code. It still doesn't compile." | yes |
+| Plant | Check the plant | "It needs water. So do you." / "It looks healthier than you." | yes |
+| Pizza boxes | Check the pizza | "Empty. Someone left the crusts." / "Still empty. You checked twice." | yes |
+
+Flavor objects change nothing in the Run, the Future or the endings. They reset on restart.
 
 ## 6. Core loop
 
@@ -194,7 +206,20 @@ The real state machine is in ARCHITECTURE §5.11. Player view:
 | 7 | **Hot** (топло) | AC on max heat | Heat shimmer, a melted chocolate bar, a fan blowing hot air. The NPC sweating, half asleep |
 | 8 | **AC off** (изключват климатик) | No air control. Someone opens the window for air | AC shows "OFF". The **window is open**. Stale-air lines, papers lifting in the draft |
 
-### 8.6 Earlier task ideas `REFERENCE`
+### 8.6 Whiteboard (optional, Future-visible)
+
+Pick one line with ↑/↓. The whiteboard is optional, can stay blank when you submit, and never changes an ending.
+
+| # | Now line | Future line |
+|---|---|---|
+| 1 | TODO: sleep | TODO: sleep<br>(never happened) |
+| 2 | AI will save us | AI will save us<br>- signed, the AI |
+| 3 | Deadline: yesterday | Deadline: yesterday<br>Now: last week |
+| 4 | Who ate my pizza? | Who ate my pizza?<br>WE ALL DID |
+| 5 | It works on my machine | It works on my machine<br>(the machine is gone) |
+| 6 | Hire us pls | Hire us pls<br>UPDATE: no |
+
+### 8.7 Earlier task ideas `REFERENCE`
 
 Replaced by the v3 stations. Kept as a source of mini-games.
 
