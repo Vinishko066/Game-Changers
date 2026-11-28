@@ -1027,7 +1027,7 @@ Camera:
   far clip plane: 1000
   field of view: 60
   orthographic: 1
-  orthographic size: 4.21875
+  orthographic size: 8.453125
   m_Depth: 0
   m_CullingMask:
     serializedVersion: 2
@@ -1408,6 +1408,17 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 1
+--- !u!114 &1229252714 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3674597428167929415, guid: f8aae3c0127e7fc459831f9bc31635fc, type: 3}
+  m_PrefabInstance: {fileID: 5733691135083687492}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0705a4de5d10764780f23411ede8a86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameChangers.Runtime::GameChangers.Input.InputReader
 --- !u!1 &1460764316
 GameObject:
   m_ObjectHideFlags: 0
@@ -2073,6 +2084,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2048540799}
+  - component: {fileID: 2048540801}
+  - component: {fileID: 2048540800}
   m_Layer: 0
   m_Name: Systems
   m_TagString: Untagged
@@ -2095,6 +2108,32 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2048540800
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2048540798}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9f7e8936bf0ef348b2745165a821d50, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameChangers.Runtime::GameChangers.DebugTools.DebugOverlay
+  input: {fileID: 1229252714}
+--- !u!114 &2048540801
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2048540798}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64f933a938400584c92eb2d6c9bfbde2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameChangers.Runtime::GameChangers.Core.GameBootstrap
+  config: {fileID: 11400000, guid: b1fd00a885ac9e44cbe3621afb51845a, type: 2}
 --- !u!1 &2115741016
 GameObject:
   m_ObjectHideFlags: 0

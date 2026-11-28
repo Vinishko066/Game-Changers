@@ -15,7 +15,7 @@ Design: `ARCHITECTURE.md`. Codex rules: `AGENTS.md`.
 
 ## Status
 
-- **Current step:** Step 5
+- **Current step:** Step 6
 - **Current milestone:** M1, vertical slice "One socket, full loop"
 
 ---
@@ -51,13 +51,13 @@ Goal: walk around the room, do the socket task, travel to the Future to see the 
 
 ### [-] Step 4: merged into Step 3 (2026-11-28)
 
-### [ ] Step 5: Run model + config + debug overlay
+### [x] Step 5: Run model + config + debug overlay
 - **Codex builds:** `ConsequenceDefinition`, `TaskDefinition`, `GameConfig`, `RunSetup`, `Run`, `GameContext`, `GameBootstrap`, `DebugOverlay` (F1 + F9 stub), and EditMode tests for `RunSetup` / `Run` (seeded mapping is deterministic; `randomizeMapping = false` keeps the order; `SetChoice` overwrites; `HasConsequence`; `AllTasksChosen`).
 - **Editor setup:** assets `Consequences/LaptopsCharged`, `Consequences/RoomOnFire`, `Tasks/ChargeLaptops` (labels "Top socket" / "Bottom socket"), `GameConfig`. A `Systems` object with `GameBootstrap`.
 - **Done when:**
-  - [ ] Test Runner → EditMode: all green
-  - [ ] F1 shows the seed and "Top socket → X, Bottom socket → Y"
-  - [ ] restarting Play several times shows the mapping changing; with a fixed seed in `GameConfig`, it never changes
+  - [x] Test Runner → EditMode: all green
+  - [x] F1 shows the seed and "Top socket → X, Bottom socket → Y"
+  - [x] restarting Play several times shows the mapping changing; with a fixed seed in `GameConfig`, it never changes
 
 ### [ ] Step 6: Task pop-up framework + socket mini-game
 - **Codex builds:** `TaskStation`, `TaskPopupHost`, `TaskPopupBase`, `Popups/SocketTaskPopup`, the `PopupOpened` / `PopupClosed` / `ChoiceChanged` events, `GameFlowState` + `GameFlowController` (states `Explore` and `Popup` only).
@@ -164,6 +164,7 @@ Blocked by design answers: final tasks and their options (Q13, Q14, Q15), ending
 
 Newest first. One line per finished step: date, step, note.
 
+- 2026-11-28: Step 5 done. 18 EditMode tests. Nit for Step 9: clear GameContext if GameBootstrap fails after a reload.
 - 2026-11-28: Step 3 done. Module `Run` renamed to `Model` (namespace clash with class `Run`).
 - 2026-11-28: Step 2 done. Steps 3 and 4 merged; camera now follows the player (ARCHITECTURE D12).
 - 2026-11-28: Step 1 done. Layers: Player=8, Walls=9, Interactable=10. Side walls use center pivot (fix with final art).

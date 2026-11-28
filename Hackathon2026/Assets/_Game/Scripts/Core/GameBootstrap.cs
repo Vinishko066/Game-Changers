@@ -1,0 +1,51 @@
+using System;
+using System.Collections.Generic;
+using GameChangers.Model;
+using UnityEngine;
+
+namespace GameChangers.Core
+{
+    [DefaultExecutionOrder(-1000)]
+    public sealed class GameBootstrap : MonoBehaviour
+    {
+        [SerializeField] private GameConfig config;
+
+        private void Awake()
+        {
+            var error = ValidateConfig();
+            if (error != null)
+            {
+                Debug.LogError($"{name}: {error}", this);
+                enabled = false;
+                return;
+            }
+
+            var seed = config.Seed != 0 ? config.Seed : new System.Random().Next(1, int.MaxValue);
+            var setup = RunSetup.Create(config.Tasks, seed);
+            GameContext.Initialize(config, new Run(setup, config.Tasks));
+            Debug.Log($"Run started, seed {seed}", this);
+        }
+
+        private string ValidateConfig()
+        {
+            if (!config)
+                return "config is not assigned";
+            if (config.Tasks.Count == 0)
+                return $"GameConfig '{config.name}' has no tasks";
+
+            var ids = new HashSet<string>(StringComparer.Ordinal);
+            for (int i = 0; i < config.Tasks.Count; i++)
+            {
+                var task = config.Tasks[i];
+                if (!task)
+                    return $"GameConfig '{config.name}': task at index {i} is not assigned";
+                if (!task.IsValid(out var error))
+                    return $"task '{task.name}' at index {i}: {error}";
+                if (!ids.Add(task.Id))
+                    return $"GameConfig '{config.name}': duplicate task id '{task.Id}' at index {i}";
+            }
+
+            return null;
+        }
+    }
+}
