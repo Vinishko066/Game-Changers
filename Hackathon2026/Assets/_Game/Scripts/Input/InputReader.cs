@@ -21,6 +21,9 @@ namespace GameChangers.Input
         private const string CancelPath = UiMap + "/Cancel";
         private const string ToggleOverlayPath = DebugMap + "/ToggleOverlay";
         private const string ResetProgressPath = DebugMap + "/ResetProgress";
+        private const string SystemMap = "System";
+        private const string QuitHoldPath = SystemMap + "/QuitHold";
+        private const string ResetProgressComboPath = SystemMap + "/ResetProgressCombo";
         private const string GamepadScheme = "Gamepad";
 
         [SerializeField] private InputMode initialMode = InputMode.Gameplay;
@@ -34,6 +37,8 @@ namespace GameChangers.Input
         private InputAction cancelAction;
         private InputAction toggleOverlayAction;
         private InputAction resetProgressAction;
+        private InputAction quitHoldAction;
+        private InputAction resetProgressComboAction;
         private Vector2 previousMove;
         private Vector2 previousNavigation;
         private string lastScheme;
@@ -47,6 +52,8 @@ namespace GameChangers.Input
         public Vector2 Move => Mode == InputMode.Gameplay && playerInput.devices.Count > 0 ? previousMove : Vector2.zero;
         public Vector2 Navigate => Mode == InputMode.UI ? previousNavigation : Vector2.zero;
         public bool SubmitHeld => Mode == InputMode.UI && submitAction != null && submitAction.IsPressed();
+        // The System map stays on in every mode and build, so a demo operator can always quit.
+        public bool QuitHeld => quitHoldAction != null && quitHoldAction.enabled && quitHoldAction.IsPressed();
 
         public event Action InteractPressed;
         public event Action<Vector2> NavigatePerformed;
@@ -55,6 +62,7 @@ namespace GameChangers.Input
         public event Action CancelPressed;
         public event Action ToggleOverlayPressed;
         public event Action ResetProgressPressed;
+        public event Action ResetProgressComboPressed;
         // Raised when the control scheme or the paired device changes, so prompts can relabel their keys.
         public event Action ControlsChanged;
 
@@ -78,6 +86,8 @@ namespace GameChangers.Input
                 cancelAction = actions.FindAction(CancelPath, throwIfNotFound: true);
                 toggleOverlayAction = actions.FindAction(ToggleOverlayPath, throwIfNotFound: true);
                 resetProgressAction = actions.FindAction(ResetProgressPath, throwIfNotFound: true);
+                quitHoldAction = actions.FindAction(QuitHoldPath, throwIfNotFound: true);
+                resetProgressComboAction = actions.FindAction(ResetProgressComboPath, throwIfNotFound: true);
             }
             catch (KeyNotFoundException exception)
             {
@@ -88,7 +98,7 @@ namespace GameChangers.Input
 
         private void OnEnable()
         {
-            if (resetProgressAction == null)
+            if (resetProgressComboAction == null)
             {
                 enabled = false;
                 return;
@@ -104,15 +114,17 @@ namespace GameChangers.Input
             cancelAction.performed += OnCancel;
             toggleOverlayAction.performed += OnToggleOverlay;
             resetProgressAction.performed += OnResetProgress;
+            resetProgressComboAction.performed += OnResetProgressCombo;
 
             SetMode(initialMode);
             if (Debug.isDebugBuild)
                 toggleOverlayAction.actionMap.Enable();
+            quitHoldAction.actionMap.Enable();
         }
 
         private void OnDisable()
         {
-            if (resetProgressAction == null)
+            if (resetProgressComboAction == null)
                 return;
 
             moveAction.performed -= OnMoveChanged;
@@ -125,8 +137,10 @@ namespace GameChangers.Input
             cancelAction.performed -= OnCancel;
             toggleOverlayAction.performed -= OnToggleOverlay;
             resetProgressAction.performed -= OnResetProgress;
+            resetProgressComboAction.performed -= OnResetProgressCombo;
 
             toggleOverlayAction.actionMap.Disable();
+            quitHoldAction.actionMap.Disable();
             if (playerInput)
                 playerInput.currentActionMap = null;
             Mode = InputMode.None;
@@ -215,6 +229,9 @@ namespace GameChangers.Input
 
         private void OnToggleOverlay(InputAction.CallbackContext context) =>
             RaisePressed(ToggleOverlayPressed, nameof(ToggleOverlayPressed));
+
+        private void OnResetProgressCombo(InputAction.CallbackContext context) =>
+            RaisePressed(ResetProgressComboPressed, nameof(ResetProgressComboPressed));
 
         private void OnResetProgress(InputAction.CallbackContext context) =>
             RaisePressed(ResetProgressPressed, nameof(ResetProgressPressed));

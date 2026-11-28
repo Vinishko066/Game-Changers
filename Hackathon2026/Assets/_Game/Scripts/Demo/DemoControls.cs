@@ -1,0 +1,111 @@
+using System;
+using GameChangers.Core;
+using GameChangers.Endings;
+using GameChangers.Input;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace GameChangers.Demo
+{
+    // Operator controls for a demo laptop: hold Esc (or Start) to quit, Ctrl+Shift+F9 to reset found endings.
+    // They work in release builds, where the F1/F9 debug tools are off.
+    public sealed class DemoControls : MonoBehaviour
+    {
+        [SerializeField] private LocalPlayers players;
+        [SerializeField] private GameObject quitRoot;
+        [SerializeField] private Image quitFill;
+        [SerializeField] private TMP_Text toast;
+        [SerializeField, Min(0.5f)] private float holdSeconds = 2f;
+        [Tooltip("The bar appears only after this long, so a normal Esc tap does not flash it.")]
+        [SerializeField, Min(0f)] private float showAfterSeconds = 0.3f;
+        [SerializeField, Min(0.1f)] private float toastSeconds = 2f;
+        [SerializeField] private string resetText = "Ending progress reset";
+        [SerializeField] private bool hideCursorInBuilds = true;
+
+        private HoldTimer quitTimer;
+        private InputReader comboReader;
+        private float toastRemaining;
+
+        public event Action QuitConfirmed;
+
+        public float QuitProgress => quitTimer?.Progress ?? 0f;
+
+        private void Awake()
+        {
+            string missing = !players ? nameof(players) : !quitRoot ? nameof(quitRoot) : !quitFill ? nameof(quitFill) :
+                !toast ? nameof(toast) : null;
+            if (missing != null)
+            {
+                Debug.LogError($"{name}: {missing} is not assigned", this);
+                enabled = false;
+                return;
+            }
+
+            quitTimer = new HoldTimer(holdSeconds);
+            quitRoot.SetActive(false);
+            toast.gameObject.SetActive(false);
+            if (hideCursorInBuilds && !Application.isEditor)
+                Cursor.visible = false;
+        }
+
+        private void OnEnable()
+        {
+            if (!players || !players.First)
+                return;
+            comboReader = players.First;
+            comboReader.ResetProgressComboPressed += ResetProgress;
+        }
+
+        private void OnDisable()
+        {
+            if (comboReader)
+                comboReader.ResetProgressComboPressed -= ResetProgress;
+            comboReader = null;
+        }
+
+        private void Update()
+        {
+            float delta = Time.unscaledDeltaTime;
+            bool held = IsHeld(players.First) || IsHeld(players.Second);
+            if (quitTimer.Tick(held, delta))
+                Quit();
+
+            bool showBar = held && !quitTimer.IsComplete && quitTimer.Held >= showAfterSeconds;
+            if (quitRoot.activeSelf != showBar)
+                quitRoot.SetActive(showBar);
+            if (showBar)
+                quitFill.fillAmount = quitTimer.Progress;
+
+            if (toastRemaining > 0f)
+            {
+                toastRemaining -= delta;
+                if (toastRemaining <= 0f)
+                    toast.gameObject.SetActive(false);
+            }
+        }
+
+        private static bool IsHeld(InputReader reader) => reader && reader.QuitHeld;
+
+        private void ResetProgress()
+        {
+            if (!GameContext.IsReady)
+                return;
+            EndingProgress.ResetAll(GameContext.Config.AllEndings);
+            toast.text = resetText;
+            toast.gameObject.SetActive(true);
+            toastRemaining = toastSeconds;
+        }
+
+        private void Quit()
+        {
+            QuitConfirmed?.Invoke();
+#if UNITY_EDITOR
+            // Leaving Play Mode here would also end a running test, so the Editor only reports it.
+            Debug.Log("Quit requested (ignored in the Editor)", this);
+#else
+            Application.Quit();
+#endif
+        }
+    }
+}

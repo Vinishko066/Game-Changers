@@ -62,7 +62,8 @@ Game-Changers/                      repo root (Codex working directory)
       │  │  ├─ Endings/             EndingDefinition, EndingEvaluator, EndingProgress, SubmitDoor, EndingScreen
       │  │  ├─ Flow/                GameFlowState, GameFlowController
       │  │  ├─ UI/                  ScreenFader, ConfirmDialog (generic widgets only)
-      │  │  └─ DebugTools/          DebugOverlay
+      │  │  ├─ DebugTools/          DebugOverlay
+      │  │  └─ Demo/                DemoControls (hold-to-quit, release reset combo), HoldTimer (pure)
       │  ├─ Editor/                 GameChangers.Editor.asmdef: editor-only tools (namespace GameChangers.EditorTools)
       │  ├─ Tests/
       │  │  └─ EditMode/            GameChangers.Tests.EditMode.asmdef + tests
@@ -431,6 +432,12 @@ Adding an event = add it to this table first.
 - Both players must overlap the door after the required tasks are complete. `TaskPopupHost` remains the only writer to the team run.
 - Co-op popups use a split layout: P1 left, P2 right, scaled by `TaskPopupHost.coopPopupScale` (0.8) and shifted by `coopPopupOffset` (0.25 of the layer width). Each popup hides its own `TaskPopupBase.backdrop`, and the host shows one shared `CoopBackdrop` (black, 35%) while any co-op popup is open. Single player keeps each popup's own dim and full size.
 - Challenge stations need both players: one active `StationSession`, an owner and a helper, one shared countdown, one commit (§5.7). Phase 3 adds no new events. `PopupOpened` / `PopupClosed` fire per reader for the owner and the helper.
+
+## 10b. Demo builds
+
+- `GameControls` has a `System` map that `InputReader` keeps enabled in every mode and build: `QuitHold` (Esc, gamepad Start) and `ResetProgressCombo` (Ctrl+Shift+F9, a TwoModifiers composite). The `Debug` map (F1, F9) stays development-only.
+- `DemoControls` (under `UI/DemoControls` in `Main`) reads `InputReader.QuitHeld` for P1 and P2, runs a `HoldTimer` (2 s, unscaled) and calls `Application.Quit`. The Editor only logs, so tests are not ended. The combo calls `EndingProgress.ResetAll` and shows a toast. The cursor is hidden in builds.
+- `GameChangers/Build/Windows Release` (`EditorTools.WindowsBuild`) builds `Builds/Windows/GameChangers.exe` from the enabled scenes. It applies the demo player settings: full-screen window, native resolution, Alt+Enter, single instance. `Windows Development` keeps F1 and F9.
 
 ## 11. Known risks and assumptions
 

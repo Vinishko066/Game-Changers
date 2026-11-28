@@ -15,7 +15,7 @@ Design: `ARCHITECTURE.md`. Codex rules: `AGENTS.md`.
 
 ## Status
 
-- **Current step:** Steps 17 then 16 (wave 5: `wave5/C05.md` gamepad, then `wave5/C06.md` audio and juice). Still open: Step 10 (.exe build, blind playtest, tag) and Step 15 (art).
+- **Current step:** Step 18 human checks and Step 10 (the release .exe is built by `GameChangers/Build/Windows Release`: run it on the demo laptop, blind playtest, tag). Step 16 waits for a listening check. Step 15 (art) is open.
 - **Current milestone:** M3, juice and demo hardening (M2 content and M4 co-op verified by a human on 2026-11-29)
 
 ---
@@ -181,9 +181,9 @@ Built on assumptions until the team answers: Q30-Q33 in `CLAUDE.md`. Steps 11 an
 - **Codex builds:** `AudioService` (plays clips on events), a `Juice/` folder with listener components (sparks on `ChoiceChanged`, a whoosh on travel, a light screen shake on the ending).
 - **Done when:** [ ] every player action has a sound or visual response
 
-### [ ] Step 17: Gamepad support
+### [x] Step 17: Gamepad support
 - **Codex builds:** Gamepad bindings in `GameControls.inputactions`; prompt text that follows the active device ("E" vs "A").
-- **Done when:** [ ] a full run is possible on an Xbox controller alone, and on the keyboard alone
+- **Done when:** [x] a full run is possible on an Xbox controller alone, and on the keyboard alone
 
 ### [ ] Step 18: Demo hardening
 - **Codex builds:** fullscreen/resolution handling, a hold-to-quit key, F9 reset in release builds behind a key combo.
@@ -217,6 +217,7 @@ Built on assumptions until the team answers: Q30-Q33 in `CLAUDE.md`. Steps 11 an
 - 2026-11-29: C06 added synthesized audio, UI and challenge cues, Now/Future music, station effects, ending panel shake, and footsteps.
 Newest first. One line per finished step: date, step, note.
 
+- 2026-11-29: Step 18 code built (wave 5, C07): hold Esc / Start 2 s to quit, Ctrl+Shift+F9 resets found endings in every build (toast), cursor hidden in builds, full-screen window at native resolution, single instance, Alt+Enter. Windows release build via `GameChangers/Build/Windows Release` succeeded (0 errors). Step 17 ticked after a human run on a real controller. C06 audio verified: 27 WAVs match the manifest, full suites 235/235 before C07.
 - 2026-11-29: C05 solo gamepad built: Single Player starts on the device that chose it and follows the last used device; all prompts and hints relabel E/Esc to A/B live. EditMode 199/199 (with C06 tests), PlayMode baseline 27/27 + 2 new. Step 17 box waits for a human run on a real controller.
 - 2026-11-29: Human playtest passed: Steps 11, 12, 12b, 12c, 13b, 13, 14 and co-op Phases 1-3 ticked. Wave 5 briefed: C05 solo gamepad, C06 audio and juice (after C05).
 - 2026-11-28: C04 Phase 3 parallel helpers verified: one station session, owner + helper, shared countdown, single team commit. Co-op popups now share one full-screen dim and scale to 0.8. EditMode 188/188, PlayMode 27/27. Boxes stay unticked until a human plays co-op.

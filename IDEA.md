@@ -443,8 +443,9 @@ Audio uses synthesized chiptune loops with the same harmonic pattern across time
 ### 13.1 First version
 
 - Single player.
-- Keyboard or an Xbox-style gamepad (ARCHITECTURE D7). Pressing A on Single Player starts on that gamepad; E, Enter or Space starts on the keyboard. The player then follows the device used last: a key press switches to the keyboard, a button or a clear stick push switches to the gamepad. Prompts and hints follow the device (E/Esc on the keyboard, A/B on the gamepad). F1 and F9 stay keyboard-only. `TBD(Q26)`
+- Keyboard or an Xbox-style gamepad (ARCHITECTURE D7). Pressing A on Single Player starts on that gamepad; E, Enter or Space starts on the keyboard. The player then follows the device used last: a key press switches to the keyboard, a button or a clear stick push switches to the gamepad. Prompts and hints follow the device (E/Esc on the keyboard, A/B on the gamepad). F1 and F9 stay keyboard-only debug keys (development builds). `TBD(Q26)`
 - Actions: move, interact, choose an option (↑/↓), confirm, back, and station-specific inputs (e.g. mash).
+- Demo operator keys, in every build: hold Esc (or Start on a gamepad) for 2 seconds to quit, with a bar that appears after a short delay; Ctrl+Shift+F9 resets the found endings and shows a short notice.
 - The player controls one hero. The teammate is an NPC.
 
 ### 13.2 Local co-op
