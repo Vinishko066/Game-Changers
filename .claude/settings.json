@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./Hackathon2026/Library/**)",
+      "Read(./Hackathon2026/Temp/**)",
+      "Read(./Hackathon2026/Builds/**)",
+      "Read(./Hackathon2026/obj/**)",
+      "Read(./Hackathon2026/UserSettings/**)",
+      "Read(./Hackathon2026/*.csproj)",
+      "Read(./Hackathon2026/*.sln)",
+      "Read(./.serena/cache/**)"
+    ]
+  }
+}
