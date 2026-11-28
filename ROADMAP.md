@@ -15,7 +15,7 @@ Design: `ARCHITECTURE.md`. Codex rules: `AGENTS.md`.
 
 ## Status
 
-- **Current step:** Step 1
+- **Current step:** Step 2
 - **Current milestone:** M1, vertical slice "One socket, full loop"
 
 ---
@@ -24,12 +24,12 @@ Design: `ARCHITECTURE.md`. Codex rules: `AGENTS.md`.
 
 Goal: walk around the room, do the socket task, travel to the Future to see the fire (or no fire), change the choice, submit at the door, get 1 of 2 endings, restart with a new random mapping.
 
-### [ ] Step 1: Foundation
+### [x] Step 1: Foundation
 - **Codex builds:** `GameChangers.Runtime.asmdef`, `GameChangers.Tests.EditMode.asmdef`, an empty `GameChangers.Core.GameEvents` static class with the `SubsystemRegistration` reset pattern, and one smoke test.
 - **Editor setup:** create `Scenes/Main.unity` (2D URP). Static camera with Pixel Perfect Camera. Sorting layers `Floor`, `Objects`, `FX`. Physics layers `Player`, `Walls`, `Interactable`. `Renderer2D.asset`: Transparency Sort Mode = Custom Axis (0, 1, 0). Placeholder room sprites in `Layer_Now`. Add `Main` to Build Settings.
 - **Done when:**
-  - [ ] the project compiles with zero errors and zero warnings from `_Game`
-  - [ ] Play shows the room filling the screen, pixels crisp (no blur)
+  - [x] the project compiles with zero errors and zero warnings from `_Game`
+  - [x] Play shows the room filling the screen, pixels crisp (no blur)
 
 ### [ ] Step 2: Input
 - **Codex builds:** `Input/GameControls.inputactions` (maps `Player`, `UI`, `Debug`, keyboard bindings only), `InputMode`, `InputReader`, the `InputModeChanged` event.
@@ -167,5 +167,6 @@ Blocked by design answers: final tasks and their options (Q13, Q14, Q15), ending
 
 Newest first. One line per finished step: date, step, note.
 
+- 2026-11-28: Step 1 done. Layers: Player=8, Walls=9, Interactable=10. Side walls use center pivot (fix with final art).
 - 2026-11-28: Docs v1.1: Codex does editor setup through the Unity editor tools.
 - 2026-11-28: ARCHITECTURE.md, ROADMAP.md, AGENTS.md v1 created.
