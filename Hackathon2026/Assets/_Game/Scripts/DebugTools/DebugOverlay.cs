@@ -103,7 +103,7 @@ namespace GameChangers.DebugTools
             foreach (var task in run.Tasks)
             {
                 text.Append(task.DisplayName).Append(": ");
-                for (int option = 0; option < TaskDefinition.OptionCount; option++)
+                for (int option = 0; option < task.OptionCount; option++)
                 {
                     text.Append('"').Append(task.GetOptionLabel(option)).Append("\" → ")
                         .Append(run.Setup.GetConsequence(task, option).DisplayName).Append(", ");

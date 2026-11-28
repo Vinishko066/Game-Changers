@@ -1,3 +1,4 @@
+using System;
 using GameChangers.Model;
 using TMPro;
 using UnityEngine;
@@ -6,45 +7,62 @@ namespace GameChangers.Tasks.Popups
 {
     public sealed class SocketTaskPopup : TaskPopupBase
     {
-        private const int Top = 0;
-        private const int Bottom = 1;
-
         [SerializeField] private TMP_Text title;
-        [SerializeField] private TMP_Text[] optionLabels = new TMP_Text[TaskDefinition.OptionCount];
-        [SerializeField] private GameObject[] highlights = new GameObject[TaskDefinition.OptionCount];
+        [SerializeField] private TMP_Text[] optionLabels = new TMP_Text[TaskDefinition.MaxOptions];
+        [SerializeField] private GameObject[] highlights = new GameObject[TaskDefinition.MaxOptions];
         [SerializeField] private TMP_Text hint;
 
         private int selected;
 
         private void Awake()
         {
-            string missing = null;
+            string error;
             if (!title)
-                missing = nameof(title);
+                error = $"{nameof(title)} is not assigned";
             else if (!hint)
-                missing = nameof(hint);
-            else if (!HasBothReferences(optionLabels))
-                missing = nameof(optionLabels);
-            else if (!HasBothReferences(highlights))
-                missing = nameof(highlights);
+                error = $"{nameof(hint)} is not assigned";
+            else if (optionLabels == null)
+                error = $"{nameof(optionLabels)} is not assigned";
+            else if (highlights == null)
+                error = $"{nameof(highlights)} is not assigned";
+            else if (optionLabels.Length != highlights.Length)
+                error = "optionLabels and highlights must have the same length";
+            else if (optionLabels.Length < TaskDefinition.MinOptions || Array.Exists(optionLabels, label => !label))
+                error = $"{nameof(optionLabels)} is not assigned";
+            else if (Array.Exists(highlights, highlight => !highlight))
+                error = $"{nameof(highlights)} is not assigned";
+            else
+                return;
 
-            if (missing != null)
-            {
-                Debug.LogError($"{name}: {missing} is not assigned", this);
-                enabled = false;
-            }
+            Debug.LogError($"{name}: {error}", this);
+            enabled = false;
         }
 
         protected override void OnBegin()
         {
-            title.text = Task.DisplayName;
-            for (int index = 0; index < TaskDefinition.OptionCount; index++)
+            int optionCount = Task.OptionCount;
+            if (optionLabels.Length < optionCount)
             {
-                var label = Task.GetOptionLabel(index);
-                optionLabels[index].text = CurrentChoice == index ? $"{label} (current)" : label;
+                Debug.LogError($"{name}: task '{Task.name}' has {optionCount} options but the popup has only {optionLabels.Length} socket slots", this);
+                Cancel();
+                return;
             }
 
-            selected = CurrentChoice ?? Top;
+            title.text = Task.DisplayName;
+            for (int index = 0; index < optionLabels.Length; index++)
+            {
+                bool hasOption = index < optionCount;
+                if (hasOption)
+                {
+                    var label = Task.GetOptionLabel(index);
+                    optionLabels[index].text = CurrentChoice == index ? $"{label} (current)" : label;
+                }
+
+                optionLabels[index].gameObject.SetActive(hasOption);
+            }
+
+            int current = CurrentChoice.GetValueOrDefault();
+            selected = current >= 0 && current < optionCount ? current : 0;
             hint.text = "↑/↓ choose    E plug in    Esc back";
             RefreshHighlights();
         }
@@ -54,7 +72,8 @@ namespace GameChangers.Tasks.Popups
             if (direction.y == 0f)
                 return;
 
-            selected = direction.y > 0f ? Top : Bottom;
+            int step = direction.y > 0f ? -1 : 1;
+            selected = Mathf.Clamp(selected + step, 0, Task.OptionCount - 1);
             RefreshHighlights();
         }
 
@@ -65,9 +84,5 @@ namespace GameChangers.Tasks.Popups
             for (int index = 0; index < highlights.Length; index++)
                 highlights[index].SetActive(index == selected);
         }
-
-        private static bool HasBothReferences<T>(T[] references) where T : UnityEngine.Object =>
-            references != null && references.Length == TaskDefinition.OptionCount &&
-            references[Top] && references[Bottom];
     }
 }
