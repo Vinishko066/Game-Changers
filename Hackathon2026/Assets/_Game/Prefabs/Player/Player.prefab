@@ -479,4 +479,9 @@ MonoBehaviour:
   body: {fileID: 8511946972253903715}
   firstFrame: {fileID: 2935103578685992957, guid: ba50c830b848db242b84dcf96bf5bf05, type: 3}
   secondFrame: {fileID: 4504287022388270617, guid: 06ca2125dda705d4a87180ba37d206d9, type: 3}
+  downFirstFrame: {fileID: 21300000, guid: 1aced150be6892146b27e3e6f3edec1a, type: 3}
+  downSecondFrame: {fileID: 21300000, guid: 06d92d9b537075c42ac531a5ea3c99cc, type: 3}
+  upFirstFrame: {fileID: 21300000, guid: 6ebee7cf669234048aaaf50c5b0b7ef8, type: 3}
+  upSecondFrame: {fileID: 21300000, guid: 62e67f6513c0eca459998271a937b41a, type: 3}
+  horizontalFramesFaceRight: 0
   framesPerSecond: 8
