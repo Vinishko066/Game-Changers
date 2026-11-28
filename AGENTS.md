@@ -56,7 +56,7 @@ If the task conflicts with `ARCHITECTURE.md`, **stop and report the conflict**. 
 3. **Every event lives in the ARCHITECTURE §6 table.** A new event = add a table row in the same change.
 4. **Views only listen.** UI and visual components never change game state.
 5. **Only `InputReader` touches the Input System.** No `Keyboard.current`, `Gamepad.current`, `InputSystem.actions` or project-wide actions anywhere else.
-6. **Content is data.** Tasks, consequences and endings are ScriptableObjects. Never branch on a specific asset or id in code.
+6. **Content is data.** Tasks, consequences and endings are ScriptableObjects. Never branch on a specific asset or id in code. Never hard-code a task's option count (2 or 3): read `TaskDefinition.OptionCount`.
 7. **Mini-game popups are sealed.** A `TaskPopupBase` subclass outputs only `Completed(int)` / `Cancelled`. It never reads `Run`, `GameContext` or other systems.
 8. **No `FindObjectOfType` / `FindFirstObjectByType` / `GameObject.Find` / `FindWithTag`.** No singletons. Scene references are `[SerializeField] private` fields.
 9. **Pure logic stays pure.** `RunSetup`, `Run`, `EndingEvaluator`: no `MonoBehaviour`, no scene access, no `UnityEngine.Random` (use `System.Random` with the seed). Cover them with EditMode tests.

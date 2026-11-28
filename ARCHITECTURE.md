@@ -3,7 +3,8 @@
 Technical design of the game. Content and story are in `IDEA.md`.
 Implementation order is in `ROADMAP.md`. Coding rules for Codex are in `AGENTS.md`.
 
-Status: v1, 2026-11-28. Covers the vertical slice (Milestone 1) and the extension points for the full game.
+Status: v1.2, 2026-11-28. Covers the vertical slice (Milestone 1) and the extension points for the full game.
+v1.2: content follows the v3 diagram (3 stations with 3/2/3 options, 6 endings). See IDEA.md §8-§10 and §5.13 below.
 
 ---
 
@@ -16,13 +17,14 @@ Status: v1, 2026-11-28. Covers the vertical slice (Milestone 1) and the extensio
 | D3 | **One shared room.** Two visual layers: `Now` and `Future`. Travel = screen fade + layer swap. |
 | D4 | Time travel trigger: a **pink beanbag**. It has no task. |
 | D5 | Future is **view-only**. Tasks and the door work only in the Now. |
-| D6 | Randomness: per run, each task's options are shuffled onto its consequences. Endings are **fixed rules over consequences**, never over raw options. |
+| D6 | Randomness: per run, a task with `randomizeMapping` shuffles its options onto its consequences. In v3 only the outlet shuffles; the AI and AC stations are fixed. Endings are **fixed rules over consequences**, never over raw options. |
 | D7 | Input: keyboard first, through the Input System. Gamepad = extra bindings later, no code change. |
 | D8 | Single player. One controlled student, one NPC student (visual only). Co-op is not built, but nothing may assume "there is exactly one player" (see §10). |
 | D9 | Art: one sprite per object. No tilemap required. |
 | D10 | 1 developer, code written by Codex. Codex also works **inside the Unity editor** through its editor integration: it creates and wires scenes, prefabs and assets through editor tools, never by hand-editing Unity YAML text. The human runs the in-engine check for every step. |
 | D11 | Restart = reload the scene. Only ending progress ("found X of N") survives, in `PlayerPrefs`. |
 | D12 | The camera follows the player with light smoothing, clamped to the room. In the Future the player walks around to see the consequences. |
+| D13 | A task has **2 or 3 options** (`TaskDefinition.MinOptions` = 2, `MaxOptions` = 3). The option count is data, never a constant in gameplay code. |
 
 ## 2. Tech baseline
 
@@ -50,9 +52,9 @@ Game-Changers/                      repo root (Codex working directory)
 │  │  ├─ CameraRig/           CameraFollow
       │  │  ├─ Interaction/         Interactable, InteractionContext, InteractionPrompt
       │  │  ├─ Tasks/               TaskStation, TaskPopupHost, TaskPopupBase
-      │  │  │  └─ Popups/           SocketTaskPopup, (one file per mini-game)
+      │  │  │  └─ Popups/           SocketTaskPopup, ChoiceListPopup (one file per mini-game)
       │  │  ├─ TimeTravel/          TimeLayer, TimeTravelSystem, TimeTravelSpot, RoomLayerSwitcher
-      │  │  ├─ Future/              ConsequenceView
+      │  │  ├─ Future/              ConsequenceView, ComboView (stretch)
       │  │  ├─ Endings/             EndingDefinition, EndingEvaluator, EndingProgress, SubmitDoor, EndingScreen
       │  │  ├─ Flow/                GameFlowState, GameFlowController
       │  │  ├─ UI/                  ScreenFader, ConfirmDialog (generic widgets only)
@@ -181,13 +183,16 @@ ConsequenceDefinition : ScriptableObject   e.g. "RoomOnFire", "LaptopsCharged"
 
 TaskDefinition : ScriptableObject          e.g. "ChargeLaptops"
   string id, string displayName
-  string[2] optionLabels                   "Top socket", "Bottom socket"
-  ConsequenceDefinition[2] consequencePool { LaptopsCharged, RoomOnFire }
+  string[] optionLabels                    2..3 entries: "Top socket", "Middle socket", "Bottom socket"
+  ConsequenceDefinition[] consequencePool  same length, all distinct: { RoomOnFire, PowerOut, LaptopsCharged }
+  int OptionCount => optionLabels.Length
   bool randomizeMapping = true             false = option i always gives pool[i]
   TaskPopupBase popupPrefab
 
 RunSetup        built once per run from GameConfig + System.Random(seed)
   ConsequenceDefinition GetConsequence(TaskDefinition task, int option)
+  // randomizeMapping: Fisher-Yates shuffle of a copy of the pool (any length 2..3).
+  // Tasks are processed in GameConfig order, so one seed always gives the same mapping.
 
 Run
   RunSetup Setup
@@ -212,11 +217,13 @@ Example run: the seed shuffles `ChargeLaptops` so that "Top socket" → `RoomOnF
 - `TaskPopupBase` (abstract MonoBehaviour), the contract of every mini-game:
   ```
   void Begin(TaskDefinition task, int? currentChoice, InputReader input)
-  event Action<int> Completed     // option index 0 or 1
+  event Action<int> Completed     // option index 0 .. task.OptionCount - 1
   event Action Cancelled
   ```
   A popup knows nothing about `Run`, the Future, or endings. It only turns input into an option index.
 - `SocketTaskPopup` (slice): Navigate up/down selects the top or bottom socket. Submit = "plug in" → `Completed(index)`. Cancel → `Cancelled`.
+- v3: `SocketTaskPopup` takes 3 sockets. Its label and highlight arrays are sized by `task.OptionCount`; ↑/↓ moves one step and clamps (no wrap).
+- v3: `ChoiceListPopup`, a generic vertical list of `task.OptionCount` buttons. Used by the AI station and the AC remote unless they get their own mini-game (IDEA Q36, Q37).
 
 New mini-game = new `TaskPopupBase` subclass + prefab. Nothing else changes.
 
@@ -241,6 +248,8 @@ New mini-game = new `TaskPopupBase` subclass + prefab. Nothing else changes.
 - Several views can be active at once. That gives stacking: fire + wrecked room together.
 - The "default Future" room = the Future sprites that have no `ConsequenceView`.
 - The NPC's Future look (exhausted, crying) is also a `ConsequenceView`.
+- v3 zone rule: each station's views touch only its own screen zone (IDEA §10.1). Station 3 owns the NPC's look. So any 3 views can stack.
+- `ComboView` `STRETCH` (IDEA §10.3): like `ConsequenceView`, but takes `ConsequenceDefinition[] requiresAll`. Shows an ending cue (butterfly on the window) only when the whole record is set.
 
 ### 5.10 Endings
 
@@ -249,7 +258,7 @@ EndingDefinition : ScriptableObject
   string id                         stable key for PlayerPrefs
   string title, [TextArea] body
   Sprite art
-  EndingTone tone                   Good | Bad | Secret (Bad adds "Try again")
+  EndingTone tone                   Good | Bad | Secret (Bad adds "Try again"). Maybe Mixed for ending I (IDEA Q33)
   ConsequenceDefinition[] requiresAll
   ConsequenceDefinition[] forbids
 
@@ -258,12 +267,14 @@ EndingEvaluator (static, pure)
   // first ending in `ordered` whose requiresAll are all active and forbids are all inactive; else fallback
 ```
 
-- Order in `GameConfig.endings` = priority. Put the secret ending first, Win next, the softer losses after. `fallbackEnding` = Basic Lose.
-- Example: Secret = requires `LaptopsCharged`, `ProjectDone`, `WindowOpen`. Win = requires `LaptopsCharged`, `ProjectDone`. Win fires only when Secret did not.
+- Order in `GameConfig.endings` = priority. Put the secret ending first, the wins next, the softer losses after. `fallbackEnding` = Basic Lose.
+- Example (v3): Secret = requires `RoomOnFire`, `AiDrankWater`, `AcOffWindowOpen`. Any record that is not one of the 5 named ones falls to Basic Lose. Full table in §5.13.
 - `EndingProgress` (static): `MarkFound(ending)`, `FoundCount(config)`, `TotalCount(config)`, `ResetAll()`, all in `PlayerPrefs` (`ending_found_<id>`).
 - `SubmitDoor : Interactable`. If `!Run.AllTasksChosen`, its prompt reads "Finish all tasks first" and `Interact` does nothing. Otherwise `Interact` raises `SubmitRequested`.
 - `EndingScreen` (UI widget): `GameFlowController` calls `Show(ending, found, total, input, onContinue)`. It shows the art, title, body and "You found X of N endings". Bad endings add "Try again". Submit → `onContinue` → the flow reloads `Main`.
 - `ConfirmDialog` (UI widget, generic): `Show(message, input, onResult)`. Navigate picks Yes/No (default No), Submit confirms, Cancel = No.
+- v3: each named ending requires exactly one consequence per station, so endings never overlap and their order does not matter. Only the fallback is special.
+- Lose line `STRETCH` (IDEA §9.5, Q35): `EndingScreen` can show a per-record line for the fallback. Data: a `LoseLineTable` SO with 13 rows (3 consequences → text). No code names a record.
 
 ### 5.11 Game flow (state machine)
 
@@ -301,6 +312,28 @@ A **state machine** means the game is always in exactly one named state. Each st
 ### 5.12 Debug tools
 
 `DebugOverlay` (editor + development builds only). F1 shows the seed, each task's option → consequence mapping, the current choices, active consequences, and the ending the run would get right now. For that preview it may call the pure `EndingEvaluator` (read only). Only `GameFlowController` turns an evaluation into the run's actual ending, calls `EndingProgress.MarkFound` and restarts. F9 resets ending progress, so each judge starts at "0 of N".
+
+### 5.13 v3 content map (data only, no code)
+
+Asset names for the editor. IDs match IDEA §8.
+
+| Task asset | Options (labels) | Consequence pool | randomizeMapping |
+|---|---|---|---|
+| `Tasks/ChargeLaptops` | Top / Middle / Bottom socket | `RoomOnFire` (1), `PowerOut` (2), `LaptopsCharged` (3) | true |
+| `Tasks/BuildProject` | Prompt the AI / Code it myself | `AiDrankWater` (4), `RoomTrashed` (5) | false |
+| `Tasks/SetTemperature` | Cold / Hot / Off | `RoomCold` (6), `RoomHot` (7), `AcOffWindowOpen` (8) | false |
+
+| Ending asset | requiresAll | Tone |
+|---|---|---|
+| `Endings/WinWithAi` (I) | LaptopsCharged, AiDrankWater, RoomCold | Good (or Mixed, Q33) |
+| `Endings/WinGetJob` (II) | LaptopsCharged, RoomTrashed, RoomCold | Good |
+| `Endings/ButterflyTornado` (III) | RoomOnFire, AiDrankWater, AcOffWindowOpen | Secret |
+| `Endings/LoseWellFed` (IV) | PowerOut, RoomTrashed, RoomHot | Bad |
+| `Endings/BeatenUp` (V) | RoomOnFire, RoomTrashed, RoomHot | Bad |
+| `Endings/BasicLose` (VI) | fallback | Bad |
+
+- Existing slice assets are reused: `LaptopsCharged`, `RoomOnFire`, `BasicLose`. The slice's `Win` becomes `WinGetJob` (rename the asset in the editor, keep its `id` stable or reset progress with F9).
+- EditMode test: a table test over all 18 records → expected ending (IDEA §9.5).
 
 ## 6. Events (`GameEvents`)
 
@@ -350,10 +383,11 @@ Adding an event = add it to this table first.
 
 | Add… | Code change | Editor work |
 |---|---|---|
-| A task with an existing mini-game type | none | `TaskDefinition` + 2 `ConsequenceDefinition` assets, a `TaskStation` in `Shared`, sprites in both layers, `ConsequenceView`s in `Layer_Future`, add it to `GameConfig.tasks` |
+| A task with an existing mini-game type | none | `TaskDefinition` + 2-3 `ConsequenceDefinition` assets, a `TaskStation` in `Shared`, sprites in both layers, `ConsequenceView`s in `Layer_Future`, add it to `GameConfig.tasks` |
 | A task with a new mini-game | one `TaskPopupBase` subclass (+ UI actions if needed) | the above + a popup prefab |
 | An ending | none | `EndingDefinition` asset, place it in `GameConfig.endings` |
-| An optional toggle (window for the secret ending) | small: `TaskDefinition.isOptional` + `defaultOption`; `Run.AllTasksChosen` ignores optional tasks | window `TaskStation` with an instant popup |
+| An optional toggle `REFERENCE` (dropped in v3: the window opens via AC off) | small: `TaskDefinition.isOptional` + `defaultOption`; `Run.AllTasksChosen` ignores optional tasks | window `TaskStation` with an instant popup |
+| A 4th option on a task | raise `TaskDefinition.MaxOptions` | popup must fit it |
 | Gamepad | none | bindings in `GameControls.inputactions` |
 | Juice (sound, sparks, shake) | listener components on existing events | prefabs, clips |
 

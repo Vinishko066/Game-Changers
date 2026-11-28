@@ -106,25 +106,41 @@ Goal: walk around the room, do the socket task, travel to the Future to see the 
 
 ---
 
-## Milestone 2: Content (3 tasks, 4 endings)
+## Milestone 2: Content (v3 diagram: 3 stations, 18 records, 6 endings)
 
-Blocked by design answers: final tasks and their options (Q13, Q14, Q15), ending rules (Q4, Q7, Q9, Q10).
+Design: IDEA §8-§10, ARCHITECTURE D13 and §5.13.
+Built on assumptions until the team answers: Q30-Q33 in `CLAUDE.md`. Steps 11 and 12 are safe under any answer.
 
-### [ ] Step 11: Task 2, "Build the project" (by hand vs AI)
-- **Codex builds:** a new mini-game popup (e.g. `MashTaskPopup` or `ChoiceTaskPopup`), plus UI actions if needed.
-- **Editor setup:** the task and consequence assets, the station, the Future views, the `GameConfig` entry.
-- **Done when:** [ ] the task works like the socket; its Future consequences stack with the fire
+### [ ] Step 11: 3-option tasks + a third socket
+- **Codex builds:** `TaskDefinition` with 2-3 options (`MinOptions`/`MaxOptions`, `OptionCount`, validation: equal lengths, distinct consequences); `RunSetup` with a Fisher-Yates shuffle over any pool length; `SocketTaskPopup` with 3 sockets; updated and new EditMode tests (3-option shuffle is a valid permutation, deterministic per seed, `randomizeMapping = false` keeps order).
+- **Editor setup:** consequence `PowerOut`. `ChargeLaptops` gets 3 labels (Top / Middle / Bottom) and pool `RoomOnFire`, `PowerOut`, `LaptopsCharged`. The socket popup prefab gets a middle socket. Future views for `PowerOut` (dark overlay, dead monitors, cold kettle).
+- **Done when:**
+  - [ ] F1 shows 3 sockets → 3 different outcomes, and the mapping changes between runs
+  - [ ] each socket's outcome shows correctly in the Future (fire / dark / lit)
+  - [ ] EditMode tests green
 
-### [ ] Step 12: Task 3 (final choice TBD: presentation / sleep / art)
-- **Codex builds:** a popup only if no existing one fits.
-- **Done when:** [ ] 3 tasks; the door requires all 3; F1 shows all mappings
+### [ ] Step 12: Station 2, "AI / Server"
+- **Codex builds:** `ChoiceListPopup` (generic vertical list, `task.OptionCount` entries). A mash mini-game only if Q36 asks for it.
+- **Editor setup:** consequences `AiDrankWater`, `RoomTrashed`. Task `BuildProject` (fixed mapping). Station on the server rack. Future views: steam + empty cooler + dead plant / trashed room props.
+- **Done when:**
+  - [ ] the station works like the socket; its Future layer stacks with any socket outcome without overlap
 
-### [ ] Step 13: Optional toggle + all 4 endings
-- **Codex builds:** `TaskDefinition.isOptional` + `defaultOption`; `Run.AllTasksChosen` ignores optional tasks; an `InstantTogglePopup` (no mini-game, flips the option).
-- **Editor setup:** the window station (for the butterfly). Endings: Secret (butterfly + tornado), Win, Lose-but-friends, Basic Lose, in priority order.
-- **Done when:** [ ] each of the 4 endings is reachable (use F1 to plan); "found X of 4" is correct
+### [ ] Step 13: Station 3, "Room temperature" (AC remote)
+- **Codex builds:** nothing new if `ChoiceListPopup` fits (a remote skin is just a prefab).
+- **Editor setup:** consequences `RoomCold`, `RoomHot`, `AcOffWindowOpen`. Task `SetTemperature` (fixed mapping). AC unit + remote. Future views: frost + NPC in a blanket / heat haze + NPC sweating / AC "OFF" + open window. Add the task to `GameConfig`.
+- **Done when:**
+  - [ ] the door requires all 3 stations
+  - [ ] any of the 18 records shows 3 stacked layers in the Future with no overdraw between zones
 
-### [ ] Step 14: Art pass
+### [ ] Step 14: All 6 endings
+- **Codex builds:** an EditMode table test: all 18 records → the expected ending (IDEA §9.5). `EndingTone.Mixed` only if Q33 says so.
+- **Editor setup:** endings `WinWithAi`, `WinGetJob` (renamed slice `Win`), `ButterflyTornado`, `LoseWellFed`, `BeatenUp`, fallback `BasicLose` (ARCHITECTURE §5.13). Placeholder art + text from IDEA §9.6.
+- **Done when:**
+  - [ ] each of the 6 endings is reachable (plan with F1)
+  - [ ] "You found X of 6 endings" is correct; F9 resets it
+  - [ ] EditMode tests green
+
+### [ ] Step 15: Art pass
 - **Editor setup:** the final sprites for both layers, ending art, the NPC variants (art made by the artist). Little or no code.
 - **Done when:** [ ] no placeholder art visible in a full run
 
@@ -134,15 +150,15 @@ Blocked by design answers: final tasks and their options (Q13, Q14, Q15), ending
 
 **Juice** = small feedback that makes actions feel good. Example: plugging in the charger plays a click and a few sparks.
 
-### [ ] Step 15: Audio and juice
+### [ ] Step 16: Audio and juice
 - **Codex builds:** `AudioService` (plays clips on events), a `Juice/` folder with listener components (sparks on `ChoiceChanged`, a whoosh on travel, a light screen shake on the ending).
 - **Done when:** [ ] every player action has a sound or visual response
 
-### [ ] Step 16: Gamepad support
+### [ ] Step 17: Gamepad support
 - **Codex builds:** Gamepad bindings in `GameControls.inputactions`; prompt text that follows the active device ("E" vs "A").
 - **Done when:** [ ] a full run is possible on an Xbox controller alone, and on the keyboard alone
 
-### [ ] Step 17: Demo hardening
+### [ ] Step 18: Demo hardening
 - **Codex builds:** fullscreen/resolution handling, a hold-to-quit key, F9 reset in release builds behind a key combo.
 - **Done when:**
   - [ ] the release build runs on the demo laptop
@@ -156,6 +172,8 @@ Blocked by design answers: final tasks and their options (Q13, Q14, Q15), ending
 - [ ] Co-op: 2 players, `PlayerInputManager`, "both at the station" rule (see ARCHITECTURE §10)
 - [ ] Arduino controller (Leonardo/Pro Micro as an HID gamepad = no code; Uno = serial bridge)
 - [ ] A code visible only in the Future, used in the Now (safe)
+- [ ] Ending foreshadowing in the Future (`ComboView`, IDEA §10.3)
+- [ ] Lose line per record on the fallback ending (IDEA §9.5)
 - [ ] Actions inside the Future room
 
 ---
@@ -164,6 +182,7 @@ Blocked by design answers: final tasks and their options (Q13, Q14, Q15), ending
 
 Newest first. One line per finished step: date, step, note.
 
+- 2026-11-28: Docs v1.2: v3 diagram (3/2/3 options, 6 endings). Milestone 2 re-planned; M3 steps renumbered 16-18.
 - 2026-11-28: Step 9 done. Full loop playable in the editor. 24 EditMode tests.
 - 2026-11-28: Step 8 done. Future shows fire / charged laptops. Design for Step 9: EndingTone, flow drives ConfirmDialog/EndingScreen directly.
 - 2026-11-28: Step 7 done. New rule: floor and walls are background (sorting layer Floor). ConsequenceView design fixed (holder + child targets).

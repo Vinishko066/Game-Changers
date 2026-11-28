@@ -1,8 +1,15 @@
 # IDEA.md: The Game
 
+Sources, newest first:
+
+- **v3 diagram "Choice Columns"** (2026-11-28): 3 stations, 8 options, 18 combinations, 6 endings. Sections 8-10 are built on it.
+- Recordings `Записи/v2 обсъдена.txt` and `Записи/v1 измисляне.txt`.
+- When sources conflict, the newest wins.
+
 Markers used in this file:
 
 - `TBD(Qn)`: a specific not decided yet. `Qn` = the matching question in `CLAUDE.md` → "Open questions".
+- `ASSUMED(Qn)`: Claude's reading of the diagram. Used until the team confirms or changes it in `Qn`.
 - `STRETCH`: not in the first version. Built only if time allows.
 - `REFERENCE`: an idea that was discussed and set aside. Kept for inspiration.
 
@@ -11,8 +18,8 @@ Markers used in this file:
 ## 1. Pitch
 
 One room, two times.
-Two students are stuck in a hackathon.
-They do the hackathon's tasks in the **Now**.
+A student is stuck in a hackathon.
+He does the hackathon's tasks in the **Now**.
 Every choice changes the same room in the **Future**.
 Small choices, big consequences: the butterfly effect.
 The set of choices decides how the hackathon ends.
@@ -29,20 +36,20 @@ Example: plug a charger into a socket. Nothing happens. Travel to the Future. Th
 ## 3. Story
 
 - Setting: a team room at a hackathon. It is modeled on our own room.
-- Heroes: 1 student who signed up for a hackathon. He don't know what's going on and try to cope on his own.
+- Hero: 1 student who signed up for a hackathon. He doesn't know what's going on and tries to cope on his own.
+- Teammate: a second student sits at the desk (NPC, visual only). His Future look shows the consequences too.
 - Goal (one sentence): get through the hackathon and see which ending you get.
-- Time travel: the heroes move between the Now and the Future to see how their actions played out.
-- Both heroes are always in the same time. They are never split between Now and Future.
-- Why they can travel in time: not defined. `TBD(Q24)`
-- Hero names: no name just character.
+- Time travel: the hero moves between the Now and the Future to see how his actions played out.
+- Why he can travel in time: not defined. `TBD(Q24)`
+- Hero name: no name, just a character.
 
 ## 4. Tone
 
 - Funny and absurd. Logic is not the point. Fun is.
 - Consequences are big and silly on purpose. A wrong socket burns the whole room down.
-- The room should feel familiar: laptops, chargers, sleep deprivation, a presentation due, AI vs. coding by hand.
+- The room should feel familiar: laptops, chargers, sleep deprivation, a 24h deadline, the AC war, AI vs. coding by hand.
 - Language: English (v2 said "maybe").
-- Humor level for the audience (the judges are a company)
+- Humor level for the audience (the judges are a company): keep it friendly. The AI ending pokes at the industry, not at the judges.
 
 ## 5. The world: one room, two times
 
@@ -51,278 +58,373 @@ Example: plug a charger into a socket. Nothing happens. Travel to the Future. Th
 | | Now | Future |
 |---|---|---|
 | What it is | The team room during the hackathon | The same room later, at the end of the hackathon |
-| What happens there | All tasks are done here | Consequences of the choices are visible here |
-| Player actions | Move, interact, do tasks | Look around. No actions for now |
-| Changes over a run | Only the task objects change state | Changes after every task, based on its choice |
+| What happens there | All stations are used here | Consequences of the choices are visible here |
+| Player actions | Move, interact, use stations, submit at the door | Look around. No actions for now |
+| Changes over a run | Only the station objects show their setting | One visible change per station, based on its choice |
 
 - The two rooms share one layout. Same walls, same furniture positions.
 - The Future starts as a "default" version of the room. Each choice adds a visible change to it.
-- Several changes can be visible at once. Example: the room burned (socket) and the room wrecked (no sleep) → fire and a wrecked room together.
+- Several changes are visible at once. One per station, so up to 3 at a time. Example: fire + trashed room + heat haze.
 - Wish (v2): give the Future room its own actions, because "only watching is boring". `STRETCH` `TBD(Q16)`
-- Idea (v2): a code that exists only in the Future is used in the Now. Example: a code written on a wall in the Future opens a safe in the Now. `TBD(Q19)`
-- Idea (v2): each run starts in the Future room, and the note found there is different each time. `TBD(Q20)`
+- Idea (v2): a code that exists only in the Future is used in the Now. `TBD(Q19)`
+- Idea (v2): each run starts in the Future room, with a different note each time. `TBD(Q20)`
 
 ### 5.2 Objects in the room
 
-Mentioned across the recordings. The final set depends on the final tasks. `TBD(Q13)`
-
 | Object | Role |
 |---|---|
-| Two wall sockets (top and bottom) + laptop charger | Task: charge the laptops |
-| Laptops / desk | Task: build the project |
-| Screen / whiteboard | Task: presentation. In the Future it is either intact or smashed |
-| Bed / beanbag ("барбарон") | Sleep spot. Way to travel in time and/or a sleep task `TBD(Q21)` |
-| Window | Possible way in for the butterfly in the secret ending `TBD(Q9)` |
-| Door | Room exit. Whether consequences can block it: `TBD(Q18)` |
-| Safe | Only if the "code from the Future" idea is used `TBD(Q19)` |
-| Travel spot (portal in a corner / floor pad) | Alternative to the bed for time travel `TBD(Q21)` |
+| Wall outlet with **3 sockets** (top, middle, bottom) + laptop charger | Station 1: Outlet / Power |
+| Server rack (or a desk PC) + water cooler next to it | Station 2: AI / Server |
+| Desk with laptops + NPC teammate | Where Station 2's choice is made `TBD(Q36)`. Shows power and mood in the Future |
+| AC unit on the wall + remote on the desk | Station 3: 24h deadline / Room temperature `TBD(Q37)` |
+| Window | Opens in the Future when the AC is off (option 8). The butterfly's way in |
+| Fridge / pizza boxes | Props. Feed the "Lose, well-fed" ending |
+| Pink beanbag ("барбарон") | Time travel. No task (ARCHITECTURE D4) |
+| Door | Submit the project. Ends the run (ARCHITECTURE D1) |
+
+Room sketch (positions are placeholders until the art exists):
+
+```
++--------------------------------------------------------+
+|  [window]         [AC unit]            [outlet: 3x]    |
+|                                          + charger     |
+|  [server rack]                                         |
+|  [water cooler]       [desk: laptops + NPC]            |
+|                       [remote on the desk]             |
+|  [fridge]                                              |
+|          [pink beanbag]                       [door]   |
++--------------------------------------------------------+
+```
 
 ### 5.3 Butterfly in the world
 
 - The butterfly is the theme's symbol.
-- It appears in the secret ending: it flies into the room right before the win.
-- v1 idea: one choice is "open the window", and the open window lets the butterfly in.
-- v2 alternative: a butterfly placed inside the game somewhere.
-- Whether it is visible before the secret ending:
+- It appears in the secret ending (1 + 4 + 8). It flies in through the open window.
+- The window opens because the AC is off (option 8). So the window is part of Station 3, not a separate toggle.
+- Whether it is visible in the Future before the ending (as a hint): `TBD(Q34)`
 
 ## 6. Core loop
 
 ```
-            +-----------------------------------------------+
-            |                                               |
-            v                                               |
-   [NOW room] -- walk to a task --> [Task pop-up]           |
-       |                              | pick option A or B  |
-       |                              v                     |
-       |                        choice recorded             |
-       |                              |                     |
-       |<-----------------------------+                     |
-       |                                                    |
-       |-- go to the travel spot (optional) --> [loading] --+--> [FUTURE room]
-       |                                                    |     shows the consequences
-       |                                                    |     of all choices so far
-       |<----------------------- travel back --------------------+
-       |
-       +-- all 3 tasks done --> evaluate the choices --> [ENDING screen] --> restart
+   [NOW room] -- walk to a station --> [Station pop-up]
+       ^   |                              | pick one option
+       |   |                              v
+       |   |<---------------------- choice recorded (can be changed any time)
+       |   |
+       |   |-- beanbag (optional) --> [fade] --> [FUTURE room]
+       |   |                                     shows 1 change per station
+       |   |<----------------- beanbag ----------------+
+       |   |
+       |   +-- door, all 3 stations set --> "Submit?" --> Yes --> [ENDING screen]
+       |                                                 No --> back to the room
+       +---------------------------- restart (new socket shuffle) <--+
 ```
 
 - Visiting the Future is optional. The player is not forced to look.
-- Exact end trigger (right after the 3rd task, or a final action):
+- The run ends when the player submits at the door (ARCHITECTURE D1). Answers Q12.
 
 ## 7. Game states
 
-```
- BOOT --> INTRO --> NOW_EXPLORE <--> TASK_POPUP
-                       |   ^
-              travel   v   |  travel
-                    LOADING
-                       |   ^
-                       v   |
-                  FUTURE_EXPLORE
-
- NOW_EXPLORE --(3 tasks done)--> EVALUATE --> ENDING_SCREEN --> (restart) --> BOOT
-```
+The real state machine is in ARCHITECTURE §5.11. Player view:
 
 | State | What the player sees and can do |
 |---|---|
-| BOOT | A new run starts. The run's random setup is drawn (see 9.3) |
-| INTRO | Start of the run. Content:  |
-| NOW_EXPLORE | Top-down Now room. Move, interact with objects |
-| TASK_POPUP | A pop-up over the room. The task's mini-interaction and the A/B choice |
-| LOADING | Transition between times. E.g. the hero falls asleep on the beanbag, a loading screen, then the other room `TBD(Q21)` |
-| FUTURE_EXPLORE | Top-down Future room. Move and look. No task interactions for now |
-| EVALUATE | Invisible. The set of choices is matched to an ending |
-| ENDING_SCREEN | The ending scene, its text, and "You found X of 4 endings" |
+| Intro | Title, one line of premise, "Press E to start" |
+| Explore (Now) | Top-down Now room. Move, use stations, use the beanbag, submit at the door |
+| Station pop-up | A pop-up over the room. The station's options and its small interaction |
+| Traveling | Fade between times |
+| Explore (Future) | Top-down Future room. Move and look. Only the beanbag works |
+| Confirm submit | "Submit your project? Yes / No" |
+| Ending | The ending scene, its text, and "You found X of 6 endings" |
 
-## 8. Tasks
+## 8. Stations (tasks)
 
-### 8.1 What a task is
+### 8.1 What a station is
 
-- A task is one of the hackathon's jobs. Example: charge the laptops, build the project, make the presentation.
-- There are **3 tasks**. v1 began with 4 and cut one because the combinations grew too fast.
-- Each task has **exactly 2 outcomes** (A or B).
-- Neither outcome is "wrong" the way a failed escape-room lock is. Both are valid. They lead to different futures.
-- Contrast (v1): an escape-room safe is true/false, open or closed. Here a task is 1 or 2.
-- Each task has a small physical interaction (choose a direction, spam a button, turn a knob).
-- The order of the tasks does not matter. Any task can be done first.
-- The task itself does not have to be clever. One input from one place, maybe another input from another place. Mash a button, scroll something. The point is that the tasks work.
-- Redoing a task after seeing the Future: `STRETCH` (v2 "future extension"). `TBD` (not yet in CLAUDE.md)
-- Can the player fail a task's interaction (not mash fast enough)? `TBD(Q16)`
+- A station is one of the hackathon's jobs. It lives on one object in the room.
+- There are **3 stations**. They have **3, 2 and 3 options** (v3 diagram).
+- No option is "wrong" the way a failed escape-room lock is. Each one leads to a different future.
+- Each station has a small physical interaction (pick a socket, press a button on a remote).
+- Order does not matter. Any station can be done first.
+- The player can come back and change a choice any time before submitting (ARCHITECTURE D1).
+- Can the player fail a station's interaction (not mash fast enough)? `TBD(Q16)`
 
-### 8.2 Opening a task
+### 8.2 Opening a station
 
-- The hero walks to the task's object and presses interact.
-- A pop-up opens over the room, on the same screen. The task is played inside the pop-up.
-- In 2-player mode both heroes must stand at the same task to start it, then play it together. `STRETCH`
+- The hero walks to the object and presses interact.
+- A pop-up opens over the room. The station is played inside the pop-up.
+- In the Now, nothing changes in the room except the station's own state (e.g. the remote's display). The real effect shows only in the Future.
+- In 2-player mode both players must stand at the station. `STRETCH`
 
-### 8.3 Task list
+### 8.3 Station 1: Outlet / Power
 
-The final list is not decided. `TBD(Q13, Q14)`
-Below are the tasks as discussed. The numbers in brackets are the option IDs from v1 (see 9.1).
+- Object: a wall outlet with **3 sockets**, top, middle and bottom. A laptop charger hangs next to it.
+- Pop-up: the outlet, close up. ↑/↓ picks a socket. E plugs the charger in. A click, nothing else.
+- Each socket gives one of 3 outcomes. **Which socket gives which outcome is shuffled every run** `ASSUMED(Q32)`.
 
-#### Task: Charge the laptops (the socket)
+| ID | Outcome | What it means | Future shows |
+|---|---|---|---|
+| 1 | **Fire** (пожар) | The socket was faulty | Flames, smoke, black walls, a charred charger. Fire glow lights the room |
+| 2 | **No power** (няма ток / сървър) | The fuse blew. Power stops. The boiler dies, so there is **no hot water** | Dark room (dim overlay), dead monitors, server LEDs off, a cold kettle, uncooked instant noodles, the NPC using a phone flashlight |
+| 3 | **Power** (ток) | Nothing happens. It just works | Lights on, laptops show a full battery, monitors glow |
 
-- Object: two wall sockets, top and bottom. Next to them is a laptop charger.
-- Options: plug into the **top** socket or the **bottom** socket.
-- Interaction (single player): choose up or down with the controller, then perform the "plug in" action.
-- Interaction (2 players): player 1 chooses up or down on the controller. Player 2 turns a potentiometer to push the plug in. `STRETCH`
-- Future, safe socket: the room is fine. Laptops charged.
-- Future, faulty socket: the room is on fire.
-- Which socket is faulty is random per run. In one run the top one is safe, in the next run the bottom one can be.
-- In the Now nothing visible happens when you plug in. The effect shows only in the Future.
-- v1 idea of a vague note next to the socket ("the northern one, relative to the wind"). v2: no notes for now. `TBD(Q23)`
+- Option 2 vs. Station 3: can the AC still be set when the power is out? `TBD(Q30)`
 
-#### Task: Build the project
+### 8.4 Station 2: AI / Server
 
-- Options: write the code **by hand** or **prompt it with AI**.
-- Future, by hand: both heroes are completely exhausted and have trashed the room.
-- Future, AI: the project is finished, but with some other outcome. `TBD(Q15)`
-- Interaction: `TBD(Q14)`. One idea mentioned for coding: press buttons very fast (spam).
+- Object: the server rack (with a water cooler beside it). The choice: how do we build the project?
+- Pop-up: a laptop screen with 2 buttons, "Prompt the AI" and "Code it myself". Mini-game for "by hand" (e.g. mash X): `TBD(Q36)`
+- Fixed mapping. The labels say what they do.
 
-#### Task: Make the presentation (from v1)
+| ID | Option | Cause | Future shows |
+|---|---|---|---|
+| 4 | **Use AI** (вода / охлаждане) | The AI server runs all night. It uses all the water for cooling `ASSUMED(Q31)` | The server hums and steams. The water cooler is empty and cracked dry. A dead plant. A "NO WATER" sign. The NPC is relaxed but thirsty |
+| 5 | **Code by hand** (трошат стая) | 24 hours of manual coding. Stress, coffee, rage | Trashed room: pizza boxes, paper everywhere, a broken chair, coffee cups, a keyboard snapped in half. The NPC is exhausted with red eyes |
 
-- Options: the presentation gets done / does not get done.
-- Interaction: spam a button (X) within a time limit. Reaching the required press count = presentation done.
-- Future, done: the screen / whiteboard is intact.
-- Future, not done: someone got angry and smashed the board. The board is gone.
-- Whether a failed spam = option B, or is a separate fail state: `TBD(Q16)`
+### 8.5 Station 3: 24h deadline / Room temperature
 
-#### Task: Sleep (mentioned, may be replaced)
+- Object: the AC unit on the wall. The player uses the remote on the desk. `TBD(Q37)`
+- Pop-up: the remote. 3 buttons: Cold, Hot, Off (snowflake, sun, power icons). ↑/↓ (or ←/→) picks, E presses.
+- Fixed mapping `ASSUMED(Q32)`.
+- Why it matters (the "24h deadline" link) `ASSUMED(Q39)`: cold keeps you awake for the deadline and keeps the AI server cool. Hot makes you sleepy. Off makes the room stuffy, so someone opens the window.
 
-- v1: you have to sleep during the hackathon.
-- v1 Future: if you manage to sleep, all is fine. If not, everyone is irritable and the room gets wrecked.
-- v2: "there is a task for the bed, but we may change it". The bed / beanbag is also the travel trigger, which conflicts. `TBD(Q13, Q21)`
+| ID | Option | Cause | Future shows |
+|---|---|---|---|
+| 6 | **Cold** (студено) | AC on max cold all night | Frost on the window, icicles on the AC, breath clouds. The NPC in a blanket, awake |
+| 7 | **Hot** (топло) | AC on max heat | Heat shimmer, a melted chocolate bar, a fan blowing hot air. The NPC sweating, half asleep |
+| 8 | **AC off** (изключват климатик) | No air control. Someone opens the window for air | AC shows "OFF". The **window is open**. Stale-air lines, papers lifting in the draft |
 
-#### Task: Draw the game's art (mentioned in v1)
+### 8.6 Earlier task ideas `REFERENCE`
 
-- The player reads a note telling them to do something, and has two ways to do it.
-- Details: `TBD(Q14)`
+Replaced by the v3 stations. Kept as a source of mini-games.
+
+- Make the presentation: spam X within a time limit. Future: screen intact / board smashed.
+- Sleep: sleep or not. Future: fine / room wrecked. (Now covered by Station 3's "awake" logic.)
+- Draw the game's art: a note gives a job with two ways to do it.
+- Two sockets (top / bottom): the first slice. Station 1 grows it to 3.
 
 ## 9. Choices, randomness and endings
 
 ### 9.1 How the choices are recorded
 
-- Each run keeps a record of the 3 choices.
-- v1 representation: every option has a number. Task 1 = options 1/2, Task 2 = 3/4, Task 3 = 5/6. A run's record is the 3 numbers picked. Example: {2, 3, 6}.
-- Order of solving does not change the record (v2). {2, 3, 6} done in any order is the same run.
-- 3 tasks × 2 options = 8 possible records.
+- Each run keeps one choice per station.
+- A record is 3 option IDs: one from {1, 2, 3}, one from {4, 5}, one from {6, 7, 8}. Example: {3, 5, 6}.
+- Order of solving does not change the record.
+- 3 × 2 × 3 = **18 possible records**.
 
-### 9.2 Luck is the design
+### 9.2 What is random `ASSUMED(Q32)`
 
-- The player does not know which option leads where. That is intentional.
-- The butterfly effect, as the team read it: an understandable input, but the same input does not always give the same result.
-- So the same action (plug into the top socket) can lead to different consequences in different runs.
-- What the player can do to steer toward the win, if anything: `TBD(Q6)`
-- Whether the Future helps the player decide: `TBD(Q8)`
-- Whether a visibly "bad" consequence (fire) can still be part of a winning set: `TBD(Q7)`. v2 said the fire might be part of the "right" choices.
+- **Shuffled every run:** which socket gives Fire / No power / Power.
+- **Fixed:** Station 2 and Station 3 (their buttons say what they do).
+- **Fixed:** the ending table (9.4). It is written over outcomes (1-8), never over sockets.
+- Effect: the same socket can burn the room in one run and work in the next. That is the butterfly effect the team wanted (v2).
 
-### 9.3 What is randomized per run
+### 9.3 What the player actually does
 
-At BOOT, a new random setup is drawn. Discussed so far:
+This answers Q6 and Q8 under the assumption above.
 
-- Which option of each task gives which Future consequence (e.g. which socket is faulty).
-- Which choice records lead to which ending ("the winning combinations"). In v1 this is hidden data: constants not shown to the player, regenerated on every start.
-- Whether both are randomized, or only one: `TBD(Q5)`
-- v1 claimed "120 possible games". That number is not verified against the rules above.
+1. Set each station.
+2. Travel to the Future to see what the socket did this run.
+3. Change choices until the Future looks like the ending he wants.
+4. Submit at the door.
 
-### 9.4 Evaluation
+- The Future is the only way to learn which socket is which. That is why the player goes there.
+- The endings are hidden at first. Finding all 6 is the replay goal.
+- A returning player knows the ending table, but still has to find the safe socket again.
 
-- After the 3rd task, the record is matched against the run's ending table.
-- v1: "all other combinations lead to the bad ending".
-- v1 also: you don't need everything "right" to win. Two right choices may be enough. If all three are right, you may "mess up". This suggests the secret ending.
-- The full mapping from the 8 records to the 4 endings: `TBD(Q4)`
+### 9.4 The 6 endings
 
-### 9.5 The 4 endings (v2)
+| # | Record | Name | Type | Color in the diagram |
+|---|---|---|---|---|
+| I | 3 + 4 + 6 | Win with AI / don't get a job (Печелят с AI / нямат работа) | Good, with a twist `TBD(Q33)` | Yellow |
+| II | 3 + 5 + 6 | Win without AI / get a job (Печелят без AI / имат работа) | Good | Green |
+| III | 1 + 4 + 8 | Butterfly + tornado (Пеперуда + торнадо) | Secret | Red |
+| IV | 2 + 5 + 7 | Lose, well-fed (Губят, но са наядени) | Bad, soft | Red |
+| V | 1 + 5 + 7 | Get beaten up (Пребиват ги) | Bad | Red |
+| VI | the other 13 | Lose (Губят) | Bad, fallback | Red |
 
-| # | Name | What happens | Type |
+- 2 positive endings (I and II). Answers Q11.
+- Fire is never part of a win. It is part of the secret ending and of "beaten up". Answers Q7.
+- The arrow from I to II in the diagram is read as a contrast only (with AI vs. without AI). No game logic `ASSUMED(Q38)`.
+- Every named ending is one exact record. No partial matches.
+
+### 9.5 All 18 combinations: cause → effect
+
+Rule of thumb behind the table:
+
+- A win needs **Power (3)** and **Cold (6)**. Power runs the laptops. Cold keeps you awake for the 24h deadline and keeps the AI server from overheating.
+- The weird endings come from three causes stacking into one absurd effect.
+
+| # | Record | Ending | Cause → effect (also usable as the lose line) |
 |---|---|---|---|
-| 1 | Win | We win the hackathon. The project is done. Everything is OK | Good |
-| 2 | Lose, but made friends | We lose the hackathon, but made friends along the way. (Replaced v1/v2 "everyone dies") | Bad / soft |
-| 3 | Secret: butterfly + tornado | Everything goes well. Right before winning, a butterfly flies into the room. A tornado follows it and destroys everything | Secret |
-| 4 | Basic lose | We lose the hackathon and go cry in the corner | Bad |
+| 1 | 1 4 6 | VI Lose | The AI finished the code. On a laptop. In a burning room. The cold AC lost to the fire |
+| 2 | 1 4 7 | VI Lose | Fire plus the heater on max. The server boiled its last water and melted |
+| 3 | **1 4 8** | **III Butterfly + tornado** | Fire = heat. The AI server boils its water = steam. AC off = window open. Hot, wet, rising air: perfect storm weather. A butterfly flies in and flaps once |
+| 4 | 1 5 6 | VI Lose | You coded all night by hand. Then the room burned. The printed code burned first |
+| 5 | **1 5 7** | **V Get beaten up** | Fire + trashed room + heat on max. Smoke and heat spread to the next rooms. Every team loses their work. They know who did it |
+| 6 | 1 5 8 | VI Lose | Coding by hand in a burning room with no air. You passed out before the demo |
+| 7 | 2 4 6 | VI Lose | No power, no AI. You prompted a black screen in a freezing room |
+| 8 | 2 4 7 | VI Lose | No power, so the AI never answered. You sweated, waiting |
+| 9 | 2 4 8 | VI Lose | No power, no AI, no air. Nothing happened. That was the problem |
+| 10 | 2 5 6 | VI Lose | You coded by phone light, frozen. The laptops died before you could submit |
+| 11 | **2 5 7** | **IV Lose, well-fed** | No power: the fridge dies and there is no hot water. Hot room: the food will spoil fast. No laptops, nothing to do. So you eat all the hackathon food. All of it |
+| 12 | 2 5 8 | VI Lose | Hand-written code, no power to run it, no air. The judges couldn't read your handwriting |
+| 13 | **3 4 6** | **I Win with AI / no job** | Power on. The AI writes everything. The cold room keeps the server alive. You win. Then the company hires the AI instead of you |
+| 14 | 3 4 7 | VI Lose | The AI ran hot. The room ran hotter. The server crashed mid-demo |
+| 15 | 3 4 8 | VI Lose | AC off, window open. The AI drank all the water and still overheated. Demo crashed |
+| 16 | **3 5 6** | **II Win without AI / get a job** | Power on. You code by hand and wreck the room doing it. The cold keeps you awake to the deadline. You win, and they hire you |
+| 17 | 3 5 7 | VI Lose | Too warm. You fell asleep on the keyboard and missed the 24h deadline |
+| 18 | 3 5 8 | VI Lose | Stuffy room, open window, pigeons. You ran out of time |
 
-- Count: 1 good, 2 bad, 1 secret. v2 wanted one more positive ending. `TBD(Q11)`
-- Win = a specific pattern of choices. Not a partial set. `TBD(Q4)`
-- Secret trigger: `TBD(Q9)`
-- Exact scene and text of each ending: `TBD(Q10)`
-- Minimum for the first version: 2 endings.
+Near misses (one choice away from a special ending), useful for hints and playtests:
 
-### 9.6 End screen and replay
+| Ending | Its record | One change away (VI unless marked) |
+|---|---|---|
+| I | 3 4 6 | 1 4 6, 2 4 6, 3 5 6 (= II), 3 4 7, 3 4 8 |
+| II | 3 5 6 | 1 5 6, 2 5 6, 3 4 6 (= I), 3 5 7, 3 5 8 |
+| III | 1 4 8 | 2 4 8, 3 4 8, 1 5 8, 1 4 6, 1 4 7 |
+| IV | 2 5 7 | 1 5 7 (= V), 3 5 7, 2 4 7, 2 5 6, 2 5 8 |
+| V | 1 5 7 | 2 5 7 (= IV), 3 5 7, 1 4 7, 1 5 6, 1 5 8 |
+
+- I ↔ II differ only in Station 2. IV ↔ V differ only in Station 1. Nice for the pitch: one socket decides "fed" vs. "beaten up".
+
+### 9.6 How each ending looks on screen
+
+Each ending = one illustration + a title + 1-2 lines + the counter.
+
+| # | Scene | Title | Text | Extra |
+|---|---|---|---|---|
+| I | Award stage. The team holds the trophy. An HR person hands the job contract to the server rack, which now wears a tie | "You won. The AI got the job." | "Power on, AC on cold, AI did the rest. Great project. Who needs you?" | "So close. Try again?" `TBD(Q33)` |
+| II | The trashed, frozen room. The two students in blankets, among pizza boxes, hold the trophy and two contracts | "You won. You're hired." | "Messy room, clean code. You stayed awake. They noticed." | Confetti |
+| III | Starts like a win: trophy, applause. A butterfly flies in through the open window. It flaps once. Papers swirl. A tornado tears the room apart. Empty room | "The Butterfly Effect" | "Fire. Steam. No AC. One butterfly did the rest." | Secret badge. Screen shake |
+| IV | Dark room. The two students lie on the beanbag with round bellies. Empty pizza boxes, an open dead fridge | "You lost. But you ate well." | "No power, no project. The fridge was dying, so you saved the food. All of it." | "Try again" |
+| V | The other teams storm in with keyboards and chargers. Smoke. The two students with bandages and black eyes | "You got beaten up." | "You burned the room, turned the heat up, and took every other team down with you." | "Try again". Screen shake |
+| VI | The two students cry in the corner. Background = this run's Future room `STRETCH` `TBD(Q35)` | "You lost." | The matching line from 9.5 `TBD(Q35)` | "Try again" |
+
+### 9.7 End screen and replay
 
 - The ending scene plays.
-- Text: "You found 1 of 4 endings" (counter).
+- Text: "You found X of 6 endings". It persists across runs.
 - Bad endings add "Try again".
-- Restart starts a new run with a new random setup, so the same choices may lead elsewhere.
+- Restart = a new run with a new socket shuffle.
 - In the hackathon presentation, the team shows the endings the audience did not find.
 
-## 10. How the butterfly effect shows
+## 10. What the Future looks like on screen
+
+### 10.1 One layer per station
+
+The Future = the default room + 3 overlay layers. Exactly one layer per station is on (after it is set).
+
+| Station | Screen zone it may change | Layers |
+|---|---|---|
+| 1 Outlet | Lights (global tint), outlet wall, monitors | Fire / Dark / Lit |
+| 2 AI | Server corner, water cooler, floor clutter | Steam + empty cooler / Trashed room |
+| 3 AC | Window, AC unit, the NPC's clothes and pose | Frost + blanket / Heat haze + sweat / AC off + open window |
+
+- Each station owns its own zone. So any 3 layers can stack without drawing over each other.
+- The NPC's look comes from Station 3 only (blanket / sweat / normal). Station 2 adds props around him (red-eye coffee cups or a relaxed laptop). This avoids 18 NPC variants.
+- Lighting: "Dark" (2) dims the whole room. "Fire" (1) adds an orange glow. Fire + anything still reads as fire.
+- An unset station shows its default (nothing special).
+
+### 10.2 Example Futures
+
+```
+Record 3 5 6 (Win, get a job)       Record 1 4 8 (Secret)
++----------------------------+      +----------------------------+
+| *frost* [AC: COLD, icicles]|      | [window OPEN] [AC: OFF]  ^^|
+| lights ON                  |      | fire glow everywhere     ^^|
+| [server]                   |      | [server ~~steam~~]         |
+|  pizza  paper    [desk]    |      | [cooler: EMPTY]  [desk]    |
+|  boxes  broken   NPC in a  |      |   papers drifting in the   |
+|         chair    blanket   |      |   draft         [beanbag]  |
+|              [beanbag]     |      |                            |
++----------------------------+      +----------------------------+
+  ^^ = flames
+```
+
+### 10.3 Ending foreshadowing `STRETCH` `TBD(Q34)`
+
+When all 3 parts of a special record are set, the Future shows one extra cue:
+
+| Ending | Cue in the Future |
+|---|---|
+| I | A tie lies on top of the server rack |
+| II | A letter with a company logo on the desk |
+| III | A butterfly sits on the open window |
+| IV | A tower of pizza boxes by the fridge |
+| V | Angry faces behind the door's glass |
+
+- Pro: the Future becomes a real preview, and the player can aim for an ending.
+- Con: makes the secret less secret.
+
+## 11. How the butterfly effect shows
 
 1. Small action, big result: plug in a charger → the room burns.
 2. Delay: the action shows nothing in the Now. The result is seen only in the Future.
-3. Stacking: several small choices add up to one shared future (several changes in one room).
-4. Unpredictability: the same action can have a different result in a different run.
-5. The ending depends on the whole set of choices, not on one.
-6. The literal butterfly: in the secret ending a butterfly causes a tornado.
+3. Stacking: three small choices add up to one shared future.
+4. Unpredictability: the same socket gives a different result in a different run.
+5. The ending depends on the whole set of choices, not on one (IV vs. V differ by one socket).
+6. The literal butterfly: fire + steam + an open window, and one butterfly makes a tornado.
 
-## 11. Camera and presentation
+## 12. Camera and presentation
 
-- 2D, top-down view (v1).
+- 2D, top-down view.
 - One screen. No split screen, even in 2-player mode.
-- Tasks are pop-ups over the room.
-- Now and Future live in one scene: two copies of the room at different coordinates (e.g. one at x = 0, the other at x = 50). Travel moves between them behind a loading screen, so the scene is never reloaded. The team said "whichever is easier".
+- Stations are pop-ups over the room.
+- Now and Future: one shared room, two visual layers, swapped behind a fade (ARCHITECTURE D3).
+- The camera follows the player (ARCHITECTURE D12).
 - Art style: an early sketch was described as looking a bit like a Minecraft bed. Style, artist and assets: `TBD(Q29)`
 
-## 12. Controls
+## 13. Controls
 
-### 12.1 First version
+### 13.1 First version
 
 - Single player.
-- One Xbox controller.
-- Actions needed: move, interact (open a task / use an object), choose an option (e.g. up / down), confirm, close a pop-up, and the task-specific inputs (spam a button, turn a stick).
-- Keyboard as a backup: v2 "rather no". `TBD(Q26)`
-- In single player, does the player control one hero or both? Lore has 2 heroes. `TBD`
+- Keyboard first, Xbox controller added later (ARCHITECTURE D7). `TBD(Q26)`
+- Actions: move, interact, choose an option (↑/↓), confirm, back, and station-specific inputs (e.g. mash).
+- The player controls one hero. The teammate is an NPC.
 
-### 12.2 Two players `STRETCH`
+### 13.2 Two players `STRETCH`
 
 - 2 players on one screen. 2 controllers.
-- Both heroes move together. Both must reach the same task to start it.
-- Tasks split their input: each player gives a different part. Example: the socket (one picks, one plugs in).
-- v1: the design works for 1 or 2 players. The 2-player version only adds a second input.
+- Both must reach the same station to start it.
+- Stations split their input. Example: one picks the socket, the other plugs it in.
 
-### 12.3 Custom hardware `STRETCH`
+### 13.3 Custom hardware `STRETCH`
 
 - A second controller built on an Arduino.
 - Parts on hand (v1): Arduino, a shield, 3 buttons, a potentiometer, maybe a stepper motor.
-- Example use: turning the potentiometer pushes the charger into the socket.
+- Fits the new design well: 3 buttons = 3 sockets or the remote's 3 buttons. The potentiometer = the AC dial.
 - Board model: `TBD(Q27)`
 - Is hardware scored by the judges? `TBD(Q2)`
 - The first thing cut if time runs out: this controller.
 
-## 13. Information given to the player
+## 14. Information given to the player
 
-- No notes, no hints, no riddles for now (v2).
-- v1 had an intro note that vaguely pointed at the target combination and notes next to tasks. Set aside in v2.
+- No notes, no riddles for now (v2).
+- The stations themselves are the hint: an outlet, a laptop with "AI?", an AC remote.
+- The Future is the feedback. It shows what each choice did this run.
 - v1 noted a problem: a note that gives the correct answer turns the task back into right/wrong.
-- How the player knows where to start: `TBD(Q23)`
+- How the player knows where to start: `TBD(Q23)`. Proposal: the interaction prompt on each station ("E: Plug in the charger").
 
-## 14. Length and replayability
+## 15. Length and replayability
 
-- One run: about 5-10 minutes for 3 tasks.
+- One run: about 3-6 minutes for 3 stations (fewer tasks than v2, plus Future checks).
 - Replayability comes from:
-  - 4 endings and a "found X of 4" counter
-  - a new random setup every run
+  - 6 endings and a "found X of 6" counter
+  - a new socket shuffle every run
   - a secret ending to discover
 
-## 15. Scope
+## 16. Scope
 
 | Tier | Content |
 |---|---|
-| Must (first version) | Graphics (it must look finished even if little works), movement and interaction, tasks (at least 2), travel to the Future, cause → effect (different outcomes for different choices), an end screen / lose screen, at least 2 endings |
-| Then | More endings (up to 4) |
-| Later | Multiplayer, custom hardware |
+| Must (first version) | Graphics (it must look finished even if little works), movement and interaction, 3 stations, travel to the Future, one Future layer per option, the door, endings I, II, VI |
+| Then | Endings III, IV, V. Lose lines per record |
+| Later | Ending foreshadowing, multiplayer, custom hardware |
 | Cut first if late | The custom controller |
 
-## 16. Reference: the escape-room idea (not chosen)
+## 17. Reference: the escape-room idea (not chosen)
 
 `REFERENCE`. The other board from v1. It may supply task mechanics.
 
@@ -335,30 +437,30 @@ At BOOT, a new random setup is drawn. Discussed so far:
 - Why it was set aside: too linear. One fixed path, true/false locks. The chosen idea gives different outcomes instead.
 - What survived into v2: "a code visible only in the Future, used in the Now". `TBD(Q19)`
 
-## 17. Glossary
+## 18. Glossary
 
 | Term | Meaning here |
 |---|---|
-| Now | The present-time room, where tasks are done (also called "the past" in the recordings) |
+| Now | The present-time room, where stations are used (also called "the past" in the recordings) |
 | Future | The same room later, where consequences are visible |
-| Task / puzzle | A hackathon job with 2 outcomes |
-| Option | One of the 2 outcomes of a task (A/B, or IDs 1-6) |
-| Record | The set of the 3 options picked in a run |
-| Run | One playthrough from BOOT to the ending screen |
-| Random setup | What is drawn at BOOT: which option does what, and which records win |
-| Consequence | A visible change in the Future room caused by one option |
-| Ending | One of the 4 final outcomes |
+| Station / task | A hackathon job on one object, with 2 or 3 options |
+| Option | One choice at a station. IDs 1-8 in the v3 diagram |
+| Outcome / consequence | What an option does, visible in the Future (Fire, No power, Cold, ...) |
+| Record | The set of 3 outcomes in a run, e.g. {3, 5, 6} |
+| Run | One playthrough from the intro to the ending screen |
+| Shuffle | What is drawn at the start of a run: which socket gives which outcome |
+| Ending | One of the 6 final outcomes (I-VI) |
+| Near miss | A record one choice away from a special ending |
 | Juice | Small feedback effects that make actions feel good (sparks, sound, shake) |
 
-## 18. Open specifics (index)
+## 19. Open specifics (index)
 
 Full questions are in `CLAUDE.md` → "Open questions".
 
 - Theme and judging: Q1, Q2, Q3
-- Ending mapping and randomness: Q4-Q12
-- Final tasks and their details: Q13-Q19
-- Start, travel, order, first steps: Q20-Q23
-- Lore and butterfly: Q24, Q25
+- Randomness and endings: Q5, Q10, Q32, Q33, Q34, Q35, Q38
+- Stations: Q16, Q19, Q30, Q31, Q36, Q37, Q39, Q40
+- Start, first steps: Q20, Q23
+- Lore: Q24
 - Controls and hardware: Q26, Q27
 - Team and art: Q28, Q29
-- One hero or two in single player: not yet in CLAUDE.md
