@@ -1,0 +1,979 @@
+fileFormatVersion: 2
+guid: 3d9f855cd687c8043a6003b173fbbb3e
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -3798146942892744620
+    second: 03-future-power-project_0
+  - first:
+      213: 4840541686247962184
+    second: 03-future-power-project_1
+  - first:
+      213: 5561909585101174909
+    second: 03-future-power-project_2
+  - first:
+      213: 7908465140984292992
+    second: 03-future-power-project_3
+  - first:
+      213: 9206819319366865686
+    second: 03-future-power-project_4
+  - first:
+      213: 3838665121979976080
+    second: 03-future-power-project_5
+  - first:
+      213: 4371295245012281438
+    second: 03-future-power-project_6
+  - first:
+      213: 1662704253511169702
+    second: 03-future-power-project_7
+  - first:
+      213: 809254341934074275
+    second: 03-future-power-project_8
+  - first:
+      213: 8996205568632786690
+    second: 03-future-power-project_9
+  - first:
+      213: 4421689113492280135
+    second: 03-future-power-project_10
+  - first:
+      213: 4391077959199513438
+    second: 03-future-power-project_11
+  - first:
+      213: -7841969169505519493
+    second: 03-future-power-project_12
+  - first:
+      213: 3708409461496183570
+    second: 03-future-power-project_13
+  - first:
+      213: -3882416048161780111
+    second: 03-future-power-project_14
+  - first:
+      213: 6537007772066476441
+    second: 03-future-power-project_15
+  - first:
+      213: 3537287209804564458
+    second: 03-future-power-project_16
+  - first:
+      213: -3041713098872856473
+    second: 03-future-power-project_17
+  - first:
+      213: 2485147720807758091
+    second: 03-future-power-project_18
+  - first:
+      213: -2335138799449772359
+    second: 03-future-power-project_19
+  - first:
+      213: 5304616901755864036
+    second: 03-future-power-project_20
+  - first:
+      213: 7619329689344251563
+    second: 03-future-power-project_21
+  - first:
+      213: -5751141050106998963
+    second: 03-future-power-project_22
+  - first:
+      213: -5376264333520652900
+    second: 03-future-power-project_23
+  - first:
+      213: 6184829319523660047
+    second: 03-future-power-project_24
+  - first:
+      213: -2427942563673983722
+    second: 03-future-power-project_25
+  - first:
+      213: 8007735720295569369
+    second: 03-future-power-project_26
+  - first:
+      213: 7819613243829707978
+    second: 03-future-power-project_27
+  - first:
+      213: -992535012599599778
+    second: 03-future-power-project_28
+  - first:
+      213: 8304844622896254131
+    second: 03-future-power-project_29
+  - first:
+      213: 6165266243155031350
+    second: 03-future-power-project_30
+  - first:
+      213: -2214980556037450384
+    second: 03-future-power-project_31
+  - first:
+      213: -5666572533522721142
+    second: 03-future-power-project_32
+  - first:
+      213: 2448385214421564939
+    second: 03-future-power-project_33
+  - first:
+      213: 5664275293193882807
+    second: 03-future-power-project_34
+  - first:
+      213: 103828942519851679
+    second: 03-future-power-project_35
+  - first:
+      213: 1543935493916224458
+    second: 03-future-power-project_36
+  - first:
+      213: -6386828275238699323
+    second: 03-future-power-project_37
+  - first:
+      213: 2425507619004275387
+    second: 03-future-power-project_38
+  - first:
+      213: 8105552836210382739
+    second: 03-future-power-project_39
+  - first:
+      213: 2350913265054854753
+    second: 03-future-power-project_40
+  - first:
+      213: -6888852831453654901
+    second: 03-future-power-project_41
+  - first:
+      213: 2272211278862460275
+    second: 03-future-power-project_42
+  - first:
+      213: -1105637874004692063
+    second: 03-future-power-project_43
+  - first:
+      213: -697734657577690338
+    second: 03-future-power-project_44
+  - first:
+      213: 9038186658953186856
+    second: 03-future-power-project_45
+  - first:
+      213: 7704474379230291704
+    second: 03-future-power-project_46
+  - first:
+      213: -2990899732096696195
+    second: 03-future-power-project_47
+  - first:
+      213: -984835762384212611
+    second: 03-future-power-project_48
+  - first:
+      213: 1168280775903875763
+    second: 03-future-power-project_49
+  - first:
+      213: -1976657687534566999
+    second: 03-future-power-project_50
+  - first:
+      213: 7739471412812753306
+    second: 03-future-power-project_51
+  - first:
+      213: -4927713276608262935
+    second: 03-future-power-project_52
+  - first:
+      213: 9066252830593362032
+    second: 03-future-power-project_53
+  - first:
+      213: -7106173818396296674
+    second: 03-future-power-project_54
+  - first:
+      213: -4997807068977718747
+    second: 03-future-power-project_55
+  - first:
+      213: -2129378164167409386
+    second: 03-future-power-project_56
+  - first:
+      213: -184281755346732728
+    second: 03-future-power-project_57
+  - first:
+      213: 1651389198364325296
+    second: 03-future-power-project_58
+  - first:
+      213: 7496138809535657385
+    second: 03-future-power-project_59
+  - first:
+      213: 1036418515584649099
+    second: 03-future-power-project_60
+  - first:
+      213: -3540858293113908050
+    second: 03-future-power-project_61
+  - first:
+      213: -6396762353450918757
+    second: 03-future-power-project_62
+  - first:
+      213: 4113508086189362664
+    second: 03-future-power-project_63
+  - first:
+      213: -6062752290174296445
+    second: 03-future-power-project_64
+  - first:
+      213: -4182818720734469485
+    second: 03-future-power-project_65
+  - first:
+      213: 2664664148722776529
+    second: 03-future-power-project_66
+  - first:
+      213: 8008250150906372111
+    second: 03-future-power-project_67
+  - first:
+      213: 4970014754960623457
+    second: 03-future-power-project_68
+  - first:
+      213: 3377720396222313667
+    second: 03-future-power-project_69
+  - first:
+      213: 2956101434866150717
+    second: 03-future-power-project_70
+  - first:
+      213: -5804172531516773542
+    second: 03-future-power-project_71
+  - first:
+      213: 4070810994149156256
+    second: 03-future-power-project_72
+  - first:
+      213: -304298141075117554
+    second: 03-future-power-project_73
+  - first:
+      213: -1316989715982772445
+    second: 03-future-power-project_74
+  - first:
+      213: -8653158971110140106
+    second: 03-future-power-project_75
+  - first:
+      213: -5774715600683784394
+    second: 03-future-power-project_76
+  - first:
+      213: 1263157208687721432
+    second: 03-future-power-project_77
+  - first:
+      213: 2004104862922592004
+    second: 03-future-power-project_78
+  - first:
+      213: -4540105380419628589
+    second: 03-future-power-project_79
+  - first:
+      213: -8729026061103748556
+    second: 03-future-power-project_80
+  - first:
+      213: 7561116174116685284
+    second: 03-future-power-project_81
+  - first:
+      213: -8956843929845792656
+    second: 03-future-power-project_82
+  - first:
+      213: 7684580813554917329
+    second: 03-future-power-project_83
+  - first:
+      213: 4368853198339222020
+    second: 03-future-power-project_84
+  - first:
+      213: 1519196412038339221
+    second: 03-future-power-project_85
+  - first:
+      213: 2912633612119667419
+    second: 03-future-power-project_86
+  - first:
+      213: 8909417562119395455
+    second: 03-future-power-project_87
+  - first:
+      213: 6250815379028147173
+    second: 03-future-power-project_88
+  - first:
+      213: -5398685555847715626
+    second: 03-future-power-project_89
+  - first:
+      213: -6952924228603158935
+    second: 03-future-power-project_90
+  - first:
+      213: -7248029698410939247
+    second: 03-future-power-project_91
+  - first:
+      213: 8205959401152103808
+    second: 03-future-power-project_92
+  - first:
+      213: 8610877792346824419
+    second: 03-future-power-project_93
+  - first:
+      213: 3167424114998216136
+    second: 03-future-power-project_94
+  - first:
+      213: -2424394125751846039
+    second: 03-future-power-project_95
+  - first:
+      213: -7413400418830486849
+    second: 03-future-power-project_96
+  - first:
+      213: -1517337934933002950
+    second: 03-future-power-project_97
+  - first:
+      213: -4513269803219113539
+    second: 03-future-power-project_98
+  - first:
+      213: 2268594801998154343
+    second: 03-future-power-project_99
+  - first:
+      213: -1371377804470751076
+    second: 03-future-power-project_100
+  - first:
+      213: 3138787011595346150
+    second: 03-future-power-project_101
+  - first:
+      213: 4679468771635183945
+    second: 03-future-power-project_102
+  - first:
+      213: -9098454732385637326
+    second: 03-future-power-project_103
+  - first:
+      213: -6427185046651728128
+    second: 03-future-power-project_104
+  - first:
+      213: 4072968707099818593
+    second: 03-future-power-project_105
+  - first:
+      213: -5019966340075048794
+    second: 03-future-power-project_106
+  - first:
+      213: 875658921731736368
+    second: 03-future-power-project_107
+  - first:
+      213: 5481080420092611314
+    second: 03-future-power-project_108
+  - first:
+      213: 4468098206037038204
+    second: 03-future-power-project_109
+  - first:
+      213: -1749505956215502580
+    second: 03-future-power-project_110
+  - first:
+      213: -3013307538216197236
+    second: 03-future-power-project_111
+  - first:
+      213: 7887136147551035435
+    second: 03-future-power-project_112
+  - first:
+      213: -2395159854077868177
+    second: 03-future-power-project_113
+  - first:
+      213: 1760381383957193446
+    second: 03-future-power-project_114
+  - first:
+      213: -8115730118022381739
+    second: 03-future-power-project_115
+  - first:
+      213: -8904845199298572025
+    second: 03-future-power-project_116
+  - first:
+      213: -9115106868604708257
+    second: 03-future-power-project_117
+  - first:
+      213: -3351046694513610088
+    second: 03-future-power-project_118
+  - first:
+      213: -8422239752904393428
+    second: 03-future-power-project_119
+  - first:
+      213: -7306425447623367255
+    second: 03-future-power-project_120
+  - first:
+      213: 3881907984661061478
+    second: 03-future-power-project_121
+  - first:
+      213: 7308396274615570047
+    second: 03-future-power-project_122
+  - first:
+      213: 1530426253500247408
+    second: 03-future-power-project_123
+  - first:
+      213: -1181963954446772112
+    second: 03-future-power-project_124
+  - first:
+      213: 4680708330449826493
+    second: 03-future-power-project_125
+  - first:
+      213: 2060805168040247682
+    second: 03-future-power-project_126
+  - first:
+      213: -2751040093321771793
+    second: 03-future-power-project_127
+  - first:
+      213: 2138572168896521845
+    second: 03-future-power-project_128
+  - first:
+      213: 5099646041868645938
+    second: 03-future-power-project_129
+  - first:
+      213: -8252492612935558605
+    second: 03-future-power-project_130
+  - first:
+      213: -7114760505296716871
+    second: 03-future-power-project_131
+  - first:
+      213: 8390286881950258342
+    second: 03-future-power-project_132
+  - first:
+      213: -4150742251960896588
+    second: 03-future-power-project_133
+  - first:
+      213: -3490209321283985055
+    second: 03-future-power-project_134
+  - first:
+      213: 552108605155548419
+    second: 03-future-power-project_135
+  - first:
+      213: 8448263893880018858
+    second: 03-future-power-project_136
+  - first:
+      213: 1618804215645503903
+    second: 03-future-power-project_137
+  - first:
+      213: 3845697792200267059
+    second: 03-future-power-project_138
+  - first:
+      213: -1135255507715405832
+    second: 03-future-power-project_139
+  - first:
+      213: 8754011025221646696
+    second: 03-future-power-project_140
+  - first:
+      213: -2591193266749796312
+    second: 03-future-power-project_141
+  - first:
+      213: -5577061352246020103
+    second: 03-future-power-project_142
+  - first:
+      213: -2187013506253061124
+    second: 03-future-power-project_143
+  - first:
+      213: 4113770153759374695
+    second: 03-future-power-project_144
+  - first:
+      213: 5173809525124809466
+    second: 03-future-power-project_145
+  - first:
+      213: 2688101139017373216
+    second: 03-future-power-project_146
+  - first:
+      213: -3452201710638366844
+    second: 03-future-power-project_147
+  - first:
+      213: -4112627653548879860
+    second: 03-future-power-project_148
+  - first:
+      213: 4052520427326433259
+    second: 03-future-power-project_149
+  - first:
+      213: -1385807030166343463
+    second: 03-future-power-project_150
+  - first:
+      213: -9199372021746302394
+    second: 03-future-power-project_151
+  - first:
+      213: -9118858866671426537
+    second: 03-future-power-project_152
+  - first:
+      213: -6379296980305513082
+    second: 03-future-power-project_153
+  - first:
+      213: -3882772837318620591
+    second: 03-future-power-project_154
+  - first:
+      213: 3301306706505910359
+    second: 03-future-power-project_155
+  - first:
+      213: -3866976061364742247
+    second: 03-future-power-project_156
+  - first:
+      213: 170602858781897932
+    second: 03-future-power-project_157
+  - first:
+      213: 7093432946796437717
+    second: 03-future-power-project_158
+  - first:
+      213: -2547904987066631799
+    second: 03-future-power-project_159
+  - first:
+      213: -153045763212505586
+    second: 03-future-power-project_160
+  - first:
+      213: 7455726523574461841
+    second: 03-future-power-project_161
+  - first:
+      213: 4515755937961517970
+    second: 03-future-power-project_162
+  - first:
+      213: 7527122118598564145
+    second: 03-future-power-project_163
+  - first:
+      213: 703943092874458273
+    second: 03-future-power-project_164
+  - first:
+      213: 1835666769706985613
+    second: 03-future-power-project_165
+  - first:
+      213: 2299948462316825682
+    second: 03-future-power-project_166
+  - first:
+      213: -726732266449967926
+    second: 03-future-power-project_167
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: BurntCharger
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 677
+        width: 244
+        height: 216
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5796a7a58273f7b40a3927ef70a38c9a
+      internalID: 1530156518
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Flame
+      rect:
+        serializedVersion: 2
+        x: 389
+        y: 672
+        width: 216
+        height: 247
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2277a3c28fefb25419ff8224f2da0122
+      internalID: -2015413280
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Smoke
+      rect:
+        serializedVersion: 2
+        x: 710
+        y: 672
+        width: 211
+        height: 244
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cbded4baadc5525499d4d8f67f7810c1
+      internalID: 1416317804
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DeadMonitor
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 674
+        width: 235
+        height: 215
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8febffb51af2d1a4aaf89e927b0c8564
+      internalID: 570940340
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ColdKettle
+      rect:
+        serializedVersion: 2
+        x: 1339
+        y: 677
+        width: 218
+        height: 222
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 58a9c353bc9aa2a499d611b8dd6e8399
+      internalID: 1758247042
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Noodles
+      rect:
+        serializedVersion: 2
+        x: 85
+        y: 361
+        width: 181
+        height: 231
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1194997e72aae844f9b574a893274c99
+      internalID: 517947248
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FullBattery
+      rect:
+        serializedVersion: 2
+        x: 373
+        y: 419
+        width: 230
+        height: 123
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 42e805f442b00784ea28e78afd13fa9a
+      internalID: -1534286631
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PoweredMonitor
+      rect:
+        serializedVersion: 2
+        x: 692
+        y: 370
+        width: 237
+        height: 210
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2c09de5357530354290d1a1e1fb6859b
+      internalID: 110924364
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SteamingServer
+      rect:
+        serializedVersion: 2
+        x: 1018
+        y: 357
+        width: 216
+        height: 268
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 551850eda5b607c4c8374da50f69d254
+      internalID: 631386967
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: EmptyCooler
+      rect:
+        serializedVersion: 2
+        x: 1369
+        y: 357
+        width: 151
+        height: 250
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b1158be8c8d833a41bf8dc26b6e1fb37
+      internalID: 1756976933
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DeadPlant
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 51
+        width: 227
+        height: 230
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4239e5c6778fe224b9fbb7c4fd74c477
+      internalID: 437282931
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NoWaterSign
+      rect:
+        serializedVersion: 2
+        x: 373
+        y: 51
+        width: 230
+        height: 234
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5b8281d360caaa5478f7165cbd2432fb
+      internalID: -1852219641
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BrokenKeyboard
+      rect:
+        serializedVersion: 2
+        x: 670
+        y: 55
+        width: 277
+        height: 229
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1cd4fc832a8c58d47acd8477d5426e47
+      internalID: 850707561
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BrokenChair
+      rect:
+        serializedVersion: 2
+        x: 1009
+        y: 32
+        width: 222
+        height: 268
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f7d1ba46fdbc4794cbe183f109aeb44f
+      internalID: -1096706032
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TrashedPizzaBoxes
+      rect:
+        serializedVersion: 2
+        x: 1304
+        y: 50
+        width: 276
+        height: 227
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ece72408026d925429dd3fba5b6b1d85
+      internalID: -1318486039
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5d1ae8a6f2ae71f458a8c25a42821436
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      BrokenChair: -1096706032
+      BrokenKeyboard: 850707561
+      BurntCharger: 1530156518
+      ColdKettle: 1758247042
+      DeadMonitor: 570940340
+      DeadPlant: 437282931
+      EmptyCooler: 1756976933
+      Flame: -2015413280
+      FullBattery: -1534286631
+      NoWaterSign: -1852219641
+      Noodles: 517947248
+      PoweredMonitor: 110924364
+      Smoke: 1416317804
+      SteamingServer: 631386967
+      TrashedPizzaBoxes: -1318486039
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

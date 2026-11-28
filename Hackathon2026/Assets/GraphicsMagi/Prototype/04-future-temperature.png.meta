@@ -1,0 +1,472 @@
+fileFormatVersion: 2
+guid: ff285f2a806e7fb4cad444730ff70e57
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -1251983441093973761
+    second: 04-future-temperature_0
+  - first:
+      213: -2803047143660089005
+    second: 04-future-temperature_1
+  - first:
+      213: -3059835168375783833
+    second: 04-future-temperature_2
+  - first:
+      213: -5675996851668099520
+    second: 04-future-temperature_3
+  - first:
+      213: 4624228169977447628
+    second: 04-future-temperature_4
+  - first:
+      213: 2444652431401900998
+    second: 04-future-temperature_5
+  - first:
+      213: -1520224227591706850
+    second: 04-future-temperature_6
+  - first:
+      213: 613369985160049541
+    second: 04-future-temperature_7
+  - first:
+      213: 4748503271484487891
+    second: 04-future-temperature_8
+  - first:
+      213: -8822149728495120768
+    second: 04-future-temperature_9
+  - first:
+      213: 2427177900741858134
+    second: 04-future-temperature_10
+  - first:
+      213: 3859736379035238502
+    second: 04-future-temperature_11
+  - first:
+      213: -5692022248439495223
+    second: 04-future-temperature_12
+  - first:
+      213: 3110806215229895898
+    second: 04-future-temperature_13
+  - first:
+      213: 2871644229044505690
+    second: 04-future-temperature_14
+  - first:
+      213: 3969674330791971599
+    second: 04-future-temperature_15
+  - first:
+      213: -1528607452283609068
+    second: 04-future-temperature_16
+  - first:
+      213: -7898296839727393839
+    second: 04-future-temperature_17
+  - first:
+      213: 6503331622686396214
+    second: 04-future-temperature_18
+  - first:
+      213: -2474809574479695730
+    second: 04-future-temperature_19
+  - first:
+      213: -2908501240744141066
+    second: 04-future-temperature_20
+  - first:
+      213: 8651284426954574911
+    second: 04-future-temperature_21
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: FrostedWindow
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 752
+        width: 238
+        height: 215
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b5302616ccf2eff41abdd43a2d197afa
+      internalID: -69349300
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Icicles
+      rect:
+        serializedVersion: 2
+        x: 439
+        y: 770
+        width: 242
+        height: 197
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 54e6af3c4abd8764582c18cfd69420df
+      internalID: -1149592711
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ColdBreath
+      rect:
+        serializedVersion: 2
+        x: 812
+        y: 797
+        width: 170
+        height: 142
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c1bee78022780154d97f064284b5774e
+      internalID: 1794910375
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NpcBlanket
+      rect:
+        serializedVersion: 2
+        x: 1150
+        y: 739
+        width: 189
+        height: 239
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a891bc60fd531ed4ca491e78706d7adc
+      internalID: -2053394794
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MeltedChocolate
+      rect:
+        serializedVersion: 2
+        x: 66
+        y: 447
+        width: 264
+        height: 172
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 49e70429e13defb4f82ceee0eb098ed4
+      internalID: 816002183
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HeatHaze
+      rect:
+        serializedVersion: 2
+        x: 474
+        y: 458
+        width: 153
+        height: 169
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b527014deefb5cf4883f104cc021cd7c
+      internalID: -508044739
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NpcSweating
+      rect:
+        serializedVersion: 2
+        x: 804
+        y: 416
+        width: 172
+        height: 255
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4414778d2ffa24246b0b307ffdb77aba
+      internalID: 815363527
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WindowOpen
+      rect:
+        serializedVersion: 2
+        x: 1108
+        y: 437
+        width: 270
+        height: 212
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0a5d6ada5f9e2cd49b95a6a969a20a7f
+      internalID: -2024123298
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: AcUnitOff
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 137
+        width: 283
+        height: 151
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 49a91a3b616bc424fbd3c321a2375f78
+      internalID: 2057504635
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ScatteredPapers
+      rect:
+        serializedVersion: 2
+        x: 410
+        y: 87
+        width: 267
+        height: 231
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cc46243703fcc484b99a83b538c88fcc
+      internalID: 2138755512
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Butterfly
+      rect:
+        serializedVersion: 2
+        x: 814
+        y: 155
+        width: 153
+        height: 121
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2bdb7727103ba824392826b6d3884d68
+      internalID: 2077395665
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NpcNeutral
+      rect:
+        serializedVersion: 2
+        x: 1154
+        y: 90
+        width: 173
+        height: 260
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 428818d44364b754ebfce3d3f7362708
+      internalID: 514250809
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: a67b932bca422be4da2b5a4100253947
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      AcUnitOff: 2057504635
+      Butterfly: 2077395665
+      ColdBreath: 1794910375
+      FrostedWindow: -69349300
+      HeatHaze: -508044739
+      Icicles: -1149592711
+      MeltedChocolate: 816002183
+      NpcBlanket: -2053394794
+      NpcNeutral: 514250809
+      NpcSweating: 815363527
+      ScatteredPapers: 2138755512
+      WindowOpen: -2024123298
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

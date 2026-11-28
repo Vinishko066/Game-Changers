@@ -23,4 +23,5 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 2a6f42625d96ccd41acbd6e42bc567b9, type: 2}
   - {fileID: 11400000, guid: bf962b51f07e1e049b0c0d634701a7c8, type: 2}
   randomizeMapping: 0
-  popupPrefab: {fileID: 1452973773479893409, guid: f82b92ddfd21938469320f847f0970af, type: 3}
+  isOptional: 0
+  popupPrefab: {fileID: 4113747185160806673, guid: 8dc44398fb957d7428ab6534c083df86, type: 3}

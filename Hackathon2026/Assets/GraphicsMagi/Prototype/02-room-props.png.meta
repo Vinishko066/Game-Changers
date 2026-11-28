@@ -1,0 +1,530 @@
+fileFormatVersion: 2
+guid: 6417bd01455cbea45850671f653e5027
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -6260647194744494629
+    second: 02-room-props_0
+  - first:
+      213: 2843666586092973969
+    second: 02-room-props_1
+  - first:
+      213: 887812894734566089
+    second: 02-room-props_2
+  - first:
+      213: -2752932089968844009
+    second: 02-room-props_3
+  - first:
+      213: 6525645028752737502
+    second: 02-room-props_4
+  - first:
+      213: -3982668950596200464
+    second: 02-room-props_5
+  - first:
+      213: 7966840871716396928
+    second: 02-room-props_6
+  - first:
+      213: -8602157428443202786
+    second: 02-room-props_7
+  - first:
+      213: -2905683660403997068
+    second: 02-room-props_8
+  - first:
+      213: -6576730740201199858
+    second: 02-room-props_9
+  - first:
+      213: -6115313005676062112
+    second: 02-room-props_10
+  - first:
+      213: 4303738051365450839
+    second: 02-room-props_11
+  - first:
+      213: -5122716758451114886
+    second: 02-room-props_12
+  - first:
+      213: -3735534710844625666
+    second: 02-room-props_13
+  - first:
+      213: -7245882520428050240
+    second: 02-room-props_14
+  - first:
+      213: 1582312777480605513
+    second: 02-room-props_15
+  - first:
+      213: 5217890995161501049
+    second: 02-room-props_16
+  - first:
+      213: 1390569642973134787
+    second: 02-room-props_17
+  - first:
+      213: -2589871425419006141
+    second: 02-room-props_18
+  - first:
+      213: 3264828170427753300
+    second: 02-room-props_19
+  - first:
+      213: 4969046624451529867
+    second: 02-room-props_20
+  - first:
+      213: -4455009279325088101
+    second: 02-room-props_21
+  - first:
+      213: 6027820840359928870
+    second: 02-room-props_22
+  - first:
+      213: 3591811585632311140
+    second: 02-room-props_23
+  - first:
+      213: 4486459235083333655
+    second: 02-room-props_24
+  - first:
+      213: 1850083712635686287
+    second: 02-room-props_25
+  - first:
+      213: -187263157299829038
+    second: 02-room-props_26
+  - first:
+      213: -9173182272719286727
+    second: 02-room-props_27
+  - first:
+      213: 2424043680352306979
+    second: 02-room-props_28
+  - first:
+      213: -2941322449818516426
+    second: 02-room-props_29
+  - first:
+      213: -7022076151943068469
+    second: 02-room-props_30
+  - first:
+      213: 4858350531082781129
+    second: 02-room-props_31
+  - first:
+      213: -4943049306828179600
+    second: 02-room-props_32
+  - first:
+      213: -1943975473802515941
+    second: 02-room-props_33
+  - first:
+      213: 7442014151334284732
+    second: 02-room-props_34
+  - first:
+      213: -4781585110349336909
+    second: 02-room-props_35
+  - first:
+      213: 4076365158211012280
+    second: 02-room-props_36
+  - first:
+      213: 2330127372996146249
+    second: 02-room-props_37
+  - first:
+      213: -8298852380269930858
+    second: 02-room-props_38
+  - first:
+      213: 3298586767063835900
+    second: 02-room-props_39
+  - first:
+      213: 3093791825459102397
+    second: 02-room-props_40
+  - first:
+      213: 4638700071065443236
+    second: 02-room-props_41
+  - first:
+      213: -1530053024427982128
+    second: 02-room-props_42
+  - first:
+      213: 5560149650825470486
+    second: 02-room-props_43
+  - first:
+      213: 1516641410837192200
+    second: 02-room-props_44
+  - first:
+      213: -6015550588914643965
+    second: 02-room-props_45
+  - first:
+      213: -2880560660516088243
+    second: 02-room-props_46
+  - first:
+      213: -72345502024624641
+    second: 02-room-props_47
+  - first:
+      213: 1582730213427963806
+    second: 02-room-props_48
+  - first:
+      213: 1038103820200909418
+    second: 02-room-props_49
+  - first:
+      213: 733812376843857949
+    second: 02-room-props_50
+  - first:
+      213: -9125272512386258855
+    second: 02-room-props_51
+  - first:
+      213: -3201185824876447373
+    second: 02-room-props_52
+  - first:
+      213: -5565834853153157611
+    second: 02-room-props_53
+  - first:
+      213: -217101794600924353
+    second: 02-room-props_54
+  - first:
+      213: 8179911018130700269
+    second: 02-room-props_55
+  - first:
+      213: 2531069703509051414
+    second: 02-room-props_56
+  - first:
+      213: 628668024147095058
+    second: 02-room-props_57
+  - first:
+      213: -5279493459710846663
+    second: 02-room-props_58
+  - first:
+      213: 7219736642535988157
+    second: 02-room-props_59
+  - first:
+      213: 5268371244179562620
+    second: 02-room-props_60
+  - first:
+      213: -7720189469926381
+    second: 02-room-props_61
+  - first:
+      213: -7569281730346656716
+    second: 02-room-props_62
+  - first:
+      213: 7363029982043406908
+    second: 02-room-props_63
+  - first:
+      213: 3186175001580095272
+    second: 02-room-props_64
+  - first:
+      213: 5268479758550401261
+    second: 02-room-props_65
+  - first:
+      213: -4207216477926513878
+    second: 02-room-props_66
+  - first:
+      213: 5277602645454689069
+    second: 02-room-props_67
+  - first:
+      213: 2031210461915618748
+    second: 02-room-props_68
+  - first:
+      213: -6824726754752693951
+    second: 02-room-props_69
+  - first:
+      213: 2761869806663823210
+    second: 02-room-props_70
+  - first:
+      213: 1412562839872732149
+    second: 02-room-props_71
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Plant
+      rect:
+        serializedVersion: 2
+        x: 91
+        y: 472
+        width: 289
+        height: 349
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fca4ca543909caf40a45809e1f6ad97b
+      internalID: 140421313
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TrashBin
+      rect:
+        serializedVersion: 2
+        x: 546
+        y: 481
+        width: 243
+        height: 310
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8d773cc19d6cefe40884aff8dae029ff
+      internalID: 950062308
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fridge
+      rect:
+        serializedVersion: 2
+        x: 967
+        y: 478
+        width: 262
+        height: 328
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 72b60af2bea72fc45986c461c64ffe06
+      internalID: 1817821677
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CoffeeMachine
+      rect:
+        serializedVersion: 2
+        x: 1415
+        y: 474
+        width: 231
+        height: 317
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9eaffdb94fa352544a5e0dc0554e72aa
+      internalID: 381718688
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PizzaBoxes
+      rect:
+        serializedVersion: 2
+        x: 76
+        y: 58
+        width: 320
+        height: 286
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 27944e978e3023d4897e74fa20177084
+      internalID: 2059961528
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: EnergyDrink
+      rect:
+        serializedVersion: 2
+        x: 579
+        y: 60
+        width: 173
+        height: 319
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2be18dad262bcb943be9d31ab5212f49
+      internalID: 1770308196
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CoffeeCups
+      rect:
+        serializedVersion: 2
+        x: 938
+        y: 60
+        width: 321
+        height: 281
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e5ad90df0825a7040817d6a6ea4e3048
+      internalID: 914450712
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Kettle
+      rect:
+        serializedVersion: 2
+        x: 1405
+        y: 65
+        width: 291
+        height: 315
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b459d290bdf3914a8ff68054347f75c
+      internalID: -129625428
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 162618ae2f3d8c9448e2a3ef646f7202
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      CoffeeCups: 914450712
+      CoffeeMachine: 381718688
+      EnergyDrink: 1770308196
+      Fridge: 1817821677
+      Kettle: -129625428
+      PizzaBoxes: 2059961528
+      Plant: 140421313
+      TrashBin: 950062308
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

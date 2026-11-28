@@ -1,0 +1,949 @@
+fileFormatVersion: 2
+guid: 12de8dfe2e13eb34a8dbf5f0060d01ea
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 225657950175057569
+    second: 01-room-stations_0
+  - first:
+      213: -48445852577875953
+    second: 01-room-stations_1
+  - first:
+      213: 5184977175799512545
+    second: 01-room-stations_2
+  - first:
+      213: -8882994337459941569
+    second: 01-room-stations_3
+  - first:
+      213: 7079175530911262532
+    second: 01-room-stations_4
+  - first:
+      213: -682965181090990859
+    second: 01-room-stations_5
+  - first:
+      213: 1237957701081853825
+    second: 01-room-stations_6
+  - first:
+      213: -7837367313760239706
+    second: 01-room-stations_7
+  - first:
+      213: 4997518585835849917
+    second: 01-room-stations_8
+  - first:
+      213: 5949078743903520829
+    second: 01-room-stations_9
+  - first:
+      213: -995422973666552744
+    second: 01-room-stations_10
+  - first:
+      213: -6955615512723840567
+    second: 01-room-stations_11
+  - first:
+      213: 5302750637521234456
+    second: 01-room-stations_12
+  - first:
+      213: -7653164221410191344
+    second: 01-room-stations_13
+  - first:
+      213: 9178510832710973717
+    second: 01-room-stations_14
+  - first:
+      213: -57849894441334618
+    second: 01-room-stations_15
+  - first:
+      213: -4674064880792039575
+    second: 01-room-stations_16
+  - first:
+      213: -1407244054302650971
+    second: 01-room-stations_17
+  - first:
+      213: -4426451341021751109
+    second: 01-room-stations_18
+  - first:
+      213: 7256952640447569997
+    second: 01-room-stations_19
+  - first:
+      213: 534836886650417736
+    second: 01-room-stations_20
+  - first:
+      213: 8444636440770204310
+    second: 01-room-stations_21
+  - first:
+      213: -5598666220479308197
+    second: 01-room-stations_22
+  - first:
+      213: -5972481592205365231
+    second: 01-room-stations_23
+  - first:
+      213: -4286713293095161345
+    second: 01-room-stations_24
+  - first:
+      213: 3867014524303039907
+    second: 01-room-stations_25
+  - first:
+      213: 8633068105539591595
+    second: 01-room-stations_26
+  - first:
+      213: -8823230246937504775
+    second: 01-room-stations_27
+  - first:
+      213: 7375474258273607900
+    second: 01-room-stations_28
+  - first:
+      213: 3247215880019539761
+    second: 01-room-stations_29
+  - first:
+      213: -6307668939207545893
+    second: 01-room-stations_30
+  - first:
+      213: -2363473019642955030
+    second: 01-room-stations_31
+  - first:
+      213: 2874037500917842852
+    second: 01-room-stations_32
+  - first:
+      213: -3019810805477965423
+    second: 01-room-stations_33
+  - first:
+      213: 9043429537576704186
+    second: 01-room-stations_34
+  - first:
+      213: 1389404514052132674
+    second: 01-room-stations_35
+  - first:
+      213: 1376634253279199733
+    second: 01-room-stations_36
+  - first:
+      213: 3777008012646898462
+    second: 01-room-stations_37
+  - first:
+      213: -6227006546885589444
+    second: 01-room-stations_38
+  - first:
+      213: 7093314073527901198
+    second: 01-room-stations_39
+  - first:
+      213: 5300078230211559749
+    second: 01-room-stations_40
+  - first:
+      213: -3647562087699947668
+    second: 01-room-stations_41
+  - first:
+      213: -6322083745492124598
+    second: 01-room-stations_42
+  - first:
+      213: 713677306484477863
+    second: 01-room-stations_43
+  - first:
+      213: -7521670637569181342
+    second: 01-room-stations_44
+  - first:
+      213: -7739364768338275715
+    second: 01-room-stations_45
+  - first:
+      213: 8581402415695541086
+    second: 01-room-stations_46
+  - first:
+      213: -7203147110019170107
+    second: 01-room-stations_47
+  - first:
+      213: -3484125352828704369
+    second: 01-room-stations_48
+  - first:
+      213: 6073760609502074752
+    second: 01-room-stations_49
+  - first:
+      213: 2506300098911838519
+    second: 01-room-stations_50
+  - first:
+      213: -5267012724275459186
+    second: 01-room-stations_51
+  - first:
+      213: 599634050218508567
+    second: 01-room-stations_52
+  - first:
+      213: 6702572542908600107
+    second: 01-room-stations_53
+  - first:
+      213: -3093488777274983394
+    second: 01-room-stations_54
+  - first:
+      213: 7177469310931485695
+    second: 01-room-stations_55
+  - first:
+      213: 6474017965643163710
+    second: 01-room-stations_56
+  - first:
+      213: -1975314513672519508
+    second: 01-room-stations_57
+  - first:
+      213: 31921689361098510
+    second: 01-room-stations_58
+  - first:
+      213: -6402764125584948472
+    second: 01-room-stations_59
+  - first:
+      213: 3109370545627872079
+    second: 01-room-stations_60
+  - first:
+      213: 5546368815179225838
+    second: 01-room-stations_61
+  - first:
+      213: 7211804153053462290
+    second: 01-room-stations_62
+  - first:
+      213: 8445876715185195817
+    second: 01-room-stations_63
+  - first:
+      213: 7435003796890781227
+    second: 01-room-stations_64
+  - first:
+      213: -1822351687589285674
+    second: 01-room-stations_65
+  - first:
+      213: 4753094535949924389
+    second: 01-room-stations_66
+  - first:
+      213: 4365143697674860933
+    second: 01-room-stations_67
+  - first:
+      213: -5440412219134056560
+    second: 01-room-stations_68
+  - first:
+      213: 3606105641713790464
+    second: 01-room-stations_69
+  - first:
+      213: 9139530859894325032
+    second: 01-room-stations_70
+  - first:
+      213: 8530234355320830674
+    second: 01-room-stations_71
+  - first:
+      213: -8753465841965469735
+    second: 01-room-stations_72
+  - first:
+      213: 7510874099718049792
+    second: 01-room-stations_73
+  - first:
+      213: -2329192893250801096
+    second: 01-room-stations_74
+  - first:
+      213: 4193432079179210682
+    second: 01-room-stations_75
+  - first:
+      213: 2557461013722177438
+    second: 01-room-stations_76
+  - first:
+      213: -4353793591728807911
+    second: 01-room-stations_77
+  - first:
+      213: -543846713233203605
+    second: 01-room-stations_78
+  - first:
+      213: -4189304781371916480
+    second: 01-room-stations_79
+  - first:
+      213: 1353649644512308898
+    second: 01-room-stations_80
+  - first:
+      213: -1487920071036211497
+    second: 01-room-stations_81
+  - first:
+      213: -2102647205846197111
+    second: 01-room-stations_82
+  - first:
+      213: 1458670520559145915
+    second: 01-room-stations_83
+  - first:
+      213: -7626528392737109660
+    second: 01-room-stations_84
+  - first:
+      213: -4573493023452555154
+    second: 01-room-stations_85
+  - first:
+      213: -6224559356280095294
+    second: 01-room-stations_86
+  - first:
+      213: -9037165382929306517
+    second: 01-room-stations_87
+  - first:
+      213: -7230118550373684889
+    second: 01-room-stations_88
+  - first:
+      213: 632964728048385422
+    second: 01-room-stations_89
+  - first:
+      213: -3147642105762763734
+    second: 01-room-stations_90
+  - first:
+      213: 5438729642357753577
+    second: 01-room-stations_91
+  - first:
+      213: 4545307217720417929
+    second: 01-room-stations_92
+  - first:
+      213: 7290379259207149621
+    second: 01-room-stations_93
+  - first:
+      213: -4508716423759772707
+    second: 01-room-stations_94
+  - first:
+      213: -8092221345170449898
+    second: 01-room-stations_95
+  - first:
+      213: -7958100412913460413
+    second: 01-room-stations_96
+  - first:
+      213: 4155516961715487575
+    second: 01-room-stations_97
+  - first:
+      213: 8752574350616219770
+    second: 01-room-stations_98
+  - first:
+      213: 3915084755139526305
+    second: 01-room-stations_99
+  - first:
+      213: 7562068198576770739
+    second: 01-room-stations_100
+  - first:
+      213: 3580525463029365391
+    second: 01-room-stations_101
+  - first:
+      213: 5766866779297720584
+    second: 01-room-stations_102
+  - first:
+      213: -6146576053536989143
+    second: 01-room-stations_103
+  - first:
+      213: 2914504298455679730
+    second: 01-room-stations_104
+  - first:
+      213: 1853591123104988593
+    second: 01-room-stations_105
+  - first:
+      213: 1160770708662084927
+    second: 01-room-stations_106
+  - first:
+      213: 7321884827614680660
+    second: 01-room-stations_107
+  - first:
+      213: -3678269521460402244
+    second: 01-room-stations_108
+  - first:
+      213: -2115112312981813221
+    second: 01-room-stations_109
+  - first:
+      213: 9171772929918276764
+    second: 01-room-stations_110
+  - first:
+      213: -9004458572388987062
+    second: 01-room-stations_111
+  - first:
+      213: 8106151770074867751
+    second: 01-room-stations_112
+  - first:
+      213: -1598498722225299244
+    second: 01-room-stations_113
+  - first:
+      213: -8050658683083923645
+    second: 01-room-stations_114
+  - first:
+      213: 6157160780647367739
+    second: 01-room-stations_115
+  - first:
+      213: -7111248467162988143
+    second: 01-room-stations_116
+  - first:
+      213: 4881550266295087266
+    second: 01-room-stations_117
+  - first:
+      213: -4864838469727611218
+    second: 01-room-stations_118
+  - first:
+      213: 5823617723958869978
+    second: 01-room-stations_119
+  - first:
+      213: 5215583165019375082
+    second: 01-room-stations_120
+  - first:
+      213: 4095255611904460249
+    second: 01-room-stations_121
+  - first:
+      213: -4173463804667443160
+    second: 01-room-stations_122
+  - first:
+      213: -7591922955517109282
+    second: 01-room-stations_123
+  - first:
+      213: 4444322562874468144
+    second: 01-room-stations_124
+  - first:
+      213: -6139717417650196329
+    second: 01-room-stations_125
+  - first:
+      213: 6042986512025397513
+    second: 01-room-stations_126
+  - first:
+      213: 7197240771154655218
+    second: 01-room-stations_127
+  - first:
+      213: 8533230691024217625
+    second: 01-room-stations_128
+  - first:
+      213: -7198012959430066634
+    second: 01-room-stations_129
+  - first:
+      213: 7309789810782568241
+    second: 01-room-stations_130
+  - first:
+      213: 7259551779524513537
+    second: 01-room-stations_131
+  - first:
+      213: 1535585741217463075
+    second: 01-room-stations_132
+  - first:
+      213: 4831364476869989920
+    second: 01-room-stations_133
+  - first:
+      213: -2412883115585281834
+    second: 01-room-stations_134
+  - first:
+      213: 3095848282292054748
+    second: 01-room-stations_135
+  - first:
+      213: 8767742422091314350
+    second: 01-room-stations_136
+  - first:
+      213: -9115706800494143018
+    second: 01-room-stations_137
+  - first:
+      213: 9000345026361472317
+    second: 01-room-stations_138
+  - first:
+      213: -7235956843299605355
+    second: 01-room-stations_139
+  - first:
+      213: -1290109260670811369
+    second: 01-room-stations_140
+  - first:
+      213: 2503480065384783085
+    second: 01-room-stations_141
+  - first:
+      213: 5252167076170790533
+    second: 01-room-stations_142
+  - first:
+      213: -3473559707571217878
+    second: 01-room-stations_143
+  - first:
+      213: -76458814794015208
+    second: 01-room-stations_144
+  - first:
+      213: -5241801027862393243
+    second: 01-room-stations_145
+  - first:
+      213: 141860651320901483
+    second: 01-room-stations_146
+  - first:
+      213: -6510564726242476392
+    second: 01-room-stations_147
+  - first:
+      213: 1136040051256481692
+    second: 01-room-stations_148
+  - first:
+      213: 3458088985478991845
+    second: 01-room-stations_149
+  - first:
+      213: 8113365459322868951
+    second: 01-room-stations_150
+  - first:
+      213: 7230236449157002031
+    second: 01-room-stations_151
+  - first:
+      213: 2120809539101756460
+    second: 01-room-stations_152
+  - first:
+      213: 8570862864904989409
+    second: 01-room-stations_153
+  - first:
+      213: -6364857213669031282
+    second: 01-room-stations_154
+  - first:
+      213: 1673922558618524001
+    second: 01-room-stations_155
+  - first:
+      213: -4504109412150494602
+    second: 01-room-stations_156
+  - first:
+      213: -8403314730431978881
+    second: 01-room-stations_157
+  - first:
+      213: -7241399243997154159
+    second: 01-room-stations_158
+  - first:
+      213: 7380542434985277619
+    second: 01-room-stations_159
+  - first:
+      213: 8724277402789351323
+    second: 01-room-stations_160
+  - first:
+      213: 6951473926817391685
+    second: 01-room-stations_161
+  - first:
+      213: -1365334311768881708
+    second: 01-room-stations_162
+  - first:
+      213: 6733947462104850767
+    second: 01-room-stations_163
+  - first:
+      213: -2709471438512087793
+    second: 01-room-stations_164
+  - first:
+      213: -6466669392485324641
+    second: 01-room-stations_165
+  - first:
+      213: 7405580894475420348
+    second: 01-room-stations_166
+  - first:
+      213: -4846506857530477520
+    second: 01-room-stations_167
+  - first:
+      213: -2540675120141108671
+    second: 01-room-stations_168
+  - first:
+      213: 4618669815822792249
+    second: 01-room-stations_169
+  - first:
+      213: 4380229145065806744
+    second: 01-room-stations_170
+  - first:
+      213: 1507721894009575122
+    second: 01-room-stations_171
+  - first:
+      213: 1342561709974804402
+    second: 01-room-stations_172
+  - first:
+      213: 9103157401787062705
+    second: 01-room-stations_173
+  - first:
+      213: -4353618615089617120
+    second: 01-room-stations_174
+  - first:
+      213: -3485477356934444177
+    second: 01-room-stations_175
+  - first:
+      213: -7883662861390496923
+    second: 01-room-stations_176
+  - first:
+      213: 9188938833476477175
+    second: 01-room-stations_177
+  - first:
+      213: 1915476704323155190
+    second: 01-room-stations_178
+  - first:
+      213: 4081578031482999342
+    second: 01-room-stations_179
+  - first:
+      213: -7740953977044976554
+    second: 01-room-stations_180
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: OfficeDesk
+      rect:
+        serializedVersion: 2
+        x: 39
+        y: 754
+        width: 313
+        height: 263
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4adfe4d188f146f4e942263cca8e15a2
+      internalID: 306934182
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: OfficeChair
+      rect:
+        serializedVersion: 2
+        x: 441
+        y: 742
+        width: 219
+        height: 283
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f234b58c55964b4449a1a4ba65e74180
+      internalID: 866086900
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MeetingTable
+      rect:
+        serializedVersion: 2
+        x: 745
+        y: 879
+        width: 324
+        height: 79
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 561a34477f1f1f047a5667aa0717740b
+      internalID: -1271223467
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Laptop
+      rect:
+        serializedVersion: 2
+        x: 1133
+        y: 776
+        width: 265
+        height: 229
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 56c4d6a6b5c7f3d4883dea82ce0efcd5
+      internalID: -1287680738
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Outlet
+      rect:
+        serializedVersion: 2
+        x: 125
+        y: 407
+        width: 135
+        height: 270
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f08556501ec882843b6d24d85cce3c47
+      internalID: -645442384
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Charger
+      rect:
+        serializedVersion: 2
+        x: 424
+        y: 405
+        width: 240
+        height: 236
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dd74dee2eba1863498c0a120822e5c3e
+      internalID: 886739458
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: AcUnit
+      rect:
+        serializedVersion: 2
+        x: 744
+        y: 482
+        width: 324
+        height: 142
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 39b7ab3ca7966ab4cbff861ca56cac83
+      internalID: 905033931
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: AcRemote
+      rect:
+        serializedVersion: 2
+        x: 1202
+        y: 413
+        width: 124
+        height: 262
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a4e83c63377a50244b6eb2e6f73be217
+      internalID: -107905590
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ServerRack
+      rect:
+        serializedVersion: 2
+        x: 87
+        y: 38
+        width: 196
+        height: 306
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eee495b51b1e78e48b7c071f058555d4
+      internalID: -1022801225
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Whiteboard
+      rect:
+        serializedVersion: 2
+        x: 390
+        y: 88
+        width: 303
+        height: 215
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9523034fa7585cf449920e1eadc47f47
+      internalID: -1176188063
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WindowClosed
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 85
+        width: 300
+        height: 238
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8e31db3d3bb94b447a883f94a5f3a902
+      internalID: 2019053410
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WaterCooler
+      rect:
+        serializedVersion: 2
+        x: 1180
+        y: 39
+        width: 161
+        height: 306
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 85e5575fd6e85f44fb4cda5a28b7e412
+      internalID: -1896587052
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 7566da258de705b46811b296b6ea6208
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      AcRemote: -107905590
+      AcUnit: 905033931
+      Charger: 886739458
+      Laptop: -1287680738
+      MeetingTable: -1271223467
+      OfficeChair: 866086900
+      OfficeDesk: 306934182
+      Outlet: -645442384
+      ServerRack: -1022801225
+      WaterCooler: -1896587052
+      Whiteboard: -1176188063
+      WindowClosed: 2019053410
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

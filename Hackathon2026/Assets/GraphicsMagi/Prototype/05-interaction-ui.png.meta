@@ -1,0 +1,369 @@
+fileFormatVersion: 2
+guid: 6e381da36a3335842af4f6db1d0d5055
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -4305055478542158952
+    second: 05-interaction-ui_0
+  - first:
+      213: -696325501271911475
+    second: 05-interaction-ui_1
+  - first:
+      213: 3260718343220564469
+    second: 05-interaction-ui_2
+  - first:
+      213: 6213441109208355726
+    second: 05-interaction-ui_3
+  - first:
+      213: -3598127016755230667
+    second: 05-interaction-ui_4
+  - first:
+      213: -8600769797154196421
+    second: 05-interaction-ui_5
+  - first:
+      213: 7761056183003808894
+    second: 05-interaction-ui_6
+  - first:
+      213: 5259601067583457675
+    second: 05-interaction-ui_7
+  - first:
+      213: 476591312455432758
+    second: 05-interaction-ui_8
+  - first:
+      213: 7372020920957754100
+    second: 05-interaction-ui_9
+  - first:
+      213: 8316357588391572858
+    second: 05-interaction-ui_10
+  - first:
+      213: 4697351567325185817
+    second: 05-interaction-ui_11
+  - first:
+      213: -1070192838494919081
+    second: 05-interaction-ui_12
+  - first:
+      213: 7695387422430994685
+    second: 05-interaction-ui_13
+  - first:
+      213: 997383446532583270
+    second: 05-interaction-ui_14
+  - first:
+      213: -1216212254768256272
+    second: 05-interaction-ui_15
+  - first:
+      213: 7818668314666889198
+    second: 05-interaction-ui_16
+  - first:
+      213: -5692723332280922084
+    second: 05-interaction-ui_17
+  - first:
+      213: 2556443691726859106
+    second: 05-interaction-ui_18
+  - first:
+      213: -7316812167056312428
+    second: 05-interaction-ui_19
+  - first:
+      213: -7699258361086465392
+    second: 05-interaction-ui_20
+  - first:
+      213: 45282658405491369
+    second: 05-interaction-ui_21
+  - first:
+      213: -6045753904559855857
+    second: 05-interaction-ui_22
+  - first:
+      213: 4242623359770778310
+    second: 05-interaction-ui_23
+  - first:
+      213: 3850487844909710734
+    second: 05-interaction-ui_24
+  - first:
+      213: 545463073711850781
+    second: 05-interaction-ui_25
+  - first:
+      213: -565640292132574659
+    second: 05-interaction-ui_26
+  - first:
+      213: 5675086116929496868
+    second: 05-interaction-ui_27
+  - first:
+      213: 8862673485111822795
+    second: 05-interaction-ui_28
+  - first:
+      213: -578057805789990463
+    second: 05-interaction-ui_29
+  - first:
+      213: 3724123217373584634
+    second: 05-interaction-ui_30
+  - first:
+      213: 3295329683251396288
+    second: 05-interaction-ui_31
+  - first:
+      213: -5298701641392005511
+    second: 05-interaction-ui_32
+  - first:
+      213: 7125050049328741
+    second: 05-interaction-ui_33
+  - first:
+      213: 6271123973221311278
+    second: 05-interaction-ui_34
+  - first:
+      213: -8465097894224225848
+    second: 05-interaction-ui_35
+  - first:
+      213: -6393164344411916558
+    second: 05-interaction-ui_36
+  - first:
+      213: 3469365737452343136
+    second: 05-interaction-ui_37
+  - first:
+      213: 8851608753039172646
+    second: 05-interaction-ui_38
+  - first:
+      213: 1257429509358848842
+    second: 05-interaction-ui_39
+  - first:
+      213: -163987599683519315
+    second: 05-interaction-ui_40
+  - first:
+      213: 7406723910581604949
+    second: 05-interaction-ui_41
+  - first:
+      213: -5018474169619070704
+    second: 05-interaction-ui_42
+  - first:
+      213: 8669163568082087695
+    second: 05-interaction-ui_43
+  - first:
+      213: -8477118569282341572
+    second: 05-interaction-ui_44
+  - first:
+      213: 2943775419100568648
+    second: 05-interaction-ui_45
+  - first:
+      213: -4777150857849102746
+    second: 05-interaction-ui_46
+  - first:
+      213: -816989505924684575
+    second: 05-interaction-ui_47
+  - first:
+      213: -7115050355027577607
+    second: 05-interaction-ui_48
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: SocketCloseup
+      rect:
+        serializedVersion: 2
+        x: 279
+        y: 511
+        width: 263
+        height: 467
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 993d2cf7df8c0a14093f9424cefdc92c
+      internalID: 2066794436
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: AiCloseup
+      rect:
+        serializedVersion: 2
+        x: 889
+        y: 524
+        width: 454
+        height: 416
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fa9000c7b3aece645a016e65b925809e
+      internalID: 1340857890
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RemoteCloseup
+      rect:
+        serializedVersion: 2
+        x: 299
+        y: 30
+        width: 223
+        height: 432
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b9c853cb1511b274eb743f83aa6562aa
+      internalID: -676259902
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BoardCloseup
+      rect:
+        serializedVersion: 2
+        x: 835
+        y: 62
+        width: 557
+        height: 379
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fcc6971572afa4549a7f632fea37f24d
+      internalID: -757280393
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 4e7ad5bc23e212e4f86b12f7ca4e6686
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      AiCloseup: 1340857890
+      BoardCloseup: -757280393
+      RemoteCloseup: -676259902
+      SocketCloseup: 2066794436
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
