@@ -1,0 +1,7 @@
+{
+    "name": "GameChangers.Editor",
+    "rootNamespace": "GameChangers.EditorTools",
+    "references": ["GameChangers.Runtime"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}
