@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: BasicLose
   m_EditorClassIdentifier: GameChangers.Runtime::GameChangers.Endings.EndingDefinition
   id: basic_lose
-  title: You lost the hackathon
-  body: The room burned down with the project inside. You go cry in the corner.
-  art: {fileID: 0}
+  title: You lost.
+  body: The two of you cry in the corner. Try a different set of choices.
+  art: {fileID: 21300000, guid: 4c42f8bb9a4c91f49a940b6c144266b7, type: 3}
   tone: 1
   requiresAll: []
   forbids: []

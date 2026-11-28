@@ -16,9 +16,11 @@ MonoBehaviour:
   displayName: Charge the laptops
   optionLabels:
   - Top socket
+  - Middle socket
   - Bottom socket
   consequencePool:
-  - {fileID: 11400000, guid: 6fca4ebf81d178a489df38e127c1aaa5, type: 2}
   - {fileID: 11400000, guid: e56c0736f308eab419541225814aeab5, type: 2}
+  - {fileID: 11400000, guid: b403061ada913404da321497af063173, type: 2}
+  - {fileID: 11400000, guid: 6fca4ebf81d178a489df38e127c1aaa5, type: 2}
   randomizeMapping: 1
   popupPrefab: {fileID: 5250817216909027745, guid: cd82d60a39d982e4e8baeff3560385fa, type: 3}

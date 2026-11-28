@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b65f7b94922fde1428dea5231f3c8c7a, type: 3}
+  m_Name: BuildProject
+  m_EditorClassIdentifier: GameChangers.Runtime::GameChangers.Model.TaskDefinition
+  id: build_project
+  displayName: Build the project
+  optionLabels:
+  - Prompt the AI
+  - Code it myself
+  consequencePool:
+  - {fileID: 11400000, guid: a20dc1044279a6d499ade5062ccefaf4, type: 2}
+  - {fileID: 11400000, guid: 38a9bb4797544aa499b307fcd898543b, type: 2}
+  randomizeMapping: 0
+  popupPrefab: {fileID: 1452973773479893409, guid: f82b92ddfd21938469320f847f0970af, type: 3}
