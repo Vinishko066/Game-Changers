@@ -941,6 +941,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bce0006d40624894b8a91ec4fb1e9f82, type: 3}
   m_Name: 
   m_EditorClassIdentifier: GameChangers.Runtime::GameChangers.Tasks.Popups.ChoiceListPopup
+  backdrop: {fileID: 863237499767017633}
   title: {fileID: 1421175350430308517}
   optionLabels:
   - {fileID: 3125229608835234942}

@@ -10,6 +10,9 @@ namespace GameChangers.Tasks
         public event Action<int> Completed;
         public event Action Cancelled;
 
+        [Tooltip("Optional full-screen dim behind this popup. The co-op split layout hides it and draws one shared dim instead.")]
+        [SerializeField] private GameObject backdrop;
+
         protected TaskDefinition Task { get; private set; }
         protected int? CurrentChoice { get; private set; }
         protected bool IsCoop { get; private set; }
@@ -52,6 +55,11 @@ namespace GameChangers.Tasks
         }
 
         internal void Retire() => Finish();
+
+        internal void HideBackdrop()
+        {
+            if (backdrop) backdrop.SetActive(false);
+        }
 
         protected abstract void OnBegin();
         protected virtual void OnNavigate(Vector2 direction) { }

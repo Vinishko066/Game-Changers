@@ -187,6 +187,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9b3faac0872737447b0146ccdeed9fbe, type: 3}
   m_Name: 
   m_EditorClassIdentifier: GameChangers.Runtime::GameChangers.Tasks.Popups.SocketTaskPopup
+  backdrop: {fileID: 1880869010687760583}
   title: {fileID: 8902587517909521405}
   optionLabels:
   - {fileID: 5710950744801372846}

@@ -244,6 +244,15 @@ New mini-game = new `TaskPopupBase` subclass + prefab. Nothing else changes.
 - `DialPopup : TaskPopupBase` is a selector challenge with no option list: press E inside the popup to start charging, release to lock the zone under the needle. A serialized `zoneOptions` array maps zones to option indices (AC: Cold, Off, Hot = options 0, 2, 1). Esc while charging aborts, Esc while idle closes. Station popups: Socket = `ChallengePopup` (Timing), AI = `ChallengePopup` (KeySequence / Mash), AC = `DialPopup`.
 - `ChoiceListPopup` stays as the no-challenge fallback for any station. Authored co-op time limits drive `ChallengeCountdown` and the pure `ChallengeTimer`. A timeout suspends challenge input during the banner and restarts the attempt without writing to the run. Key sequences use five to eight arrows with no adjacent repeats.
 
+**Co-op station sessions** (IDEA §13.2, C04 phase 3):
+
+- `TaskPopupHost.requireHelper` (true in `Main`) turns on sessions. They apply only in co-op and only to challenge popups (`ChallengePopup`, `DialPopup`). Single player and no-challenge popups (whiteboard) take the independent path: one popup per reader, commit on `Completed`.
+- `StationSession` (pure, EditMode-tested) is the session state machine: `Picking` → `WaitingForHelper` → `Running` → `Succeeded` or `Cancelled`. `Pick`, `Join`, `FinishOwner`, `FinishHelper`, `Retry` (timeout) and `Cancel` drive it. `TryTakeCommit` hands out the commit once, and never after a cancel. Re-picking the current option or an option with no challenge goes straight to `Succeeded`.
+- `TaskPopupHost` keeps one active session. The first reader is the owner, a second reader at the same station is the helper, and any other station returns `BlockedStationPrompt` ("Finish X first"). An owner may start a session while the partner has an independent popup open; the partner joins after closing it.
+- Owner: the station's own popup, started through `BeginShared` (pick-only first, then the challenge for `SelectedOption`). Helper: `CoopHelperPopup`, configured by the host with a `HelperChallenge` and, for Key Sequence, the owner's sequence to avoid at every position. Its `Completed(0)` means "helper done". Waiting and reset states reuse `CoopHelperPopup` with text only.
+- Helper settings are data: `OptionChallenge.helper` per option on `ChallengePopup`, `DialPopup.helper` for the dial. `HelperChallenge` holds the kind (Mash / KeySequence / HoldBalance), its co-op time limit and the Mash and Hold & Balance tuning. `HoldBalanceModel` is pure and EditMode-tested.
+- One shared `CoopSessionCountdown` (a `ChallengeCountdown`) covers both players with the smaller of the two limits. Timeout → `Retry` and both popups are rebuilt with fresh content. Esc from either popup → `Cancel`, no commit. `V3ContentBuilder` refuses to build when the helper prefab, the countdown prefab or a helper kind is missing.
+
 ### 5.8 Time travel
 
 - `TimeLayer { Now, Future }`. `TimeLayerMask` is a `[Flags]` version for `Interactable.AvailableIn`.
@@ -387,12 +396,12 @@ Adding an event = add it to this table first.
 
 ## 8. Decoupling rules (the anti-spaghetti contract)
 
-1. **One writer per piece of state.** `Run` ← `TaskPopupHost`. Flow state ← `GameFlowController`. Time layer ← `TimeTravelSystem`. `GameContext` ← `GameBootstrap`. Everyone else reads.
+1. **One writer per piece of state.** `Run` ← `TaskPopupHost` (solo popups, and the co-op session commit once per `StationSession`). Flow state ← `GameFlowController`. Time layer ← `TimeTravelSystem`. `GameContext` ← `GameBootstrap`. Everyone else reads.
 2. **Views never mutate.** A view (prompt, consequence view, ending screen, layer switcher) only listens and shows.
 3. **Cross-system calls go through events**, except these direct calls by design: `Interactable.Interact`, `TaskPopupHost.Open`, `TimeTravelSystem.Travel`, and `GameFlowController` → `IntroScreen.Show` / `ConfirmDialog.Show` / `EndingScreen.Show` (modal widgets that need an `InputReader`).
 4. **Only `InputReader` and the local join and pairing code touch the Input System.** No `Keyboard.current`, no `Gamepad.current` anywhere else.
 5. **Content is data.** Tasks, consequences and endings are ScriptableObjects. Code never names a specific task or ending (no `if (task.id == "ChargeLaptops")`).
-6. **Mini-games are sealed boxes.** A popup outputs an option index. It never reads `Run`, `GameContext` or other systems.
+6. **Mini-games are sealed boxes.** A popup outputs an option index. It never reads `Run`, `GameContext` or other systems. The co-op helper popup outputs `Completed(0)` = "helper done". Only the host knows about sessions.
 7. **No `Find*` calls, no singletons** besides the static `GameContext` / `GameEvents`. Scene references are `[SerializeField]` and wired in the editor.
 8. **Subscribe in `OnEnable`, unsubscribe in `OnDisable`.** Read `GameContext` in `Start` or later.
 9. **Pure logic stays pure.** `RunSetup`, `Run`, `EndingEvaluator` don't use MonoBehaviour or scene objects, and they have EditMode tests.
@@ -415,6 +424,8 @@ Adding an event = add it to this table first.
 - Co-op stays in Explore while an independent station popup owns one reader. Global travel and modals freeze both players. The modal owner receives UI controls.
 - The camera follows the midpoint and applies a soft movement limit. The room is 17.6 × 11 world units and the pixel-perfect reference view is 528 × 296 pixels at 32 PPU.
 - Both players must overlap the door after the required tasks are complete. `TaskPopupHost` remains the only writer to the team run.
+- Co-op popups use a split layout: P1 left, P2 right, scaled by `TaskPopupHost.coopPopupScale` (0.8) and shifted by `coopPopupOffset` (0.25 of the layer width). Each popup hides its own `TaskPopupBase.backdrop`, and the host shows one shared `CoopBackdrop` (black, 35%) while any co-op popup is open. Single player keeps each popup's own dim and full size.
+- Challenge stations need both players: one active `StationSession`, an owner and a helper, one shared countdown, one commit (§5.7). Phase 3 adds no new events. `PopupOpened` / `PopupClosed` fire per reader for the owner and the helper.
 
 ## 11. Known risks and assumptions
 

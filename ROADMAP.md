@@ -216,6 +216,7 @@ Built on assumptions until the team answers: Q30-Q33 in `CLAUDE.md`. Steps 11 an
 
 Newest first. One line per finished step: date, step, note.
 
+- 2026-11-28: C04 Phase 3 parallel helpers verified: one station session, owner + helper, shared countdown, single team commit. Co-op popups now share one full-screen dim and scale to 0.8. EditMode 188/188, PlayMode 27/27. Boxes stay unticked until a human plays co-op.
 - 2026-11-28: C04 Phase 2 co-op countdowns, fresh retries, and five-arrow sequences verified.
 - 2026-11-28: C04 Phase 1 local co-op foundation verified in Main with keyboard and virtual gamepad.
 

@@ -17,6 +17,12 @@ namespace GameChangers.Tasks
         [SerializeField] private bool requireHelper = false;
         [SerializeField] private CoopHelperPopup helperPopup;
         [SerializeField] private ChallengeCountdown sharedCountdown;
+        [Header("Co-op split layout")]
+        [Tooltip("Full-screen dim shown while any co-op popup is open. Popups hide their own backdrop in co-op.")]
+        [SerializeField] private GameObject coopBackdrop;
+        [SerializeField, Range(0.4f, 1f)] private float coopPopupScale = 0.8f;
+        [Tooltip("Horizontal shift of each player's popup, as a fraction of the popup layer width.")]
+        [SerializeField, Range(0f, 0.5f)] private float coopPopupOffset = 0.25f;
 
         private readonly Dictionary<InputReader, TaskPopupBase> popups = new Dictionary<InputReader, TaskPopupBase>();
         private ActiveSession active;
@@ -84,6 +90,7 @@ namespace GameChangers.Tasks
             int? current = GameContext.Run.TryGetChoice(task, out var option) ? option : null;
             PlacePopup(instance, input);
             popups.Add(input, instance);
+            RefreshBackdrop();
             instance.Completed += OnCompleted;
             instance.Cancelled += Close;
             instance.Begin(task, current, input, players && players.IsCoop);
@@ -102,6 +109,7 @@ namespace GameChangers.Tasks
             {
                 if (!popups.Remove(input))
                     return;
+                RefreshBackdrop();
                 instance.Completed -= OnCompleted;
                 instance.Cancelled -= Close;
                 Destroy(instance.gameObject);
@@ -111,7 +119,9 @@ namespace GameChangers.Tasks
 
         private bool OpenShared(TaskDefinition task, InputReader owner)
         {
-            if (IsOpen || !helperPopup || !sharedCountdown)
+            // Open() already rejects an owner who has a popup. A partner on an independent popup
+            // (the whiteboard) may finish it and then join as the helper.
+            if (!helperPopup || !sharedCountdown)
                 return false;
             int? current = GameContext.Run.TryGetChoice(task, out var option) ? option : null;
             var session = new ActiveSession(task, owner, current);
@@ -238,6 +248,7 @@ namespace GameChangers.Tasks
             PlacePopup(instance, input);
             configure?.Invoke(instance);
             popups.Add(input, instance);
+            RefreshBackdrop();
             if (completed != null) instance.Completed += completed;
             instance.Cancelled += () => Cancel(session);
             instance.BeginShared(session.Task, session.Current, input, pickOnly, selected);
@@ -251,8 +262,20 @@ namespace GameChangers.Tasks
             if (!players || !players.IsCoop || !(popup.transform is RectTransform rect))
                 return;
             float side = input == players.First ? -1f : 1f;
-            rect.localScale *= 0.53f;
-            rect.anchoredPosition += Vector2.right * (side * popupParent.rect.width * 0.25f);
+            popup.HideBackdrop();
+            rect.localScale *= coopPopupScale;
+            rect.anchoredPosition += Vector2.right * (side * popupParent.rect.width * coopPopupOffset);
+        }
+
+        private void RefreshBackdrop()
+        {
+            if (!coopBackdrop)
+                return;
+            bool show = popups.Count != 0 && players && players.IsCoop;
+            if (coopBackdrop.activeSelf != show)
+                coopBackdrop.SetActive(show);
+            if (show)
+                coopBackdrop.transform.SetAsFirstSibling();
         }
 
         private bool TryCommit(ActiveSession session)
@@ -295,6 +318,7 @@ namespace GameChangers.Tasks
         {
             var popup = popups[input];
             popups.Remove(input);
+            RefreshBackdrop();
             popup.Retire();
             popup.gameObject.SetActive(false);
             Destroy(popup.gameObject);

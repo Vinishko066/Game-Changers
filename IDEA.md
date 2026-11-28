@@ -232,6 +232,7 @@ pick option --> (challenge for THAT option, if any)
 ```
 
 - Single player has no timer. Co-op challenges have a countdown and restart in place with fresh content on expiry. A timeout does not change the run.
+- In co-op a station needs both players: the owner plays the challenge below and the helper plays a parallel helper game (§13.2).
 - Re-picking the option that is already set skips the challenge. Otherwise every change would repeat it.
 - Esc inside a challenge goes back to the option list. Esc in the list closes the pop-up.
 - A challenge takes about 2-5 seconds, so a run stays 3-6 minutes.
@@ -450,7 +451,22 @@ When all 3 parts of a special record are set, the Future shows one extra cue:
 - The camera follows the midpoint of the two players. Each player has their own station input and a color-coded prompt. The mode and pairing carry over when the ending restarts the game.
 - Either player can use the beanbag to take both players to the Future or back. Close any station popup or dialog before traveling.
 - Once the required choices are complete, both players must overlap the door. The player who presses Interact controls confirmation and the ending.
-- Co-op challenges use a visible countdown. Timing and Mash start at 10 seconds. Key Sequence and Charge & Release start at 8 seconds. The next phase adds required helpers.
+- Co-op challenges use a visible countdown. Timing and Mash start at 10 seconds. Key Sequence and Charge & Release start at 8 seconds.
+- A station with a challenge needs both players. The first player to interact is the **owner**: they pick the option and play its challenge. The second player to interact is the **helper** and plays a different game in parallel.
+- The owner waits with "Waiting for P2 to help" until the helper joins. A helper who joins first waits with "Waiting for your partner to choose". When both are in, one shared countdown starts. The choice commits once, when both players succeed in time.
+- Timeout: "Too slow!", then both players restart in place with fresh content and a fresh countdown. A pending dial release is discarded. Esc or B by either player cancels the whole session and changes nothing.
+- Only one station session runs at a time. The other player cannot open a different station, including the whiteboard, until it ends ("Finish Build the project first"). A partner already writing on the whiteboard does not block a new session: they finish there, then join as the helper. Flavor objects are never locked.
+- Re-picking the option that is already set, or an option with no challenge, commits at once with no helper. The whiteboard has no challenge and commits at once.
+
+| Station | Owner option | Owner challenge | Helper game |
+|---|---|---|---|
+| 1 Outlet | each socket | Timing Bar | **Hold & Balance** |
+| 2 AI | Prompt the AI | Key Sequence | **Key Sequence**: own arrows, different from the owner's at every position, re-rolled together on restart |
+| 2 AI | Code it myself | Button Mashing | **Button Mashing**: own bar, both bars must fill |
+| 3 AC | the dial | Charge & Release | **Hold & Balance** |
+
+- Hold & Balance: hold Submit to push a marker up the track, release to let it fall. Keep it inside the target zone (0.28 of the track, random position per attempt) for 3.0 s in total to fill the meter. Outside the zone the meter drains at half speed. A normal player finishes in about 4-5 s. An idle player never does.
+- The shared countdown uses the smaller of the owner and helper limits: Outlet 10 s, Prompt the AI 8 s, Code it myself 10 s, AC 8 s. Helper kinds and limits are data on the station popup prefabs.
 
 ### 13.3 Custom hardware `STRETCH`
 
@@ -502,6 +518,9 @@ When all 3 parts of a special record are set, the Future shows one extra cue:
 ## 18. Glossary
 
 - **Local co-op** — Keyboard P1 and gamepad P2 share a screen, room, time layer, and run.
+- **Owner / helper** — In co-op, the first player at a station picks and plays the challenge. The second player helps with a parallel game.
+- **Station session** — One co-op attempt at a station, from the owner's pick to one commit or a cancel.
+- **Hold & Balance** — The helper game: hold to lift a marker, release to let it fall, and keep it in the zone to fill a meter.
 
 | Term | Meaning here |
 |---|---|

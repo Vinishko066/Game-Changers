@@ -1064,6 +1064,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2d0fd35489c8b904590c924d8fd2446c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: GameChangers.Runtime::GameChangers.Tasks.Popups.DialPopup
+  backdrop: {fileID: 4308861446894088507}
   title: {fileID: 5116942700418333132}
   hint: {fileID: 1463878304337397383}
   gaugeFill: {fileID: 1007946861030656363}

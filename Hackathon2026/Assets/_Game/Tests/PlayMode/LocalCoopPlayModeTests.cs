@@ -385,15 +385,60 @@ namespace GameChangers.Tests.PlayMode
                 yield return WaitFor(() => Object.FindFirstObjectByType<LocalPlayers>()?.Second);
                 if (SessionState.GetBool("GameChangers.C04Evidence", false))
                 {
+                    // ALL-3: 30 s after every feature with no warnings or errors. Plain logs are allowed.
                     int frame = Time.frameCount;
-                    yield return new WaitForSecondsRealtime(30f);
+                    var problems = new List<string>();
+                    Application.LogCallback count = (message, _, type) =>
+                    {
+                        if (type != LogType.Log) problems.Add($"{type}: {message}");
+                    };
+                    Application.logMessageReceived += count;
+                    try { yield return new WaitForSecondsRealtime(30f); }
+                    finally { Application.logMessageReceived -= count; }
                     Assert.That(Time.frameCount, Is.GreaterThan(frame + 30));
-                    LogAssert.NoUnexpectedReceived();
+                    Assert.That(problems, Is.Empty);
                 }
             }
             finally { GameEvents.ChoiceChanged -= Record; }
 
             void Record(GameChangers.Model.TaskDefinition task, int option) => observed.Add($"{task.DisplayName}:{option}");
+        }
+
+        [UnityTest]
+        public IEnumerator SessionStartsWhileThePartnerIsOnTheWhiteboard()
+        {
+            yield return JoinSharedTeam();
+            var host = Object.FindFirstObjectByType<TaskPopupHost>();
+            var server = Station("Station_Server");
+            var sharedDim = Reference<GameObject>(host, "coopBackdrop");
+            Assert.That(sharedDim, Is.Not.Null);
+            Assert.That(sharedDim.activeSelf, Is.False);
+            Open(Station("Station_Board"), players.Second);
+            Assert.That(host.HasPopup(players.Second), Is.True);
+            var board = Object.FindObjectsByType<TaskPopupBase>(FindObjectsSortMode.None).Single();
+            Assert.That(sharedDim.activeSelf, Is.True, "Co-op popups share one full-screen dim.");
+            Assert.That(Reference<GameObject>(board, "backdrop").activeSelf, Is.False, "The popup's own dim must hide in co-op.");
+            using (var hostData = new SerializedObject(host))
+                Assert.That(board.transform.localScale.x, Is.EqualTo(hostData.FindProperty("coopPopupScale").floatValue).Within(0.001f));
+
+            Open(server, players.First);
+            Assert.That(host.HasPopup(players.First), Is.True,
+                "The owner could not start a station while the partner was on the whiteboard.");
+            Tap(Key.E);
+            Assert.That(VisibleText("Waiting for P2 to help"), Is.True);
+
+            PadTap(GamepadButton.East);
+            Assert.That(host.HasPopup(players.Second), Is.False);
+            Assert.That(host.HasPopup(players.First), Is.True);
+            yield return null;
+            Open(server, players.Second);
+            Assert.That(host.HasPopup(players.Second), Is.True);
+            Assert.That(Object.FindFirstObjectByType<CoopHelperPopup>(), Is.Not.Null);
+
+            Tap(Key.Escape);
+            Assert.That(host.IsOpen, Is.False);
+            Assert.That(sharedDim.activeSelf, Is.False);
+            Assert.That(GameContext.Run.TryGetChoice(TaskFor(server), out _), Is.False);
         }
 
         private IEnumerator JoinSharedTeam()

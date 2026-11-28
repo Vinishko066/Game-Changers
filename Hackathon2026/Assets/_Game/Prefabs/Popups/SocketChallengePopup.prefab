@@ -363,6 +363,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 635a61f4c1e292341bf7bd19291ab8e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: GameChangers.Runtime::GameChangers.Tasks.Popups.ChallengePopup
+  backdrop: {fileID: 8912891529674191014}
   listRoot: {fileID: 688183000584743197}
   title: {fileID: 2588912098043048469}
   optionLabels:
