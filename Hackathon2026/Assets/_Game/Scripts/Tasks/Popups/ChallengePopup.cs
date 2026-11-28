@@ -45,6 +45,8 @@ namespace GameChangers.Tasks.Popups
         [SerializeField] private string timingHintText = "Press E in the green zone    Esc back";
         [SerializeField] private string timingSuccessText = "Plugged in";
         [SerializeField] private ChallengeCountdown countdown;
+        [SerializeField] private UnityEngine.UI.Image socketPanel;
+        [SerializeField] private Sprite[] pluggedSocketSprites;
 
         private Phase phase;
         private int selected;
@@ -56,6 +58,9 @@ namespace GameChangers.Tasks.Popups
         private System.Random timingRandom;
         private float wrongFlashRemaining;
         private float successRemaining;
+        private Sprite emptySocketSprite;
+        private Vector2 socketPanelPosition;
+        private float socketPixelScale;
 
         internal OptionChallenge SettingsAt(int option) => optionChallenges[option];
         internal KeySequenceModel ActiveSequence => sequence;
@@ -65,7 +70,17 @@ namespace GameChangers.Tasks.Popups
         {
             string missing = GetMissingReference();
             if (missing == null)
+            {
+                if (socketPanel)
+                {
+                    emptySocketSprite = socketPanel.sprite;
+                    var rect = socketPanel.rectTransform;
+                    socketPanelPosition = rect.anchoredPosition;
+                    socketPixelScale = Mathf.Min(rect.rect.width / emptySocketSprite.rect.width,
+                        rect.rect.height / emptySocketSprite.rect.height);
+                }
                 return;
+            }
 
             Debug.LogError($"{name}: {missing} is not assigned", this);
             enabled = false;
@@ -87,6 +102,9 @@ namespace GameChangers.Tasks.Popups
             if (!challengeRoot) return nameof(challengeRoot);
             if (!challengeTitle) return nameof(challengeTitle);
             if (!challengeHint) return nameof(challengeHint);
+            if (socketPanel && (!socketPanel.sprite || pluggedSocketSprites == null ||
+                pluggedSocketSprites.Length != optionLabels.Length || Array.Exists(pluggedSocketSprites, sprite => !sprite)))
+                return nameof(pluggedSocketSprites);
             if (!countdown && Array.Exists(optionChallenges, option => option.CoopTimeLimitSeconds > 0f))
                 return nameof(countdown);
             if (Uses(ChallengeKind.Mash))
@@ -264,6 +282,7 @@ namespace GameChangers.Tasks.Popups
         {
             if (countdown) countdown.Stop();
             phase = Phase.List;
+            ShowSocketConnection(CurrentChoice);
             hint.text = FormatControls(listHintText);
             challengeRoot.SetActive(false);
             listRoot.SetActive(true);
@@ -306,6 +325,7 @@ namespace GameChangers.Tasks.Popups
                 case ChallengeKind.Timing:
                     timingRandom ??= new System.Random();
                     ResetTiming(settings);
+                    ShowSocketConnection(null);
                     wrongFlashRemaining = 0f;
                     timingFlash.gameObject.SetActive(false);
                     challengeHint.text = FormatControls(timingHintText);
@@ -366,9 +386,25 @@ namespace GameChangers.Tasks.Popups
         {
             if (countdown) countdown.Stop();
             phase = Phase.Succeeded;
+            ShowSocketConnection(selected);
             successRemaining = IsSharedSession ? 0f : delaySeconds;
             if (successRemaining <= 0f)
                 Complete(selected);
+        }
+
+        private void ShowSocketConnection(int? option)
+        {
+            if (!socketPanel)
+                return;
+
+            Sprite sprite = option.HasValue ? pluggedSocketSprites[option.Value] : emptySocketSprite;
+            var rect = socketPanel.rectTransform;
+            var size = sprite.rect.size * socketPixelScale;
+            rect.sizeDelta = size;
+            // The socket artwork shares a lower-left corner across its four states.
+            rect.anchoredPosition = socketPanelPosition +
+                Vector2.Scale(size - emptySocketSprite.rect.size * socketPixelScale, rect.pivot);
+            socketPanel.sprite = sprite;
         }
 
         private static string GetArrow(SequenceDirection direction) => direction switch

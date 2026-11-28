@@ -89,11 +89,12 @@ namespace GameChangers.Input
         {
             if (second)
                 return true;
-            if (device == null || !device.added)
+            if (device == null || !device.added || !TryFindSecondSpawn(out Vector2 spawn))
                 return false;
             secondInput = PlayerInput.Instantiate(playerTwoPrefab.gameObject, 1, "Gamepad", pairWithDevice: device);
             secondInput.neverAutoSwitchControlSchemes = true;
-            secondInput.transform.position = keyboardPlayer.transform.position + (Vector3)secondSpawnOffset;
+            secondInput.GetComponent<Rigidbody2D>().position = spawn;
+            secondInput.transform.position = new Vector3(spawn.x, spawn.y, keyboardPlayer.transform.position.z);
             second = secondInput.GetComponent<InputReader>();
             sharedCamera.SetPartner(second.transform);
             keyboardPlayer.GetComponent<PlayerMotor>().SetCameraLimit(sharedCamera);
@@ -101,6 +102,51 @@ namespace GameChangers.Input
             keyboardPlayer.GetComponent<PlayerBadge>()?.Show();
             second.GetComponent<PlayerBadge>()?.Show();
             return true;
+        }
+
+        private bool TryFindSecondSpawn(out Vector2 spawn)
+        {
+            Physics2D.SyncTransforms();
+            var feet = playerTwoPrefab.GetComponent<CapsuleCollider2D>();
+            Vector2 scale = playerTwoPrefab.transform.localScale;
+            Vector2 size = Vector2.Scale(feet.size, scale);
+            Vector2 firstPosition = keyboardPlayer.transform.position;
+            Vector2 origin = firstPosition + Vector2.Scale(feet.offset, scale);
+            int collisionMask = Physics2D.GetLayerCollisionMask(playerTwoPrefab.gameObject.layer);
+            var overlapFilter = new ContactFilter2D { useTriggers = false };
+            overlapFilter.SetLayerMask(collisionMask);
+            var castFilter = overlapFilter;
+            castFilter.SetLayerMask(collisionMask & ~(1 << keyboardPlayer.gameObject.layer));
+            var overlaps = new Collider2D[1];
+            var hits = new RaycastHit2D[1];
+            float contactMargin = 2f * Physics2D.defaultContactOffset;
+            Vector2 firstSize = keyboardPlayer.GetComponent<CapsuleCollider2D>().bounds.size;
+            Vector2 clearance = (firstSize + size) * 0.5f + Vector2.one * contactMargin;
+            // Leave the sweep a little room to start next to a wall the first player is touching.
+            Vector2 sweepSize = size - Vector2.one * contactMargin;
+            Vector2 preferredDirection = secondSpawnOffset.normalized;
+            float preferredDistance = secondSpawnOffset.magnitude;
+
+            for (int i = 0; i < 8; i++)
+            {
+                // Try the four main directions before the diagonals.
+                float angle = i < 4 ? i * 90f : 45f + (i - 4) * 90f;
+                Vector2 direction = Quaternion.Euler(0f, 0f, angle) * preferredDirection;
+                float minimumDistance = Mathf.Max(Mathf.Abs(direction.x) * clearance.x,
+                    Mathf.Abs(direction.y) * clearance.y);
+                float distance = Mathf.Max(preferredDistance, minimumDistance);
+                Vector2 target = origin + direction * distance;
+                if (Physics2D.OverlapCapsule(target, size, feet.direction, 0f, overlapFilter, overlaps) != 0 ||
+                    Physics2D.CapsuleCast(origin, sweepSize, feet.direction, 0f, direction,
+                        castFilter, hits, distance) != 0)
+                    continue;
+
+                spawn = firstPosition + direction * distance;
+                return true;
+            }
+
+            spawn = default;
+            return false;
         }
 
         private void OnNavigate(InputAction.CallbackContext context) => MenuNavigate?.Invoke(context.ReadValue<Vector2>());

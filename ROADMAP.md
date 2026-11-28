@@ -15,8 +15,8 @@ Design: `ARCHITECTURE.md`. Codex rules: `AGENTS.md`.
 
 ## Status
 
-- **Current step:** Step 10
-- **Current milestone:** M1, vertical slice "One socket, full loop"
+- **Current step:** Steps 16 and 17 (wave 5, `wave5/C05.md`). Still open: Step 10 (.exe build, blind playtest, tag) and Step 15 (art).
+- **Current milestone:** M3, juice and demo hardening (M2 content and M4 co-op verified by a human on 2026-11-29)
 
 ---
 
@@ -111,61 +111,61 @@ Goal: walk around the room, do the socket task, travel to the Future to see the 
 Design: IDEA §8-§10, ARCHITECTURE D13 and §5.13.
 Built on assumptions until the team answers: Q30-Q33 in `CLAUDE.md`. Steps 11 and 12 are safe under any answer.
 
-### [ ] Step 11: 3-option tasks + a third socket
+### [x] Step 11: 3-option tasks + a third socket
 - **Codex builds:** `TaskDefinition` with 2-3 options (`MinOptions`/`MaxOptions`, `OptionCount`, validation: equal lengths, distinct consequences); `RunSetup` with a Fisher-Yates shuffle over any pool length; `SocketTaskPopup` with 3 sockets; updated and new EditMode tests (3-option shuffle is a valid permutation, deterministic per seed, `randomizeMapping = false` keeps order).
 - **Editor setup:** consequence `PowerOut`. `ChargeLaptops` gets 3 labels (Top / Middle / Bottom) and pool `RoomOnFire`, `PowerOut`, `LaptopsCharged`. The socket popup prefab gets a middle socket. Future views for `PowerOut` (dark overlay, dead monitors, cold kettle).
 - **Done when:**
-  - [ ] F1 shows 3 sockets → 3 different outcomes, and the mapping changes between runs
-  - [ ] each socket's outcome shows correctly in the Future (fire / dark / lit)
-  - [ ] EditMode tests green
+  - [x] F1 shows 3 sockets → 3 different outcomes, and the mapping changes between runs
+  - [x] each socket's outcome shows correctly in the Future (fire / dark / lit)
+  - [x] EditMode tests green
 
-### [ ] Step 12: Station 2, "AI / Server"
+### [x] Step 12: Station 2, "AI / Server"
 - **Codex builds:** `ChoiceListPopup` (generic vertical list, `task.OptionCount` entries). Mini-games are in Steps 12b, 12c and 13b.
 - **Editor setup:** consequences `AiDrankWater`, `RoomTrashed`. Task `BuildProject` (fixed mapping). Station on the server rack. Future views: steam + empty cooler + dead plant / trashed room props.
 - **Done when:**
-  - [ ] the station works like the socket; its Future layer stacks with any socket outcome without overlap
+  - [x] the station works like the socket; its Future layer stacks with any socket outcome without overlap
 
-### [ ] Step 12b: Station 2 challenges (Mash + Key Sequence)
+### [x] Step 12b: Station 2 challenges (Mash + Key Sequence)
 - **Brief:** `wave3/C01.md`. Design: IDEA §8.7, ARCHITECTURE §5.7.
 - **Codex builds:** `ChallengePopup` (option list, then the challenge for the chosen option; skips the challenge when the option is already set), pure `MashMeter` and `KeySequenceModel` with EditMode tests, settings types. No `InputReader` change.
 - **Editor setup:** a `ChallengePopup` prefab (copy of `AiChoicePopup` plus a mash bar and 4 arrow slots) set as the popup of `BuildProject`.
 - **Done when:**
-  - [ ] "Code it myself" needs a mash to fill the bar, and the bar drains if you stop
-  - [ ] "Prompt the AI" needs the 4-key sequence, and a wrong key resets it
-  - [ ] Esc in a challenge returns to the list. Esc in the list closes with no change
-  - [ ] picking the option that is already set completes at once
-  - [ ] EditMode tests green
+  - [x] "Code it myself" needs a mash to fill the bar, and the bar drains if you stop
+  - [x] "Prompt the AI" needs the 4-key sequence, and a wrong key resets it
+  - [x] Esc in a challenge returns to the list. Esc in the list closes with no change
+  - [x] picking the option that is already set completes at once
+  - [x] EditMode tests green
 
-### [ ] Step 12c: Station 1 challenge (Timing Bar)
+### [x] Step 12c: Station 1 challenge (Timing Bar)
 - **Codex builds:** `TimingNeedle` (pure, with tests), `ChallengeKind.Timing` in `ChallengePopup`.
 - **Editor setup:** the socket popup becomes a `ChallengePopup` with a timing bar (green zone about 25%).
 - **Done when:**
-  - [ ] a hit plugs in, a miss resets the needle, and the socket outcomes still match F1
-  - [ ] EditMode tests green
+  - [x] a hit plugs in, a miss resets the needle, and the socket outcomes still match F1
+  - [x] EditMode tests green
 
-### [ ] Step 13b: Station 3 challenge (Charge & Release dial)
+### [x] Step 13b: Station 3 challenge (Charge & Release dial)
 - **Codex builds:** `InputReader.SubmitReleased` + `SubmitHeld`, `TaskPopupBase.OnSubmitReleased`, `ChargeGauge` (pure, with tests), a selector challenge in `ChallengePopup`.
 - **Editor setup:** the AC popup with a dial gauge and 3 labeled zones.
 - **Done when:**
-  - [ ] hold E: the gauge rises and the zone label follows it. Release locks Cold / Off / Hot
-  - [ ] a quick tap = Cold, a mid hold = Off, a long hold = Hot
-  - [ ] EditMode tests green
+  - [x] hold E: the gauge rises and the zone label follows it. Release locks Cold / Off / Hot
+  - [x] a quick tap = Cold, a mid hold = Off, a long hold = Hot
+  - [x] EditMode tests green
 - **Cut order if late:** 13b first (use the plain list), then 12c, then the Key Sequence. Mash stays.
 
-### [ ] Step 13: Station 3, "Room temperature" (AC remote)
+### [x] Step 13: Station 3, "Room temperature" (AC remote)
 - **Codex builds:** nothing new if `ChoiceListPopup` fits (a remote skin is just a prefab).
 - **Editor setup:** consequences `RoomCold`, `RoomHot`, `AcOffWindowOpen`. Task `SetTemperature` (fixed mapping). AC unit + remote. Future views: frost + NPC in a blanket / heat haze + NPC sweating / AC "OFF" + open window. Add the task to `GameConfig`.
 - **Done when:**
-  - [ ] the door requires all 3 stations
-  - [ ] any of the 18 records shows 3 stacked layers in the Future with no overdraw between zones
+  - [x] the door requires all 3 stations
+  - [x] any of the 18 records shows 3 stacked layers in the Future with no overdraw between zones
 
-### [ ] Step 14: All 6 endings
+### [x] Step 14: All 6 endings
 - **Codex builds:** an EditMode table test: all 18 records → the expected ending (IDEA §9.5). `EndingTone.Mixed` only if Q33 says so.
 - **Editor setup:** endings `WinWithAi`, `WinGetJob` (renamed slice `Win`), `ButterflyTornado`, `LoseWellFed`, `BeatenUp`, fallback `BasicLose` (ARCHITECTURE §5.13). Placeholder art + text from IDEA §9.6.
 - **Done when:**
-  - [ ] each of the 6 endings is reachable (plan with F1)
-  - [ ] "You found X of 6 endings" is correct; F9 resets it
-  - [ ] EditMode tests green
+  - [x] each of the 6 endings is reachable (plan with F1)
+  - [x] "You found X of 6 endings" is correct; F9 resets it
+  - [x] EditMode tests green
 
 ### [ ] Step 15: Art pass
 - **Editor setup:** the final sprites for both layers, ending art, the NPC variants (art made by the artist). Little or no code.
@@ -196,9 +196,9 @@ Built on assumptions until the team answers: Q30-Q33 in `CLAUDE.md`. Steps 11 an
 
 ## Milestone 4: Local co-op
 
-- [ ] Phase 1: Mode selection, device pairing, shared camera, per-player popups, shared travel, and door attendance.
-- [ ] Phase 2: Co-op-only countdowns, in-place retries, and longer key sequences.
-- [ ] Phase 3: Required parallel helpers, one active station session, and a single team commit.
+- [x] Phase 1: Mode selection, device pairing, shared camera, per-player popups, shared travel, and door attendance.
+- [x] Phase 2: Co-op-only countdowns, in-place retries, and longer key sequences.
+- [x] Phase 3: Required parallel helpers, one active station session, and a single team commit.
 
 ---
 
@@ -216,6 +216,7 @@ Built on assumptions until the team answers: Q30-Q33 in `CLAUDE.md`. Steps 11 an
 
 Newest first. One line per finished step: date, step, note.
 
+- 2026-11-29: Human playtest passed: Steps 11, 12, 12b, 12c, 13b, 13, 14 and co-op Phases 1-3 ticked. Wave 5 (C05: solo gamepad + audio and juice) briefed.
 - 2026-11-28: C04 Phase 3 parallel helpers verified: one station session, owner + helper, shared countdown, single team commit. Co-op popups now share one full-screen dim and scale to 0.8. EditMode 188/188, PlayMode 27/27. Boxes stay unticked until a human plays co-op.
 - 2026-11-28: C04 Phase 2 co-op countdowns, fresh retries, and five-arrow sequences verified.
 - 2026-11-28: C04 Phase 1 local co-op foundation verified in Main with keyboard and virtual gamepad.

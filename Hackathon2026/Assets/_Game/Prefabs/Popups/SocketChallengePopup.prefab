@@ -453,6 +453,11 @@ MonoBehaviour:
   timingHintText: Press E in the green zone    Esc back
   timingSuccessText: Plugged in
   countdown: {fileID: 7523389164700231697}
+  socketPanel: {fileID: 5602187532833046049}
+  pluggedSocketSprites:
+  - {fileID: 21300000, guid: fead0a3c563123744a4c6a46904bd03b, type: 3}
+  - {fileID: 21300000, guid: bbc0c3bdb08abdf46815376e729e1419, type: 3}
+  - {fileID: 21300000, guid: 64007923e2908c54cbaa66984491c809, type: 3}
 --- !u!1 &459091082036937032
 GameObject:
   m_ObjectHideFlags: 0
