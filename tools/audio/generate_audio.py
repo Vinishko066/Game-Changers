@@ -1,0 +1,194 @@
+"""Synthesize the project's mono PCM audio and record reproducibility hashes."""
+
+import hashlib
+import math
+from pathlib import Path
+import random
+import struct
+import wave
+
+
+RATE = 44100
+FADE = round(0.005 * RATE)
+ROOT = Path(__file__).resolve().parents[2]
+AUDIO = ROOT / 'Hackathon2026/Assets/_Game/Art/Audio'
+MANIFEST = ROOT / 'wave5/C06-evidence/audio-manifest.md'
+
+
+def silence(seconds):
+    return [0.0] * round(seconds * RATE)
+
+
+def layer(buffer, start, length, frequency, gain=1, end=None, color=0,
+          noise=0, decay=2, wobble=0, seed=0):
+    """Add an enveloped oscillator or filtered-noise voice, wrapping tails."""
+    rng = random.Random(seed)
+    offset = round(start * RATE)
+    frames = round(length * RATE)
+    phase = 0.0
+    filtered = 0.0
+    glide = 0 if end is None else end - frequency
+    for sample in range(frames):
+        position = sample / frames
+        t = sample / RATE
+        phase += math.tau * (frequency + glide * position) / RATE
+        phase_modulated = phase + wobble * math.sin(math.tau * 5 * t)
+        signal = math.sin(phase_modulated)
+        if color:
+            signal += color * (0.55 * math.sin(2 * phase_modulated)
+                               + 0.25 * math.sin(3 * phase_modulated))
+        if noise:
+            filtered += 0.35 * (rng.uniform(-1, 1) - filtered)
+            signal = signal * (1 - noise) + filtered * noise
+        edge = min(1.0, sample / FADE, (frames - 1 - sample) / FADE)
+        buffer[(offset + sample) % len(buffer)] += (
+            signal * gain * edge * math.exp(-decay * position))
+
+
+def chord(buffer, start, length, frequencies, **voice):
+    for frequency in frequencies:
+        layer(buffer, start, length, frequency, **voice)
+
+
+def effects():
+    result = {}
+
+    def effect(name, length, level=-8):
+        buffer = silence(length)
+        result[name] = (buffer, level)
+        return buffer
+
+    layer(effect('ui_navigate', .04, -14), 0, .04, 1150, decay=4)
+    for name, notes in [('ui_confirm', (520, 780)), ('ui_back', (660, 410))]:
+        sound = effect(name, .15)
+        for index, note in enumerate(notes):
+            layer(sound, index * .058, .09, note, color=.35, decay=3)
+
+    sound = effect('popup_open', .2)
+    layer(sound, 0, .19, 240, end=1200, gain=.65, noise=.7, decay=.9)
+    layer(sound, .125, .07, 920, gain=.38, color=.7, decay=5)
+    layer(effect('popup_close', .18), 0, .18, 920, end=175, noise=.62)
+    layer(effect('focus', .05, -22), 0, .05, 880, decay=5)
+    sound = effect('talk', .12, -12)
+    for harmonic, gain in [(1, .75), (2, .5), (4, .32), (7, .16)]:
+        layer(sound, 0, .12, 165 * harmonic, end=195 * harmonic,
+              gain=gain, wobble=.35, decay=1.8)
+
+    layer(effect('challenge_step', .06), 0, .06, 740, end=590, color=.6, decay=3.5)
+    layer(effect('challenge_wrong', .25), 0, .25, 115, end=77, color=1.3, wobble=.8)
+    sound = effect('challenge_success', .5, -5)
+    for index, note in enumerate((523, 659, 784)):
+        layer(sound, index * .105, .285, note, color=.35, decay=2.5)
+    sound = effect('challenge_fail', .6, -6)
+    for index, note in enumerate((392, 294, 196)):
+        layer(sound, index * .15, .29, note, end=note * .84, color=.8, decay=2)
+    layer(effect('countdown_tick', .08, -13), 0, .08, 1340, end=825, noise=.4, decay=6)
+
+    sound = effect('commit_socket', .4)
+    layer(sound, .02, .09, 190, end=95, color=1, decay=5)
+    for index in range(7):
+        layer(sound, .09 + index * .038, .065, 250 + 49 * index,
+              gain=(7 - index) / 8, noise=.92, seed=index, decay=4)
+    sound = effect('commit_server', .5)
+    for index in range(5):
+        layer(sound, index * .05, .055, 760 + 65 * index, gain=.65,
+              noise=.66, color=.5, seed=index + 10, decay=5)
+    layer(sound, .27, .21, 880, color=.35, decay=2.6)
+    sound = effect('commit_ac', .45)
+    layer(sound, 0, .105, 1120, color=.3, decay=2.2)
+    layer(sound, .075, .375, 190, end=62, gain=.68, noise=.85)
+
+    for name, a, b in [('travel_to_future', 185, 695), ('travel_to_now', 695, 135)]:
+        sound = effect(name, 1.2, -5)
+        layer(sound, 0, 1.2, a, end=b, gain=.52, noise=.76, decay=.6)
+        for index, multiple in enumerate((1, 1.5, 2.01, 3.01)):
+            layer(sound, .07 + index * .045, .96, a * multiple, end=b * multiple,
+                  gain=.25, wobble=.2 * index, decay=1.8)
+
+    sound = effect('door_knock', .4)
+    for offset, note in ((.02, 165), (.19, 142)):
+        layer(sound, offset, .18, note, end=68, noise=.38, color=.58, decay=6)
+
+    sound = effect('ending_good', 2.5, -4)
+    for index, note in enumerate((523, 659, 784, 1046)):
+        layer(sound, index * .22, .66, note, color=.8, decay=2.4)
+    chord(sound, .67, 1.8, (262, 330, 392, 523), gain=.35, color=.35, decay=2.4)
+    sound = effect('ending_bad', 2.5, -5)
+    for index, note in enumerate((349, 311, 262, 185)):
+        layer(sound, index * .38, 1.13 if index == 3 else .46, note,
+              end=note * .83, color=1.25, wobble=.42, decay=1.3)
+    sound = effect('ending_secret', 3, -5)
+    for index, note in enumerate((196, 277, 330, 466, 698)):
+        layer(sound, index * .27, 1.86, note * .8, end=note, gain=.65,
+              color=.24, wobble=.65, decay=1.6)
+
+    for index in range(1, 5):
+        layer(effect(f'footstep_{index}', .07, -18), 0, .07, 92 + 13 * index,
+              end=36 + 4 * index, noise=.69, seed=629 + index, decay=5)
+    return result
+
+
+def music(future):
+    beat = .6
+    buffer = silence(14 * 4 * beat)
+    progression = (0, 7, 9, 5, 0, 7, 9, 5, 0, 7, 9, 5, 2, 7)
+    minor_chords = {0, 7} if future else {2, 9}
+    phrase = (0, 2, 1, 2, 0, 3, 2, 1)
+    for bar, offset in enumerate(progression):
+        if future and offset == 9:
+            offset = 8
+        third = 3 if offset in minor_chords else 4
+        harmony = (0, third, 7, 12)
+        root = 130.8128 * 2 ** (offset / 12)
+        start = bar * 4 * beat
+        for index, degree in enumerate(phrase):
+            when = start + index * beat / 2
+            note = root * 2 ** (harmony[degree] / 12)
+            layer(buffer, when, .41 if future else .23, note * (1.995 if future else 4),
+                  gain=.26, color=.15 if future else .68, wobble=.16 if future else 0)
+        for index in (0, 2):
+            layer(buffer, start + index * beat, .77, root / 2, gain=.41,
+                  color=.21 if future else .52)
+        for degree in harmony[:3]:
+            note = root * 2 ** (degree / 12)
+            layer(buffer, start + .28, 2.44, note * (.997 if future else 1),
+                  gain=.11, color=.12, decay=1.8)
+        for index in range(8):
+            layer(buffer, start + index * beat / 2, .08, 180 if index % 4 == 0 else 850,
+                  end=47 if index % 4 == 0 else 460, gain=.14 if future else .22,
+                  noise=.24 if index % 4 == 0 else .94, seed=800 + 8 * bar + index, decay=5)
+    return buffer
+
+
+def write_audio(folder, name, samples, max_db):
+    for index in range(FADE):
+        gain = index / FADE
+        samples[index] *= gain
+        samples[-1 - index] *= gain
+    scale = 32767 * 10 ** (max_db / 20) / max(map(abs, samples))
+    pcm = [round(sample * scale) for sample in samples]
+    path = folder / f'{name}.wav'
+    with wave.open(str(path), 'wb') as output:
+        output.setparams((1, 2, RATE, 0, 'NONE', 'not compressed'))
+        output.writeframes(struct.pack(f'<{len(pcm)}h', *pcm))
+    peak = 20 * math.log10(max(map(abs, pcm)) / 32768)
+    checksum = hashlib.sha256(path.read_bytes()).hexdigest()
+    return f'| `{path.name}` | {len(pcm) / RATE:.3f} s | {peak:.2f} | `{checksum}` |'
+
+
+def main():
+    sfx = AUDIO / 'Sfx'
+    tracks = AUDIO / 'Music'
+    for folder in (sfx, tracks, MANIFEST.parent):
+        folder.mkdir(parents=True, exist_ok=True)
+    rows = ['# C06 audio manifest', '', '| File | Duration | Peak dBFS | SHA-256 |',
+            '|---|---:|---:|---|']
+    for name, (samples, level) in effects().items():
+        rows.append(write_audio(sfx, name, samples, level))
+    rows.append(write_audio(tracks, 'music_now', music(False), -3.1))
+    rows.append(write_audio(tracks, 'music_future', music(True), -3.1))
+    MANIFEST.write_bytes(('\n'.join(rows) + '\n').encode('utf-8'))
+
+
+if __name__ == '__main__':
+    main()

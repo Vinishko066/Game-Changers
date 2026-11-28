@@ -1,5 +1,6 @@
 using System;
 using GameChangers.Model;
+using GameChangers.Core;
 using GameChangers.Tasks.Challenges;
 using TMPro;
 using UnityEngine;
@@ -76,7 +77,7 @@ namespace GameChangers.Tasks.Popups
 
             gauge = new ChargeGauge(chargeSeconds, count);
             title.text = Task.DisplayName;
-            hint.text = FormatControls(idleHint);
+            SetHint(hint, idleHint);
             for (int i = 0; i < zoneLabels.Length; i++)
             {
                 bool visible = i < count;
@@ -120,7 +121,7 @@ namespace GameChangers.Tasks.Popups
                 return;
 
             gauge.StartCharge();
-            hint.text = FormatControls(chargingHint);
+            SetHint(hint, chargingHint);
             RenderGauge();
         }
 
@@ -136,8 +137,10 @@ namespace GameChangers.Tasks.Popups
                 return;
 
             lockedOption = zoneOptions[zone.Value];
+            PlayCue(UiCue.Confirm);
+            PlayCue(UiCue.Success);
             if (countdown) countdown.Stop();
-            hint.text = successHint;
+            SetHint(hint, successHint);
             successRemaining = IsSharedSession ? 0f : successDelaySeconds;
             if (successRemaining <= 0f)
                 Complete(lockedOption.Value);
@@ -148,6 +151,7 @@ namespace GameChangers.Tasks.Popups
             if (lockedOption.HasValue)
                 return;
 
+            PlayCue(UiCue.Back);
             if (IsCoop)
             {
                 Cancel();
@@ -172,7 +176,9 @@ namespace GameChangers.Tasks.Popups
             }
             else if (gauge != null && gauge.IsCharging)
             {
+                int previousZone = gauge.ZoneIndex;
                 gauge.Tick(Time.unscaledDeltaTime);
+                if (gauge.ZoneIndex != previousZone) PlayCue(UiCue.Step, gauge.Value);
                 RenderGauge();
             }
         }
@@ -192,7 +198,7 @@ namespace GameChangers.Tasks.Popups
         private void ResetCharge()
         {
             gauge.Abort();
-            hint.text = FormatControls(idleHint);
+            SetHint(hint, idleHint);
             RenderGauge();
         }
 

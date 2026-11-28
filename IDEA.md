@@ -436,12 +436,14 @@ When all 3 parts of a special record are set, the Future shows one extra cue:
 - The camera follows the player (ARCHITECTURE D12).
 - Art style: an early sketch was described as looking a bit like a Minecraft bed. Style, artist and assets: `TBD(Q29)`
 
+Audio uses synthesized chiptune loops with the same harmonic pattern across time. Now is bright and energetic. Future shifts the pattern into minor with softer, detuned textures. Short cues mark inputs and challenge results, and each ending tone has its own stinger.
+
 ## 13. Controls
 
 ### 13.1 First version
 
 - Single player.
-- Keyboard first, Xbox controller added later (ARCHITECTURE D7). `TBD(Q26)`
+- Keyboard or an Xbox-style gamepad (ARCHITECTURE D7). Pressing A on Single Player starts on that gamepad; E, Enter or Space starts on the keyboard. The player then follows the device used last: a key press switches to the keyboard, a button or a clear stick push switches to the gamepad. Prompts and hints follow the device (E/Esc on the keyboard, A/B on the gamepad). F1 and F9 stay keyboard-only. `TBD(Q26)`
 - Actions: move, interact, choose an option (↑/↓), confirm, back, and station-specific inputs (e.g. mash).
 - The player controls one hero. The teammate is an NPC.
 

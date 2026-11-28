@@ -1,4 +1,5 @@
 using System;
+using GameChangers.Core;
 using GameChangers.Input;
 using TMPro;
 using UnityEngine;
@@ -16,13 +17,14 @@ namespace GameChangers.UI
         [SerializeField, TextArea] private string premiseText =
             "Two students. One hackathon room. Two times.\nEvery choice you make now changes the room in the future.";
         [SerializeField, TextArea] private string controlsText =
-            "WASD / Arrows: move    E: interact\nNap on the pink beanbag to see the future.\nSubmit your project at the door.";
+            "WASD / Arrows / Stick: move    E / A: interact    Esc / B: back\nNap on the pink beanbag to see the future.\nSubmit your project at the door.";
 
         private InputReader input;
         private LocalPlayers players;
         private Action onStart;
         private bool coopSelected;
         private bool waiting;
+        private bool startedOnGamepad;
 
         private void Awake()
         {
@@ -68,10 +70,14 @@ namespace GameChangers.UI
             Refresh();
         }
 
-        private void Submit()
+        private void Submit() => Choose(false);
+
+        private void Choose(bool gamepad)
         {
             if (waiting)
                 return;
+            GameEvents.RaiseUiCue(UiCue.Confirm);
+            startedOnGamepad = gamepad;
             if (players && coopSelected)
             {
                 waiting = true;
@@ -84,16 +90,21 @@ namespace GameChangers.UI
         private void GamepadSubmit()
         {
             if (!waiting)
-                Submit();
+                Choose(true);
             else if (players.JoinFromMenu())
+            {
+                GameEvents.RaiseUiCue(UiCue.Confirm);
                 Finish();
+            }
         }
 
         private void Navigate(Vector2 direction)
         {
             if (waiting || direction == Vector2.zero)
                 return;
+            bool previousSelection = coopSelected;
             coopSelected = Mathf.Abs(direction.y) >= Mathf.Abs(direction.x) ? direction.y < 0f : direction.x > 0f;
+            if (coopSelected != previousSelection) GameEvents.RaiseUiCue(UiCue.Navigate);
             Refresh();
         }
 
@@ -101,6 +112,7 @@ namespace GameChangers.UI
         {
             if (!waiting)
                 return;
+            GameEvents.RaiseUiCue(UiCue.Back);
             waiting = false;
             Refresh();
         }
@@ -123,6 +135,9 @@ namespace GameChangers.UI
 
         private void Finish()
         {
+            // Before Hide ends the menu: the solo setup still needs the gamepad that pressed A.
+            if (players && !players.IsCoop)
+                players.StartSolo(startedOnGamepad);
             var callback = onStart;
             Hide();
             callback?.Invoke();

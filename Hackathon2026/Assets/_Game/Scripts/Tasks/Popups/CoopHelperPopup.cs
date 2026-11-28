@@ -1,4 +1,5 @@
 using System;
+using GameChangers.Core;
 using GameChangers.Tasks.Challenges;
 using TMPro;
 using UnityEngine;
@@ -58,7 +59,7 @@ namespace GameChangers.Tasks.Popups
         protected override void OnBegin()
         {
             heading.text = displayHeading;
-            hint.text = FormatControls(displayHint);
+            SetHint(hint, displayHint);
             ChallengeKind kind = settings?.Kind ?? ChallengeKind.None;
             mashRoot.SetActive(kind == ChallengeKind.Mash);
             sequenceRoot.SetActive(kind == ChallengeKind.KeySequence);
@@ -95,8 +96,13 @@ namespace GameChangers.Tasks.Popups
             if (mash != null)
             {
                 mash.Press();
+                PlayCue(UiCue.Step, mash.Value);
                 mashFill.fillAmount = mash.Value;
-                if (mash.IsFull) Complete(0);
+                if (mash.IsFull)
+                {
+                    PlayCue(UiCue.Success);
+                    Complete(0);
+                }
             }
             else if (balance != null)
                 held = true;
@@ -111,12 +117,18 @@ namespace GameChangers.Tasks.Popups
             var result = sequence.Input(key);
             if (result == SequenceInputResult.Wrong)
             {
+                PlayCue(UiCue.Wrong);
                 wrongRemaining = wrongFlashSeconds;
                 PaintSequence(wrongRemaining > 0f ? wrongColor : Color.white);
                 return;
             }
             sequenceSlots[sequence.Progress - 1].color = correctColor;
-            if (result == SequenceInputResult.Completed) Complete(0);
+            PlayCue(UiCue.Step, (float)sequence.Progress / sequence.Length);
+            if (result == SequenceInputResult.Completed)
+            {
+                PlayCue(UiCue.Success);
+                Complete(0);
+            }
         }
 
         private void Update()
@@ -128,10 +140,17 @@ namespace GameChangers.Tasks.Popups
             }
             if (balance != null)
             {
+                bool wasInside = balance.Position >= balance.ZoneStart && balance.Position <= balance.ZoneEnd;
                 balance.Tick(Time.unscaledDeltaTime, held);
+                if (!wasInside && balance.Position >= balance.ZoneStart && balance.Position <= balance.ZoneEnd)
+                    PlayCue(UiCue.Step, balance.Progress);
                 SetY(balanceIndicator, balance.Position, balance.Position);
                 balanceMeter.fillAmount = balance.Progress;
-                if (balance.IsComplete) Complete(0);
+                if (balance.IsComplete)
+                {
+                    PlayCue(UiCue.Success);
+                    Complete(0);
+                }
             }
             if (wrongRemaining > 0f)
             {

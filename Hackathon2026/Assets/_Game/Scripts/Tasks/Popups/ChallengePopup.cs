@@ -1,4 +1,5 @@
 using System;
+using GameChangers.Core;
 using GameChangers.Model;
 using GameChangers.Tasks.Challenges;
 using TMPro;
@@ -184,7 +185,9 @@ namespace GameChangers.Tasks.Popups
                 bool vertical = Mathf.Abs(direction.y) >= Mathf.Abs(direction.x);
                 bool previous = vertical ? direction.y > 0f : direction.x < 0f;
                 int step = previous ? -1 : 1;
+                int previousSelection = selected;
                 selected = Mathf.Clamp(selected + step, 0, Task.OptionCount - 1);
+                if (selected != previousSelection) PlayCue(UiCue.Navigate);
                 RefreshHighlights();
             }
             else if (phase == Phase.Challenge && activeKind == ChallengeKind.KeySequence &&
@@ -199,6 +202,7 @@ namespace GameChangers.Tasks.Popups
             if (countdown && countdown.IsRetrying) return;
             if (phase == Phase.List)
             {
+                PlayCue(UiCue.Confirm);
                 if (IsOptionPicker)
                 {
                     Complete(selected);
@@ -213,6 +217,7 @@ namespace GameChangers.Tasks.Popups
             else if (phase == Phase.Challenge && activeKind == ChallengeKind.Mash)
             {
                 meter.Press();
+                PlayCue(UiCue.Step, meter.Value);
                 meterFill.fillAmount = meter.Value;
                 if (meter.IsFull)
                     Succeed(successDelaySeconds);
@@ -221,11 +226,12 @@ namespace GameChangers.Tasks.Popups
             {
                 if (timing.IsInZone(timing.Position))
                 {
-                    challengeHint.text = timingSuccessText;
+                    SetHint(challengeHint, timingSuccessText);
                     Succeed(successDelaySeconds);
                 }
                 else
                 {
+                    PlayCue(UiCue.Wrong);
                     ResetTiming(optionChallenges[selected]);
                     wrongFlashRemaining = wrongFlashSeconds;
                     timingFlash.gameObject.SetActive(wrongFlashRemaining > 0f);
@@ -235,6 +241,7 @@ namespace GameChangers.Tasks.Popups
 
         protected override void OnCancel()
         {
+            if (phase == Phase.List || phase == Phase.Challenge) PlayCue(UiCue.Back);
             if (phase == Phase.List)
                 Cancel();
             else if (phase == Phase.Challenge && IsCoop)
@@ -283,7 +290,7 @@ namespace GameChangers.Tasks.Popups
             if (countdown) countdown.Stop();
             phase = Phase.List;
             ShowSocketConnection(CurrentChoice);
-            hint.text = FormatControls(listHintText);
+            SetHint(hint, listHintText);
             challengeRoot.SetActive(false);
             listRoot.SetActive(true);
         }
@@ -301,7 +308,7 @@ namespace GameChangers.Tasks.Popups
                 case ChallengeKind.Mash:
                     meter = new MashMeter(settings.MashFillPerPress, settings.MashDecayPerSecond);
                     meterFill.fillAmount = 0f;
-                    challengeHint.text = FormatControls(mashHintText);
+                    SetHint(challengeHint, mashHintText);
                     break;
                 case ChallengeKind.KeySequence:
                     sequence = new KeySequenceModel(settings.SequenceLength, new System.Random(),
@@ -320,7 +327,7 @@ namespace GameChangers.Tasks.Popups
                         slot.gameObject.SetActive(hasKey);
                     }
 
-                    challengeHint.text = FormatControls(sequenceHintText);
+                    SetHint(challengeHint, sequenceHintText);
                     break;
                 case ChallengeKind.Timing:
                     timingRandom ??= new System.Random();
@@ -328,7 +335,7 @@ namespace GameChangers.Tasks.Popups
                     ShowSocketConnection(null);
                     wrongFlashRemaining = 0f;
                     timingFlash.gameObject.SetActive(false);
-                    challengeHint.text = FormatControls(timingHintText);
+                    SetHint(challengeHint, timingHintText);
                     break;
                 default:
                     Debug.LogError($"{name}: unsupported challenge kind {settings.Kind}", this);
@@ -366,12 +373,14 @@ namespace GameChangers.Tasks.Popups
             SequenceInputResult result = sequence.Input(key);
             if (result == SequenceInputResult.Wrong)
             {
+                PlayCue(UiCue.Wrong);
                 wrongFlashRemaining = wrongFlashSeconds;
                 SetSequenceColor(wrongFlashRemaining > 0f ? wrongColor : pendingColor);
                 return;
             }
 
             sequenceSlots[sequence.Progress - 1].color = correctColor;
+            PlayCue(UiCue.Step, (float)sequence.Progress / sequence.Length);
             if (result == SequenceInputResult.Completed)
                 Succeed(successDelaySeconds);
         }
@@ -384,6 +393,7 @@ namespace GameChangers.Tasks.Popups
 
         private void Succeed(float delaySeconds)
         {
+            if (phase == Phase.Challenge) PlayCue(UiCue.Success);
             if (countdown) countdown.Stop();
             phase = Phase.Succeeded;
             ShowSocketConnection(selected);

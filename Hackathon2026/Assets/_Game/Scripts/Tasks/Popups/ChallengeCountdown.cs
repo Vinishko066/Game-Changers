@@ -1,4 +1,5 @@
 using System;
+using GameChangers.Core;
 using GameChangers.Tasks.Challenges;
 using TMPro;
 using UnityEngine;
@@ -20,6 +21,7 @@ namespace GameChangers.Tasks.Popups
         private Action onTimeout;
         private Action onRestart;
         private float bannerRemaining;
+        private int lastTickSecond;
 
         public bool IsRetrying { get; private set; }
 
@@ -76,6 +78,7 @@ namespace GameChangers.Tasks.Popups
                 IsRetrying = true;
                 bannerRemaining = timeoutSeconds;
                 timeoutBanner.gameObject.SetActive(true);
+                GameEvents.RaiseUiCue(UiCue.Fail);
                 onTimeout?.Invoke();
             }
         }
@@ -83,6 +86,7 @@ namespace GameChangers.Tasks.Popups
         private void Restart()
         {
             timer.Restart();
+            lastTickSecond = 4;
             IsRetrying = false;
             timeoutBanner.gameObject.SetActive(false);
             Draw();
@@ -98,7 +102,13 @@ namespace GameChangers.Tasks.Popups
             if (timer.Remaining <= 3f)
                 color.a = 0.55f + 0.45f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 10f));
             fill.color = color;
-            seconds.text = $"{Mathf.CeilToInt(timer.Remaining)} s";
+            int remainingSeconds = Mathf.CeilToInt(timer.Remaining);
+            seconds.text = $"{remainingSeconds} s";
+            if (remainingSeconds > 0 && remainingSeconds < lastTickSecond)
+            {
+                lastTickSecond = remainingSeconds;
+                GameEvents.RaiseUiCue(UiCue.CountdownTick);
+            }
         }
     }
 }

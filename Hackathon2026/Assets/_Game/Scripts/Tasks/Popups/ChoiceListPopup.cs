@@ -1,5 +1,6 @@
 using System;
 using GameChangers.Model;
+using GameChangers.Core;
 using TMPro;
 using UnityEngine;
 
@@ -63,7 +64,7 @@ namespace GameChangers.Tasks.Popups
                 optionLabels[index].gameObject.SetActive(hasOption);
             }
 
-            hint.text = FormatControls(hintText);
+            SetHint(hint, hintText);
             int current = CurrentChoice.GetValueOrDefault();
             selected = current >= 0 && current < optionCount ? current : 0;
             RefreshHighlights();
@@ -77,11 +78,17 @@ namespace GameChangers.Tasks.Popups
             bool vertical = Mathf.Abs(direction.y) >= Mathf.Abs(direction.x);
             bool previous = vertical ? direction.y > 0f : direction.x < 0f;
             int step = previous ? -1 : 1;
+            int previousSelection = selected;
             selected = Mathf.Clamp(selected + step, 0, Task.OptionCount - 1);
+            if (selected != previousSelection) PlayCue(UiCue.Navigate);
             RefreshHighlights();
         }
 
-        protected override void OnSubmit() => Complete(selected);
+        protected override void OnSubmit()
+        {
+            PlayCue(UiCue.Confirm);
+            Complete(selected);
+        }
 
         private void RefreshHighlights()
         {

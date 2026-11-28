@@ -1,6 +1,9 @@
 using System;
+using GameChangers.Core;
+using System.Collections.Generic;
 using GameChangers.Input;
 using GameChangers.Model;
+using TMPro;
 using UnityEngine;
 
 namespace GameChangers.Tasks
@@ -23,6 +26,8 @@ namespace GameChangers.Tasks
         private InputReader input;
         private bool begun;
         private bool finished;
+        // Raw hint text per label, so a device switch can relabel what is already on screen.
+        private readonly Dictionary<TMP_Text, string> hints = new Dictionary<TMP_Text, string>();
 
         public void Begin(TaskDefinition task, int? currentChoice, InputReader input, bool isCoop = false)
         {
@@ -42,6 +47,7 @@ namespace GameChangers.Tasks
             input.SubmitPressed += OnSubmit;
             input.SubmitReleased += OnSubmitReleased;
             input.CancelPressed += OnCancel;
+            input.ControlsChanged += OnControlsChanged;
             OnBegin();
         }
 
@@ -65,11 +71,35 @@ namespace GameChangers.Tasks
         protected virtual void OnNavigate(Vector2 direction) { }
         protected virtual void OnSubmit() { }
         protected virtual void OnSubmitReleased() { }
-        protected virtual void OnCancel() => Cancel();
+        protected virtual void OnCancel()
+        {
+            PlayCue(UiCue.Back);
+            Cancel();
+        }
 
-        protected string FormatControls(string text) => input && input.InteractKey == "A"
-            ? text.Replace("Esc", "B").Replace(" E", " A")
-            : text;
+        protected void PlayCue(UiCue cue, float progress = 0f)
+        {
+            if (begun && !finished)
+                GameEvents.RaiseUiCue(cue, progress);
+        }
+
+        protected string FormatControls(string text) => ControlLabels.Format(text, input && input.UsesGamepad);
+
+        // Shows a hint in the owner's current device labels and keeps it updated if the device changes.
+        protected void SetHint(TMP_Text target, string text)
+        {
+            if (!target)
+                return;
+            hints[target] = text;
+            target.text = FormatControls(text);
+        }
+
+        protected virtual void OnControlsChanged()
+        {
+            foreach (var hint in hints)
+                if (hint.Key)
+                    hint.Key.text = FormatControls(hint.Value);
+        }
 
         protected void Complete(int option)
         {
@@ -103,6 +133,7 @@ namespace GameChangers.Tasks
                 input.SubmitPressed -= OnSubmit;
                 input.SubmitReleased -= OnSubmitReleased;
                 input.CancelPressed -= OnCancel;
+                input.ControlsChanged -= OnControlsChanged;
             }
 
             input = null;

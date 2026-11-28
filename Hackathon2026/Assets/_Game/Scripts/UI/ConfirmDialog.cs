@@ -1,4 +1,5 @@
 using System;
+using GameChangers.Core;
 using GameChangers.Input;
 using TMPro;
 using UnityEngine;
@@ -42,13 +43,19 @@ namespace GameChangers.UI
             this.input = input;
             yesSelected = false;
             message.text = text;
-            hint.text = input.InteractKey == "A" ? "←/→ choose    A confirm    B cancel" :
-                "←/→ choose    E confirm    Esc cancel";
+            RefreshHint();
             RefreshHighlights();
             root.SetActive(true);
             input.NavigatePerformed += Navigate;
             input.SubmitPressed += Submit;
             input.CancelPressed += Cancel;
+            input.ControlsChanged += RefreshHint;
+        }
+
+        private void RefreshHint()
+        {
+            if (input)
+                hint.text = ControlLabels.Format("←/→ choose    E confirm    Esc cancel", input.UsesGamepad);
         }
 
         private void Navigate(Vector2 direction)
@@ -57,6 +64,7 @@ namespace GameChangers.UI
                 return;
 
             yesSelected = !yesSelected;
+            GameEvents.RaiseUiCue(UiCue.Navigate);
             RefreshHighlights();
         }
 
@@ -66,8 +74,17 @@ namespace GameChangers.UI
             noHighlight.SetActive(!yesSelected);
         }
 
-        private void Submit() => Finish(yesSelected);
-        private void Cancel() => Finish(false);
+        private void Submit()
+        {
+            GameEvents.RaiseUiCue(UiCue.Confirm);
+            Finish(yesSelected);
+        }
+
+        private void Cancel()
+        {
+            GameEvents.RaiseUiCue(UiCue.Back);
+            Finish(false);
+        }
 
         private void Finish(bool answer)
         {
@@ -85,6 +102,7 @@ namespace GameChangers.UI
                 input.NavigatePerformed -= Navigate;
                 input.SubmitPressed -= Submit;
                 input.CancelPressed -= Cancel;
+                input.ControlsChanged -= RefreshHint;
             }
 
             input = null;

@@ -23,6 +23,7 @@ namespace GameChangers.Core
         public static event Action<TimeLayer> TravelFinished;
         public static event Action<InputReader> SubmitRequested;
         public static event Action<EndingDefinition> EndingReached;
+        public static event Action<UiCue, float> UiCueRaised;
 
         public static void RaiseInteractionFocusChanged(PlayerInteractor player, Interactable focus)
         {
@@ -39,6 +40,8 @@ namespace GameChangers.Core
         public static void RaiseTravelFinished(TimeLayer layer) => TravelFinished?.Invoke(layer);
         public static void RaiseSubmitRequested(InputReader input) => SubmitRequested?.Invoke(input);
         public static void RaiseEndingReached(EndingDefinition ending) => EndingReached?.Invoke(ending);
+        public static void RaiseUiCue(UiCue cue, float progress = 0f) =>
+            UiCueRaised?.Invoke(cue, Mathf.Clamp01(progress));
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Reset()
@@ -55,6 +58,7 @@ namespace GameChangers.Core
             TravelFinished = null;
             SubmitRequested = null;
             EndingReached = null;
+            UiCueRaised = null;
         }
     }
 }

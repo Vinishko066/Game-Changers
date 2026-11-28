@@ -214,8 +214,10 @@ Built on assumptions until the team answers: Q30-Q33 in `CLAUDE.md`. Steps 11 an
 
 ## Progress log
 
+- 2026-11-29: C06 added synthesized audio, UI and challenge cues, Now/Future music, station effects, ending panel shake, and footsteps.
 Newest first. One line per finished step: date, step, note.
 
+- 2026-11-29: C05 solo gamepad built: Single Player starts on the device that chose it and follows the last used device; all prompts and hints relabel E/Esc to A/B live. EditMode 199/199 (with C06 tests), PlayMode baseline 27/27 + 2 new. Step 17 box waits for a human run on a real controller.
 - 2026-11-29: Human playtest passed: Steps 11, 12, 12b, 12c, 13b, 13, 14 and co-op Phases 1-3 ticked. Wave 5 briefed: C05 solo gamepad, C06 audio and juice (after C05).
 - 2026-11-28: C04 Phase 3 parallel helpers verified: one station session, owner + helper, shared countdown, single team commit. Co-op popups now share one full-screen dim and scale to 0.8. EditMode 188/188, PlayMode 27/27. Boxes stay unticked until a human plays co-op.
 - 2026-11-28: C04 Phase 2 co-op countdowns, fresh retries, and five-arrow sequences verified.

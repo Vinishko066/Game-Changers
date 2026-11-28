@@ -73,7 +73,8 @@ namespace GameChangers.Flow
             }
             else
             {
-                if (skipIntroOnce) players?.RestoreCoop();
+                if (players && !(skipIntroOnce && players.RestoreCoop()))
+                    players.RestoreSolo();
                 Enter(GameFlowState.Explore);
             }
 

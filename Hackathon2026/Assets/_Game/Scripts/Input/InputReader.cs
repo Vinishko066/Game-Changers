@@ -21,6 +21,7 @@ namespace GameChangers.Input
         private const string CancelPath = UiMap + "/Cancel";
         private const string ToggleOverlayPath = DebugMap + "/ToggleOverlay";
         private const string ResetProgressPath = DebugMap + "/ResetProgress";
+        private const string GamepadScheme = "Gamepad";
 
         [SerializeField] private InputMode initialMode = InputMode.Gameplay;
         [SerializeField] private bool debugLog = false;
@@ -35,10 +36,13 @@ namespace GameChangers.Input
         private InputAction resetProgressAction;
         private Vector2 previousMove;
         private Vector2 previousNavigation;
+        private string lastScheme;
+        private InputDevice lastDevice;
 
         public InputMode Mode { get; private set; }
         public int PlayerNumber => playerInput ? playerInput.playerIndex + 1 : 1;
-        public string InteractKey => playerInput && playerInput.currentControlScheme == "Gamepad" ? "A" : "E";
+        public bool UsesGamepad => playerInput && playerInput.currentControlScheme == GamepadScheme;
+        public string InteractKey => UsesGamepad ? "A" : "E";
         public string DeviceLabel => playerInput && playerInput.devices.Count > 0 ? playerInput.devices[0].displayName : "Disconnected";
         public Vector2 Move => Mode == InputMode.Gameplay && playerInput.devices.Count > 0 ? previousMove : Vector2.zero;
         public Vector2 Navigate => Mode == InputMode.UI ? previousNavigation : Vector2.zero;
@@ -51,6 +55,8 @@ namespace GameChangers.Input
         public event Action CancelPressed;
         public event Action ToggleOverlayPressed;
         public event Action ResetProgressPressed;
+        // Raised when the control scheme or the paired device changes, so prompts can relabel their keys.
+        public event Action ControlsChanged;
 
         private void Awake()
         {
@@ -126,6 +132,20 @@ namespace GameChangers.Input
             Mode = InputMode.None;
             previousMove = Vector2.zero;
             previousNavigation = Vector2.zero;
+        }
+
+        // Polled, because PlayerInput only reports control changes through its configured notification
+        // behavior, and a solo player may switch devices at any frame.
+        private void Update()
+        {
+            string scheme = playerInput.currentControlScheme;
+            InputDevice device = playerInput.devices.Count > 0 ? playerInput.devices[0] : null;
+            if (scheme == lastScheme && device == lastDevice)
+                return;
+
+            lastScheme = scheme;
+            lastDevice = device;
+            ControlsChanged?.Invoke();
         }
 
         public void SetMode(InputMode mode)

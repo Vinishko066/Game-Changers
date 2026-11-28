@@ -10,6 +10,8 @@ namespace GameChangers.Tasks
         [SerializeField] private TaskDefinition task;
         [SerializeField] private TaskPopupHost host;
 
+        public TaskDefinition Task => task;
+
         public override string PromptText
         {
             get

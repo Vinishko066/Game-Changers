@@ -1,4 +1,5 @@
 using System;
+using GameChangers.Core;
 using GameChangers.Input;
 using TMPro;
 using UnityEngine;
@@ -17,6 +18,7 @@ namespace GameChangers.Endings
 
         private InputReader input;
         private Action onContinue;
+        private bool badEnding;
 
         private void Awake()
         {
@@ -48,14 +50,22 @@ namespace GameChangers.Endings
             title.text = ending.Title;
             body.text = ending.Body;
             progress.text = $"You found {found} of {total} endings";
-            hint.text = ending.Tone == EndingTone.Bad ? $"Try again: press {input.InteractKey}" :
-                $"Press {input.InteractKey} to play again";
+            badEnding = ending.Tone == EndingTone.Bad;
+            RefreshHint();
             root.SetActive(true);
             input.SubmitPressed += Continue;
+            input.ControlsChanged += RefreshHint;
+        }
+
+        private void RefreshHint()
+        {
+            if (input)
+                hint.text = badEnding ? $"Try again: press {input.InteractKey}" : $"Press {input.InteractKey} to play again";
         }
 
         private void Continue()
         {
+            GameEvents.RaiseUiCue(UiCue.Confirm);
             var callback = onContinue;
             Unsubscribe();
             callback?.Invoke();
@@ -71,7 +81,10 @@ namespace GameChangers.Endings
         private void Unsubscribe()
         {
             if (input)
+            {
                 input.SubmitPressed -= Continue;
+                input.ControlsChanged -= RefreshHint;
+            }
 
             input = null;
             onContinue = null;

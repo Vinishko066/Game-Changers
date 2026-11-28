@@ -3,6 +3,7 @@ using GameChangers.CameraRig;
 using GameChangers.Player;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 
 namespace GameChangers.Input
 {
@@ -13,7 +14,16 @@ namespace GameChangers.Input
         [SerializeField] private CameraFollow sharedCamera;
         [SerializeField] private Vector2 secondSpawnOffset = new Vector2(0.8f, 0f);
 
+        private const string GamepadScheme = "Gamepad";
+        private const string KeyboardScheme = "Keyboard";
+        // A deliberate press or a clear stick push, not drift, moves a solo player to another device.
+        private const float SoloSwitchThreshold = 0.5f;
+
         private static Gamepad restartDevice;
+        private static Gamepad soloRestartDevice;
+        private PlayerInput soloInput;
+        private InputDevice pendingSoloDevice;
+        private bool followingSolo;
         private InputActionAsset menuActions;
         private PlayerInput secondInput;
         private Gamepad menuGamepad;
@@ -34,11 +44,16 @@ namespace GameChangers.Input
         private void OnDisable()
         {
             InputSystem.onDeviceChange -= OnDeviceChange;
+            StopSolo();
             EndMenu();
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ClearRestart() => restartDevice = null;
+        private static void ClearRestart()
+        {
+            restartDevice = null;
+            soloRestartDevice = null;
+        }
 
         public void PrepareKeyboard()
         {
@@ -82,8 +97,75 @@ namespace GameChangers.Input
             return Join(device);
         }
 
-        public void PreserveForRestart() => restartDevice = secondInput && secondInput.devices.Count > 0
-            ? secondInput.devices[0] as Gamepad : null;
+        public void PreserveForRestart()
+        {
+            restartDevice = secondInput && secondInput.devices.Count > 0 ? secondInput.devices[0] as Gamepad : null;
+            var first = keyboardPlayer.GetComponent<PlayerInput>();
+            soloRestartDevice = !second && first.devices.Count > 0 ? first.devices[0] as Gamepad : null;
+        }
+
+        // Solo: P1 starts on the device that chose Single Player and then follows whichever device is used.
+        public void StartSolo(bool fromMenuGamepad) => BeginSolo(fromMenuGamepad ? menuGamepad : null);
+
+        public void RestoreSolo()
+        {
+            Gamepad device = soloRestartDevice;
+            soloRestartDevice = null;
+            BeginSolo(device);
+        }
+
+        private void BeginSolo(Gamepad device)
+        {
+            if (second)
+                return;
+            soloInput = keyboardPlayer.GetComponent<PlayerInput>();
+            if (device != null && device.added)
+                soloInput.SwitchCurrentControlScheme(GamepadScheme, device);
+            // PlayerInput's own auto-switch keeps a global listener count that breaks across scene reloads,
+            // so solo follows the last used device here instead.
+            if (!followingSolo)
+            {
+                followingSolo = true;
+                InputSystem.onEvent += OnSoloEvent;
+            }
+        }
+
+        private void StopSolo()
+        {
+            if (followingSolo)
+                InputSystem.onEvent -= OnSoloEvent;
+            followingSolo = false;
+            pendingSoloDevice = null;
+        }
+
+        private void OnSoloEvent(InputEventPtr eventPtr, InputDevice device)
+        {
+            if (second || !soloInput || !(device is Keyboard || device is Gamepad) ||
+                (!eventPtr.IsA<StateEvent>() && !eventPtr.IsA<DeltaStateEvent>()))
+                return;
+            foreach (var paired in soloInput.devices)
+                if (paired == device)
+                    return;
+            foreach (var control in eventPtr.EnumerateChangedControls(device, SoloSwitchThreshold))
+            {
+                if (control.noisy || control.synthetic)
+                    continue;
+                pendingSoloDevice = device;
+                return;
+            }
+        }
+
+        // Switching is deferred out of event processing, so the actions are not rebound mid-update.
+        private void Update()
+        {
+            if (pendingSoloDevice == null)
+                return;
+            var device = pendingSoloDevice;
+            pendingSoloDevice = null;
+            if (second || !soloInput || !device.added)
+                return;
+            soloInput.SwitchCurrentControlScheme(device is Gamepad ? GamepadScheme : KeyboardScheme, device);
+        }
 
         private bool Join(Gamepad device)
         {

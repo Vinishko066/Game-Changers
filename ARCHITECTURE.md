@@ -46,6 +46,8 @@ Game-Changers/                      repo root (Codex working directory)
       ├─ _Game/                     everything we own lives here
       │  ├─ Scripts/
       │  │  ├─ GameChangers.Runtime.asmdef
+      │  │  ├─ Audio/               AudioService, SoundBank, CueLimiter
+      │  │  ├─ Juice/               StationJuice, EndingShake, FootstepAudio
       │  │  ├─ Core/                GameEvents, GameContext, GameBootstrap, GameConfig
       │  │  ├─ Model/               TaskDefinition, ConsequenceDefinition, RunSetup, Run
       │  │  ├─ Input/               InputReader, InputMode
@@ -65,12 +67,13 @@ Game-Changers/                      repo root (Codex working directory)
       │  ├─ Tests/
       │  │  └─ EditMode/            GameChangers.Tests.EditMode.asmdef + tests
       │  ├─ Data/                   ScriptableObject assets (created in the editor)
+      │  │  ├─ Audio/              SoundBank.asset
       │  │  ├─ GameConfig.asset
       │  │  ├─ Tasks/  Consequences/  Endings/
       │  ├─ Input/                  GameControls.inputactions
       │  ├─ Prefabs/                Player/  Interactables/  Popups/  UI/
       │  ├─ Art/
-      │  │  ├─ Audio/
+      │  │  ├─ Audio/              Sfx/ and Music/ (generated WAVs)
       │  │  └─ Sprites/             Characters/  Now/  Future/  UI/
       │  │     └─ Placeholders/V3/  generated placeholder sprites (swap = replace the PNG, keep the .meta)
       │  └─ Scenes/                 Main.unity
@@ -374,7 +377,8 @@ Asset names for the editor. IDs match IDEA §8.
 | `TimeLayerChanged` | `TimeLayer` | `TimeTravelSystem` | `RoomLayerSwitcher`, `PlayerInteractor` |
 | `SubmitRequested` | `InputReader` (of the actor) | `SubmitDoor` | `GameFlowController` |
 | `FlowStateChanged` | `GameFlowState` | `GameFlowController` | UI views |
-| `EndingReached` | `EndingDefinition` | `GameFlowController` | juice / audio (later), `DebugOverlay` |
+| `EndingReached` | `EndingDefinition` | `GameFlowController` | `AudioService`, `EndingShake`, `DebugOverlay` |
+| `UiCueRaised` | `UiCue`, `float` progress (0–1) | task popups, countdown and modal UI | `AudioService` |
 
 Adding an event = add it to this table first.
 
@@ -401,7 +405,7 @@ Adding an event = add it to this table first.
 3. **Cross-system calls go through events**, except these direct calls by design: `Interactable.Interact`, `TaskPopupHost.Open`, `TimeTravelSystem.Travel`, and `GameFlowController` → `IntroScreen.Show` / `ConfirmDialog.Show` / `EndingScreen.Show` (modal widgets that need an `InputReader`).
 4. **Only `InputReader` and the local join and pairing code touch the Input System.** No `Keyboard.current`, no `Gamepad.current` anywhere else.
 5. **Content is data.** Tasks, consequences and endings are ScriptableObjects. Code never names a specific task or ending (no `if (task.id == "ChargeLaptops")`).
-6. **Mini-games are sealed boxes.** A popup outputs an option index. It never reads `Run`, `GameContext` or other systems. The co-op helper popup outputs `Completed(0)` = "helper done". Only the host knows about sessions.
+6. **Mini-games are sealed boxes.** A popup outputs an option index and may raise a `UiCue` for feedback. It never reads `Run`, `GameContext` or other systems. The co-op helper popup outputs `Completed(0)` = "helper done". Only the host knows about sessions.
 7. **No `Find*` calls, no singletons** besides the static `GameContext` / `GameEvents`. Scene references are `[SerializeField]` and wired in the editor.
 8. **Subscribe in `OnEnable`, unsubscribe in `OnDisable`.** Read `GameContext` in `Start` or later.
 9. **Pure logic stays pure.** `RunSetup`, `Run`, `EndingEvaluator` don't use MonoBehaviour or scene objects, and they have EditMode tests.
@@ -415,12 +419,13 @@ Adding an event = add it to this table first.
 | An ending | none | `EndingDefinition` asset, place it in `GameConfig.endings` |
 | An optional toggle (built) | `TaskDefinition.isOptional` lets the task stay unset at submission | set the optional flag on the task asset |
 | A 4th option on a task (built) | `TaskDefinition` supports up to six options | popup must fit the configured options |
-| Gamepad | none | bindings in `GameControls.inputactions` |
-| Juice (sound, sparks, shake) | listener components on existing events | prefabs, clips |
+| Gamepad | none for new actions; hint text goes through `TaskPopupBase.SetHint` (or `ControlLabels.Format`) | bindings in `GameControls.inputactions` |
+| Juice (sound, sparks, shake) | `AudioService` handles presentation events and UI cues. `StationJuice` listens to commits, `EndingShake` animates the panel, and `FootstepAudio` reads local input and velocity. | Assign generated clips in `SoundBank`. Wire each station to its commit clip and Now-layer particle burst, and assign the bank footsteps to both player prefabs. |
 
 ## 10. Local co-op
 
 - `LocalPlayers` pins P1 to the keyboard and spawns P2 on a paired gamepad. A lost gamepad freezes P2 and prompts reconnection.
+- Solo device rule: in Single Player, `LocalPlayers` starts P1 on the device that chose Single Player and then switches P1 to the last used keyboard or gamepad. It watches `InputSystem.onEvent` and switches outside event processing. It does not use `PlayerInput` auto-switch, whose global listener count breaks across scene reloads. A solo restart keeps the device. `InputReader.UsesGamepad` and `ControlsChanged` drive the labels. `ControlLabels.Format` maps E/Esc to A/B. `TaskPopupBase.SetHint` relabels open popup hints, and `ConfirmDialog` and `EndingScreen` relabel live.
 - Co-op stays in Explore while an independent station popup owns one reader. Global travel and modals freeze both players. The modal owner receives UI controls.
 - The camera follows the midpoint and applies a soft movement limit. The room is 17.6 × 11 world units and the pixel-perfect reference view is 528 × 296 pixels at 32 PPU.
 - Both players must overlap the door after the required tasks are complete. `TaskPopupHost` remains the only writer to the team run.

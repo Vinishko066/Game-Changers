@@ -1,5 +1,6 @@
 using System;
 using GameChangers.Model;
+using GameChangers.Core;
 using TMPro;
 using UnityEngine;
 
@@ -63,7 +64,7 @@ namespace GameChangers.Tasks.Popups
 
             int current = CurrentChoice.GetValueOrDefault();
             selected = current >= 0 && current < optionCount ? current : 0;
-            hint.text = "↑/↓ choose    E plug in    Esc back";
+            SetHint(hint, "↑/↓ choose    E plug in    Esc back");
             RefreshHighlights();
         }
 
@@ -73,11 +74,17 @@ namespace GameChangers.Tasks.Popups
                 return;
 
             int step = direction.y > 0f ? -1 : 1;
+            int previousSelection = selected;
             selected = Mathf.Clamp(selected + step, 0, Task.OptionCount - 1);
+            if (selected != previousSelection) PlayCue(UiCue.Navigate);
             RefreshHighlights();
         }
 
-        protected override void OnSubmit() => Complete(selected);
+        protected override void OnSubmit()
+        {
+            PlayCue(UiCue.Confirm);
+            Complete(selected);
+        }
 
         private void RefreshHighlights()
         {

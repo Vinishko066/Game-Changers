@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1dfadffb8cd4ed44cb19c895fac4765d, type: 3}
+  m_Name: SoundBank
+  m_EditorClassIdentifier: GameChangers.Runtime::GameChangers.Audio.SoundBank
+  uiNavigate: {fileID: 8300000, guid: 5856c450ab9c86c4fb3002c85774aec3, type: 3}
+  uiConfirm: {fileID: 8300000, guid: c56557fee42c1354eb8b885d68ea38f3, type: 3}
+  uiBack: {fileID: 8300000, guid: 1a4d2ef0d0fee5d43ac6a6d42acae781, type: 3}
+  challengeStep: {fileID: 8300000, guid: 2b12a6dd0c8d2814daab3acd888e0762, type: 3}
+  challengeWrong: {fileID: 8300000, guid: 55e7972c62057a34e87f4747793edafd, type: 3}
+  challengeSuccess: {fileID: 8300000, guid: 60ee2562020e7414f909e406b8593f1e, type: 3}
+  challengeFail: {fileID: 8300000, guid: 3fed71fcaff87934d8bcf622c85abcb7, type: 3}
+  countdownTick: {fileID: 8300000, guid: c43dc553669776f45b912f4481f0980f, type: 3}
+  focus: {fileID: 8300000, guid: b71f7faf71242254d965029d62c27281, type: 3}
+  talk: {fileID: 8300000, guid: 64496047b2cbc2441967b038ea2ddc5a, type: 3}
+  popupOpen: {fileID: 8300000, guid: 1926af43e5ba62f4e9b41f94c04229e7, type: 3}
+  popupClose: {fileID: 8300000, guid: 1daeff41d03b47e4397c8f108c8c71dc, type: 3}
+  travelToFuture: {fileID: 8300000, guid: 01312ee8c48680a4a9e758afc40a4d80, type: 3}
+  travelToNow: {fileID: 8300000, guid: 8a39cc0bbcfde0c44a175b06e928a085, type: 3}
+  doorKnock: {fileID: 8300000, guid: aa7f67cf55961e44e8eddec1416433dd, type: 3}
+  endingGood: {fileID: 8300000, guid: 67bfbd467985bb543b0cd84e011a8fd6, type: 3}
+  endingBad: {fileID: 8300000, guid: 2c67be42a1f8e5943a70a493841c3ff2, type: 3}
+  endingSecret: {fileID: 8300000, guid: 0f56de7af4f0df5459949cf7847709a7, type: 3}
+  commitSocket: {fileID: 8300000, guid: 7247e76bb0da5b545b7ccb9e7213f1fe, type: 3}
+  commitServer: {fileID: 8300000, guid: a8bb7f37b5b08b04b8eb4f0988040093, type: 3}
+  commitAc: {fileID: 8300000, guid: 4526a43f6d454fb4eb5c67294621840c, type: 3}
+  footsteps:
+  - {fileID: 8300000, guid: 5cebed7395761df49be4ab01435c1f70, type: 3}
+  - {fileID: 8300000, guid: 3618db446c35f854bbe858a2758ac34a, type: 3}
+  - {fileID: 8300000, guid: 6eb0d203978ea7f4b98ca81501e133dd, type: 3}
+  - {fileID: 8300000, guid: 11ab48dbcb14dd64ea5041ea250171d0, type: 3}
+  musicNow: {fileID: 8300000, guid: 82653e0c20b008742a6077ec1766d34f, type: 3}
+  musicFuture: {fileID: 8300000, guid: 8ae442465ca00b3408aa5f17e24614c1, type: 3}
