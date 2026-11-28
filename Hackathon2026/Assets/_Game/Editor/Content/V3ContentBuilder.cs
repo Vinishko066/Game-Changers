@@ -18,6 +18,7 @@ namespace GameChangers.EditorTools
         private const string LegacyWinPath = DataRoot + "/Endings/Win.asset";
         private const string WinGetJobPath = DataRoot + "/Endings/WinGetJob.asset";
         private const string ChoicePopupPath = "Assets/_Game/Prefabs/Popups/ChoiceListPopup.prefab";
+        private const string BoardPopupPath = "Assets/_Game/Prefabs/Popups/BoardPopup.prefab";
         private const string EndingArtRoot = "Assets/_Game/Art/Sprites/Placeholders/V3/Endings/";
 
         [MenuItem("GameChangers/Content/Preview v3 content")]
@@ -73,6 +74,15 @@ namespace GameChangers.EditorTools
             var roomHot = Consequence(plan, "RoomHot", "room_hot", "Room hot");
             var acOffWindowOpen = Consequence(plan, "AcOffWindowOpen", "ac_off_window_open", "AC off, window open");
 
+            var boardLabels = new[]
+            {
+                "TODO: sleep", "AI will save us", "Deadline: yesterday",
+                "Who ate my pizza?", "It works on my machine", "Hire us pls"
+            };
+            var boardLines = new ConsequenceDefinition[boardLabels.Length];
+            for (int i = 0; i < boardLabels.Length; i++)
+                boardLines[i] = Consequence(plan, $"BoardLine{i + 1}", $"board_line_{i + 1}", boardLabels[i]);
+
             var popupAsset = AssetDatabase.LoadAssetAtPath<GameObject>(ChoicePopupPath);
             var popup = popupAsset ? popupAsset.GetComponent<TaskPopupBase>() : null;
             if (!popup)
@@ -81,13 +91,23 @@ namespace GameChangers.EditorTools
                     "The game will not start until BuildProject and SetTemperature have a popup prefab.");
             }
 
+            var boardPopupAsset = AssetDatabase.LoadAssetAtPath<GameObject>(BoardPopupPath);
+            var boardPopup = boardPopupAsset ? boardPopupAsset.GetComponent<TaskPopupBase>() : null;
+            if (!boardPopup)
+            {
+                plan.Warn("BoardPopup prefab missing: create it, then run Build again. " +
+                    "The game will not start until WriteOnBoard has a popup prefab.");
+            }
+
             var chargeLaptops = Task(plan, "ChargeLaptops", "charge_laptops", "Charge the laptops",
-                new[] { "Top socket", "Middle socket", "Bottom socket" }, true, null,
+                new[] { "Top socket", "Middle socket", "Bottom socket" }, true, false, null,
                 roomOnFire, powerOut, laptopsCharged);
             var buildProject = Task(plan, "BuildProject", "build_project", "Build the project",
-                new[] { "Prompt the AI", "Code it myself" }, false, popup, aiDrankWater, roomTrashed);
+                new[] { "Prompt the AI", "Code it myself" }, false, false, popup, aiDrankWater, roomTrashed);
             var setTemperature = Task(plan, "SetTemperature", "set_temperature", "Set the AC",
-                new[] { "Cold", "Hot", "Off" }, false, popup, roomCold, roomHot, acOffWindowOpen);
+                new[] { "Cold", "Hot", "Off" }, false, false, popup, roomCold, roomHot, acOffWindowOpen);
+            var writeOnBoard = Task(plan, "WriteOnBoard", "write_on_board", "Write on the board",
+                boardLabels, false, true, boardPopup, boardLines);
 
             var winWithAi = Ending(plan, "WinWithAi", "win_with_ai", "You won. The AI got the job.",
                 "Power on, AC on cold, AI did the rest. Great project. Who needs you?",
@@ -111,12 +131,12 @@ namespace GameChangers.EditorTools
 
             plan.Edit(ConfigPath, config, isNew: false, fields =>
             {
-                fields.References("tasks", chargeLaptops, buildProject, setTemperature);
+                fields.References("tasks", chargeLaptops, buildProject, setTemperature, writeOnBoard);
                 fields.References("endings", butterflyTornado, winWithAi, winGetJob, loseWellFed, beatenUp);
                 fields.Reference("fallbackEnding", basicLose);
             });
 
-            plan.ValidateAfterSave(chargeLaptops, buildProject, setTemperature);
+            plan.ValidateAfterSave(chargeLaptops, buildProject, setTemperature, writeOnBoard);
             plan.ValidateAfterSave(winWithAi, winGetJob, butterflyTornado, loseWellFed, beatenUp, basicLose);
         }
 
@@ -127,7 +147,7 @@ namespace GameChangers.EditorTools
         }
 
         private static TaskDefinition Task(BuildPlan plan, string name, string id, string displayName,
-            string[] labels, bool randomize, TaskPopupBase popup, params ConsequenceDefinition[] pool)
+            string[] labels, bool randomize, bool isOptional, TaskPopupBase popup, params ConsequenceDefinition[] pool)
         {
             return plan.Define<TaskDefinition>($"{DataRoot}/Tasks/{name}.asset", id, fields =>
             {
@@ -135,6 +155,7 @@ namespace GameChangers.EditorTools
                 fields.Strings("optionLabels", labels);
                 fields.References("consequencePool", pool);
                 fields.Set("randomizeMapping", randomize, p => p.boolValue, (p, value) => p.boolValue = value);
+                fields.Set("isOptional", isOptional, p => p.boolValue, (p, value) => p.boolValue = value);
                 if (popup)
                     fields.Reference("popupPrefab", popup);
             });
