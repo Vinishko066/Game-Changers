@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a2b7eb6954ad2c140ad92eb37245dfb2, type: 3}
+  m_Name: LoseWellFed
+  m_EditorClassIdentifier: GameChangers.Runtime::GameChangers.Endings.EndingDefinition
+  id: lose_well_fed
+  title: You lost. But you ate well.
+  body: No power, no project. The fridge was dying, so you saved the food. All of
+    it.
+  art: {fileID: 21300000, guid: 135d89654c3c81e48ac6cfe1049a6009, type: 3}
+  tone: 1
+  requiresAll:
+  - {fileID: 11400000, guid: b403061ada913404da321497af063173, type: 2}
+  - {fileID: 11400000, guid: 38a9bb4797544aa499b307fcd898543b, type: 2}
+  - {fileID: 11400000, guid: 2a6f42625d96ccd41acbd6e42bc567b9, type: 2}
+  forbids: []

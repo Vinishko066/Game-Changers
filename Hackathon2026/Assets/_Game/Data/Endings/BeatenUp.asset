@@ -10,14 +10,16 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a2b7eb6954ad2c140ad92eb37245dfb2, type: 3}
-  m_Name: Win
+  m_Name: BeatenUp
   m_EditorClassIdentifier: GameChangers.Runtime::GameChangers.Endings.EndingDefinition
-  id: win
-  title: You won the hackathon!
-  body: The laptops are charged, the demo runs, and the judges clap. Nothing caught
-    fire. Suspicious.
-  art: {fileID: 0}
-  tone: 0
+  id: beaten_up
+  title: You got beaten up.
+  body: You burned the room, turned the heat up, and took every other team down with
+    you.
+  art: {fileID: 21300000, guid: aa379ae024cf1754c8acc6c126c5cb66, type: 3}
+  tone: 1
   requiresAll:
-  - {fileID: 11400000, guid: 6fca4ebf81d178a489df38e127c1aaa5, type: 2}
+  - {fileID: 11400000, guid: e56c0736f308eab419541225814aeab5, type: 2}
+  - {fileID: 11400000, guid: 38a9bb4797544aa499b307fcd898543b, type: 2}
+  - {fileID: 11400000, guid: 2a6f42625d96ccd41acbd6e42bc567b9, type: 2}
   forbids: []
