@@ -8,13 +8,19 @@ namespace GameChangers.Player
         [SerializeField] private Rigidbody2D body;
         [SerializeField] private Sprite firstFrame;
         [SerializeField] private Sprite secondFrame;
+        [SerializeField] private Sprite downFirstFrame;
+        [SerializeField] private Sprite downSecondFrame;
+        [SerializeField] private Sprite upFirstFrame;
+        [SerializeField] private Sprite upSecondFrame;
+        [SerializeField] private bool horizontalFramesFaceRight;
         [SerializeField, Min(1f)] private float framesPerSecond = 8f;
 
-        private const float HorizontalSpeedThreshold = 0.01f;
+        private const float SpeedThreshold = 0.01f;
         private const int FrameCount = 2;
 
         private SpriteRenderer spriteRenderer;
         private float frame;
+        private Vector2Int facing = Vector2Int.left;
 
         private void Awake()
         {
@@ -33,17 +39,39 @@ namespace GameChangers.Player
 
         private void LateUpdate()
         {
-            float horizontalSpeed = body.linearVelocity.x;
-            if (Mathf.Abs(horizontalSpeed) <= HorizontalSpeedThreshold)
+            Vector2 velocity = body.linearVelocity;
+            float horizontal = Mathf.Abs(velocity.x);
+            float vertical = Mathf.Abs(velocity.y);
+            bool moving = Mathf.Max(horizontal, vertical) > SpeedThreshold;
+            if (moving)
             {
+                Vector2Int nextFacing = vertical > horizontal
+                    ? new Vector2Int(0, velocity.y > 0f ? 1 : -1)
+                    : new Vector2Int(velocity.x > 0f ? 1 : -1, 0);
+                if (facing != nextFacing)
+                    frame = 0f;
+                facing = nextFacing;
+            }
+            else
                 frame = 0f;
-                spriteRenderer.sprite = firstFrame;
-                return;
+
+            Sprite a = firstFrame;
+            Sprite b = secondFrame;
+            if (facing.y < 0 && downFirstFrame && downSecondFrame)
+            {
+                a = downFirstFrame;
+                b = downSecondFrame;
+            }
+            else if (facing.y > 0 && upFirstFrame && upSecondFrame)
+            {
+                a = upFirstFrame;
+                b = upSecondFrame;
             }
 
-            spriteRenderer.flipX = horizontalSpeed > 0f;
-            spriteRenderer.sprite = frame < 1f ? firstFrame : secondFrame;
-            frame = Mathf.Repeat(frame + Time.deltaTime * framesPerSecond, FrameCount);
+            spriteRenderer.flipX = facing.x != 0 && (facing.x > 0) != horizontalFramesFaceRight;
+            spriteRenderer.sprite = frame < 1f ? a : b;
+            if (moving)
+                frame = Mathf.Repeat(frame + Time.deltaTime * framesPerSecond, FrameCount);
         }
     }
 }

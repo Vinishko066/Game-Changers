@@ -559,7 +559,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 1.6545455, y: 0.56363636, z: 0}
-  m_LocalScale: {x: 0.07542087, y: 0.06680135, z: 1}
+  m_LocalScale: {x: 1.8181818, y: 1.6103896, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1861855298}
@@ -613,7 +613,7 @@ SpriteRenderer:
   m_SortingLayer: 2
   m_SortingOrder: 1
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -645442384, guid: 12de8dfe2e13eb34a8dbf5f0060d01ea, type: 3}
+  m_Sprite: {fileID: 21300000, guid: cbf2c0feb39a83143aa763d00165cefa, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -11007,7 +11007,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 1.6545455, y: 0.56363636, z: 0}
-  m_LocalScale: {x: 0.07542087, y: 0.06680135, z: 1}
+  m_LocalScale: {x: 1.8181818, y: 1.6103896, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 272184629}
@@ -11061,7 +11061,7 @@ SpriteRenderer:
   m_SortingLayer: 2
   m_SortingOrder: 1
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -645442384, guid: 12de8dfe2e13eb34a8dbf5f0060d01ea, type: 3}
+  m_Sprite: {fileID: 21300000, guid: cbf2c0feb39a83143aa763d00165cefa, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -13552,7 +13552,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 1.3272728, y: 0.5090909, z: 0}
-  m_LocalScale: {x: 0.036363635, y: 0.03697997, z: 1}
+  m_LocalScale: {x: 2.4380164, y: 2.479339, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1861855298}
@@ -13606,7 +13606,7 @@ SpriteRenderer:
   m_SortingLayer: 2
   m_SortingOrder: 1
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 886739458, guid: 12de8dfe2e13eb34a8dbf5f0060d01ea, type: 3}
+  m_Sprite: {fileID: 21300000, guid: cfe46b028bc14494cb2fe1dfb7299df2, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -16485,7 +16485,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 1.3272728, y: -0.4909091, z: 0}
-  m_LocalScale: {x: 0.036363635, y: 0.03697997, z: 1}
+  m_LocalScale: {x: 2.4380164, y: 2.479339, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1937742061}
@@ -16539,7 +16539,7 @@ SpriteRenderer:
   m_SortingLayer: 2
   m_SortingOrder: 1
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 886739458, guid: 12de8dfe2e13eb34a8dbf5f0060d01ea, type: 3}
+  m_Sprite: {fileID: 21300000, guid: cfe46b028bc14494cb2fe1dfb7299df2, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
