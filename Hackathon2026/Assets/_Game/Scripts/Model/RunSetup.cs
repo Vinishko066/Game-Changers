@@ -5,11 +5,11 @@ namespace GameChangers.Model
 {
     public sealed class RunSetup
     {
-        private readonly Dictionary<TaskDefinition, (ConsequenceDefinition First, ConsequenceDefinition Second)> mappings;
+        private readonly Dictionary<TaskDefinition, ConsequenceDefinition[]> mappings;
 
         public int Seed { get; }
 
-        private RunSetup(int seed, Dictionary<TaskDefinition, (ConsequenceDefinition, ConsequenceDefinition)> mappings)
+        private RunSetup(int seed, Dictionary<TaskDefinition, ConsequenceDefinition[]> mappings)
         {
             Seed = seed;
             this.mappings = mappings;
@@ -21,15 +21,23 @@ namespace GameChangers.Model
                 throw new ArgumentNullException(nameof(tasks));
 
             var random = new Random(seed);
-            var mappings = new Dictionary<TaskDefinition, (ConsequenceDefinition, ConsequenceDefinition)>(tasks.Count);
+            var mappings = new Dictionary<TaskDefinition, ConsequenceDefinition[]>(tasks.Count);
             foreach (var task in tasks)
             {
-                var first = task.GetPoolEntry(0);
-                var second = task.GetPoolEntry(1);
-                if (task.RandomizeMapping && random.Next(TaskDefinition.OptionCount) == 1)
-                    (first, second) = (second, first);
+                var mapping = new ConsequenceDefinition[task.OptionCount];
+                for (int option = 0; option < mapping.Length; option++)
+                    mapping[option] = task.GetPoolEntry(option);
 
-                mappings.Add(task, (first, second));
+                if (task.RandomizeMapping)
+                {
+                    for (int i = mapping.Length - 1; i > 0; i--)
+                    {
+                        int j = random.Next(i + 1);
+                        (mapping[i], mapping[j]) = (mapping[j], mapping[i]);
+                    }
+                }
+
+                mappings.Add(task, mapping);
             }
 
             return new RunSetup(seed, mappings);
@@ -39,10 +47,10 @@ namespace GameChangers.Model
         {
             if (ReferenceEquals(task, null) || !mappings.TryGetValue(task, out var mapping))
                 throw new ArgumentException("The task does not belong to this setup.", nameof(task));
-            if (option < 0 || option >= TaskDefinition.OptionCount)
+            if (option < 0 || option >= mapping.Length)
                 throw new ArgumentOutOfRangeException(nameof(option), option, "The option does not belong to this task.");
 
-            return option == 0 ? mapping.First : mapping.Second;
+            return mapping[option];
         }
     }
 }
