@@ -17,6 +17,7 @@ namespace GameChangers.Core
             var error = ValidateConfig();
             if (error != null)
             {
+                GameContext.Clear();
                 Debug.LogError($"{name}: {error}", this);
                 enabled = false;
                 return;
@@ -49,6 +50,31 @@ namespace GameChangers.Core
                     return $"task '{task.name}': popup prefab is not assigned";
                 if (!ids.Add(task.Id))
                     return $"GameConfig '{config.name}': duplicate task id '{task.Id}' at index {i}";
+            }
+
+            return ValidateEndings();
+        }
+
+        private string ValidateEndings()
+        {
+            var fallback = config.FallbackEnding;
+            if (!fallback)
+                return "fallbackEnding is not assigned";
+            if (!fallback.IsValid(out var error))
+                return $"fallback ending '{fallback.name}': {error}";
+
+            var ids = new HashSet<string>(StringComparer.Ordinal) { fallback.Id };
+            for (int i = 0; i < config.Endings.Count; i++)
+            {
+                var ending = config.Endings[i];
+                if (!ending)
+                    return $"GameConfig '{config.name}': ending at index {i} is not assigned";
+                if (ending == fallback)
+                    return $"GameConfig '{config.name}': fallback ending '{fallback.name}' is also listed at index {i}";
+                if (!ending.IsValid(out error))
+                    return $"ending '{ending.name}' at index {i}: {error}";
+                if (!ids.Add(ending.Id))
+                    return $"GameConfig '{config.name}': duplicate ending id '{ending.Id}' at index {i}";
             }
 
             return null;

@@ -1,17 +1,39 @@
 using System;
 using GameChangers.Core;
+using GameChangers.Endings;
 using GameChangers.Input;
 using GameChangers.Model;
 using GameChangers.TimeTravel;
+using GameChangers.UI;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace GameChangers.Flow
 {
     public sealed class GameFlowController : MonoBehaviour
     {
-        [SerializeField] private GameFlowState initialState = GameFlowState.Explore;
+        private static bool skipIntroOnce;
+
+        [SerializeField] private GameFlowState initialState = GameFlowState.Intro;
+        [SerializeField] private ConfirmDialog confirmDialog;
+        [SerializeField] private EndingScreen endingScreen;
+        [SerializeField] private IntroScreen introScreen;
+        [SerializeField] private InputReader introInput;
+
+        private InputReader submittingInput;
 
         public GameFlowState State { get; private set; }
+
+        private void Awake()
+        {
+            string missing = !confirmDialog ? nameof(confirmDialog) : !endingScreen ? nameof(endingScreen) :
+                !introScreen ? nameof(introScreen) : !introInput ? nameof(introInput) : null;
+            if (missing != null)
+            {
+                Debug.LogError($"{name}: {missing} is not assigned", this);
+                enabled = false;
+            }
+        }
 
         private void OnEnable()
         {
@@ -19,6 +41,7 @@ namespace GameChangers.Flow
             GameEvents.PopupClosed += OnPopupClosed;
             GameEvents.TravelStarted += OnTravelStarted;
             GameEvents.TravelFinished += OnTravelFinished;
+            GameEvents.SubmitRequested += OnSubmitRequested;
         }
 
         private void OnDisable()
@@ -27,14 +50,69 @@ namespace GameChangers.Flow
             GameEvents.PopupClosed -= OnPopupClosed;
             GameEvents.TravelStarted -= OnTravelStarted;
             GameEvents.TravelFinished -= OnTravelFinished;
+            GameEvents.SubmitRequested -= OnSubmitRequested;
         }
 
-        private void Start() => Enter(initialState);
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetIntroSkip() => skipIntroOnce = false;
+
+        private void Start()
+        {
+            if (initialState == GameFlowState.Intro && !skipIntroOnce)
+            {
+                Enter(GameFlowState.Intro);
+                introScreen.Show(introInput, () => Enter(GameFlowState.Explore));
+            }
+            else
+            {
+                Enter(GameFlowState.Explore);
+            }
+
+            skipIntroOnce = false;
+        }
 
         private void OnPopupOpened(TaskDefinition task) => Enter(GameFlowState.Popup);
         private void OnPopupClosed(TaskDefinition task) => Enter(GameFlowState.Explore);
         private void OnTravelStarted(TimeLayer target) => Enter(GameFlowState.Traveling);
         private void OnTravelFinished(TimeLayer layer) => Enter(GameFlowState.Explore);
+
+        private void OnSubmitRequested(InputReader input)
+        {
+            if (State != GameFlowState.Explore || !input || !GameContext.IsReady || !GameContext.Run.AllTasksChosen)
+                return;
+
+            submittingInput = input;
+            Enter(GameFlowState.ConfirmSubmit);
+            confirmDialog.Show("Submit your project?\nYour choices decide how the hackathon ends.", input, OnConfirm);
+        }
+
+        private void OnConfirm(bool confirmed)
+        {
+            if (State != GameFlowState.ConfirmSubmit)
+                return;
+
+            var input = submittingInput;
+            submittingInput = null;
+            if (!confirmed)
+            {
+                Enter(GameFlowState.Explore);
+                return;
+            }
+
+            var config = GameContext.Config;
+            var ending = EndingEvaluator.Evaluate(GameContext.Run, config.Endings, config.FallbackEnding);
+            EndingProgress.MarkFound(ending);
+            Enter(GameFlowState.Ending);
+            GameEvents.RaiseEndingReached(ending);
+            var all = config.AllEndings;
+            endingScreen.Show(ending, EndingProgress.FoundCount(all), all.Count, input, Restart);
+        }
+
+        private static void Restart()
+        {
+            skipIntroOnce = true;
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
 
         private void Enter(GameFlowState state)
         {

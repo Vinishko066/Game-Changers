@@ -20,7 +20,9 @@ namespace GameChangers.Core
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void Reset()
+        private static void Reset() => Clear();
+
+        internal static void Clear()
         {
             Config = null;
             Run = null;

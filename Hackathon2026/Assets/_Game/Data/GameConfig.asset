@@ -15,3 +15,6 @@ MonoBehaviour:
   tasks:
   - {fileID: 11400000, guid: 2337ef5b536336d4d869b20665e8288a, type: 2}
   seed: 0
+  endings:
+  - {fileID: 11400000, guid: 9e3a997aaf90c74458390a0a651edc32, type: 2}
+  fallbackEnding: {fileID: 11400000, guid: 10a3b48d7e264554185ed408aa4cf6c0, type: 2}

@@ -15,7 +15,7 @@ Design: `ARCHITECTURE.md`. Codex rules: `AGENTS.md`.
 
 ## Status
 
-- **Current step:** Step 9
+- **Current step:** Step 10
 - **Current milestone:** M1, vertical slice "One socket, full loop"
 
 ---
@@ -85,16 +85,16 @@ Goal: walk around the room, do the socket task, travel to the Future to see the 
   - [x] the choice mapped to `RoomOnFire` (check F1) → Future shows fire; the other choice → fire gone, laptops charged
   - [x] changing the choice while standing in the Now updates the Future the next time you travel
 
-### [ ] Step 9: Submit, endings, restart
+### [x] Step 9: Submit, endings, restart
 - **Codex builds:** `EndingDefinition`, `EndingEvaluator` (+ EditMode tests: priority order, `requiresAll`, `forbids`, fallback), `EndingProgress`, `SubmitDoor`, `UI/ConfirmDialog`, `EndingScreen`, the `SubmitRequested` / `FlowStateChanged` / `EndingReached` events, the `ConfirmSubmit` and `Ending` flow states, the restart (scene reload), and the F9 reset in `DebugOverlay`.
 - **Editor setup:** `Endings/Win` (requires `LaptopsCharged`), `Endings/BasicLose` (fallback). `Door` in `Shared`. `ConfirmDialog` and `EndingScreen` on the canvas.
 - **Done when:**
-  - [ ] the door says "Finish all tasks first" before the socket is done
-  - [ ] after the socket: door → "Submit your project?" → No returns to play; Yes shows the ending
-  - [ ] a safe socket → Win; a faulty socket → Basic Lose with "Try again"
-  - [ ] the ending screen shows "You found X of 2 endings", and X persists across restarts and editor Play sessions
-  - [ ] Submit on the ending screen restarts with a new mapping (check F1); F9 resets X to 0
-  - [ ] EditMode tests green
+  - [x] the door says "Finish all tasks first" before the socket is done
+  - [x] after the socket: door → "Submit your project?" → No returns to play; Yes shows the ending
+  - [x] a safe socket → Win; a faulty socket → Basic Lose with "Try again"
+  - [x] the ending screen shows "You found X of 2 endings", and X persists across restarts and editor Play sessions
+  - [x] Submit on the ending screen restarts with a new mapping (check F1); F9 resets X to 0
+  - [x] EditMode tests green
 
 ### [ ] Step 10: Slice wrap-up
 - **Codex builds:** the `Intro` flow state + `IntroScreen` (title, one line of premise, "Press E to start").
@@ -164,6 +164,7 @@ Blocked by design answers: final tasks and their options (Q13, Q14, Q15), ending
 
 Newest first. One line per finished step: date, step, note.
 
+- 2026-11-28: Step 9 done. Full loop playable in the editor. 24 EditMode tests.
 - 2026-11-28: Step 8 done. Future shows fire / charged laptops. Design for Step 9: EndingTone, flow drives ConfirmDialog/EndingScreen directly.
 - 2026-11-28: Step 7 done. New rule: floor and walls are background (sorting layer Floor). ConsequenceView design fixed (holder + child targets).
 - 2026-11-28: Step 6 done. Socket pop-up works; choices saved and overwritten.

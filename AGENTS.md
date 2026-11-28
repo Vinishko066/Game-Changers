@@ -52,7 +52,7 @@ If the task conflicts with `ARCHITECTURE.md`, **stop and report the conflict**. 
 ## 4. Architecture rules (summary of ARCHITECTURE §8, non-negotiable)
 
 1. **One writer per state.** `Run` is written only by `TaskPopupHost`. The flow state only by `GameFlowController`. The time layer only by `TimeTravelSystem`. `GameContext` only by `GameBootstrap`.
-2. **Events for cross-system communication** through `GameChangers.Core.GameEvents` (static, typed C# events). The only allowed direct calls across systems: `Interactable.Interact`, `TaskPopupHost.Open`, `TimeTravelSystem.Travel`, and `GameFlowController` → `ConfirmDialog.Show` / `EndingScreen.Show`.
+2. **Events for cross-system communication** through `GameChangers.Core.GameEvents` (static, typed C# events). The only allowed direct calls across systems: `Interactable.Interact`, `TaskPopupHost.Open`, `TimeTravelSystem.Travel`, and `GameFlowController` → `IntroScreen.Show` / `ConfirmDialog.Show` / `EndingScreen.Show`.
 3. **Every event lives in the ARCHITECTURE §6 table.** A new event = add a table row in the same change.
 4. **Views only listen.** UI and visual components never change game state.
 5. **Only `InputReader` touches the Input System.** No `Keyboard.current`, `Gamepad.current`, `InputSystem.actions` or project-wide actions anywhere else.

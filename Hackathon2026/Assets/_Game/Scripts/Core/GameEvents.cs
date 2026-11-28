@@ -1,4 +1,5 @@
 using System;
+using GameChangers.Endings;
 using GameChangers.Flow;
 using GameChangers.Input;
 using GameChangers.Interaction;
@@ -20,6 +21,8 @@ namespace GameChangers.Core
         public static event Action<TimeLayer> TravelStarted;
         public static event Action<TimeLayer> TimeLayerChanged;
         public static event Action<TimeLayer> TravelFinished;
+        public static event Action<InputReader> SubmitRequested;
+        public static event Action<EndingDefinition> EndingReached;
 
         public static void RaiseInputModeChanged(InputMode mode)
         {
@@ -38,6 +41,8 @@ namespace GameChangers.Core
         public static void RaiseTravelStarted(TimeLayer target) => TravelStarted?.Invoke(target);
         public static void RaiseTimeLayerChanged(TimeLayer layer) => TimeLayerChanged?.Invoke(layer);
         public static void RaiseTravelFinished(TimeLayer layer) => TravelFinished?.Invoke(layer);
+        public static void RaiseSubmitRequested(InputReader input) => SubmitRequested?.Invoke(input);
+        public static void RaiseEndingReached(EndingDefinition ending) => EndingReached?.Invoke(ending);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Reset()
@@ -52,6 +57,8 @@ namespace GameChangers.Core
             TravelStarted = null;
             TimeLayerChanged = null;
             TravelFinished = null;
+            SubmitRequested = null;
+            EndingReached = null;
         }
     }
 }

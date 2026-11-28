@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Text;
 using GameChangers.Core;
+using GameChangers.Endings;
 using GameChangers.Input;
 using GameChangers.Model;
 using UnityEngine;
@@ -38,7 +39,7 @@ namespace GameChangers.DebugTools
                 return;
 
             input.ToggleOverlayPressed += Toggle;
-            input.ResetProgressPressed += LogResetUnavailable;
+            input.ResetProgressPressed += ResetEndingProgress;
         }
 
         private void OnDisable()
@@ -46,7 +47,7 @@ namespace GameChangers.DebugTools
             if (input)
             {
                 input.ToggleOverlayPressed -= Toggle;
-                input.ResetProgressPressed -= LogResetUnavailable;
+                input.ResetProgressPressed -= ResetEndingProgress;
             }
 
             visible = false;
@@ -54,9 +55,13 @@ namespace GameChangers.DebugTools
 
         private void Toggle() => visible = !visible;
 
-        private void LogResetUnavailable()
+        private void ResetEndingProgress()
         {
-            Debug.Log("F9: ending progress reset arrives in Step 9", this);
+            if (!GameContext.IsReady)
+                return;
+
+            EndingProgress.ResetAll(GameContext.Config.AllEndings);
+            Debug.Log("Ending progress reset", this);
         }
 
         private void OnGUI()
@@ -111,7 +116,12 @@ namespace GameChangers.DebugTools
             var active = run.ActiveConsequences;
             text.Append("Active consequences: ")
                 .AppendLine(active.Count == 0 ? "none" : string.Join(", ", active.Select(c => c.DisplayName)));
-            text.Append("All tasks chosen: ").Append(run.AllTasksChosen ? "yes" : "no");
+            text.Append("All tasks chosen: ").AppendLine(run.AllTasksChosen ? "yes" : "no");
+            var config = GameContext.Config;
+            var preview = run.AllTasksChosen ? EndingEvaluator.Evaluate(run, config.Endings, config.FallbackEnding).Title : "—";
+            text.Append("If submitted now: ").AppendLine(preview);
+            var all = config.AllEndings;
+            text.Append("Endings found: ").Append(EndingProgress.FoundCount(all)).Append(" / ").Append(all.Count);
             return text.ToString();
         }
     }

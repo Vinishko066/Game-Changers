@@ -289,7 +289,7 @@ A **state machine** means the game is always in exactly one named state. Each st
 
 | State | Input mode | Notes |
 |---|---|---|
-| `Intro` | UI | Title card. Submit → Explore. Added in Step 10; until then the game starts in Explore. |
+| `Intro` | UI | Title card. Submit → Explore. Shown on the first launch only: a restart skips it (a static flag, reset on `SubsystemRegistration`). |
 | `Explore` | Gameplay | Walk and interact. The time layer (Now/Future) is a separate axis owned by `TimeTravelSystem`. |
 | `Popup` | UI | A task mini-game is open. |
 | `Traveling` | None | Fade running. |
@@ -300,7 +300,7 @@ A **state machine** means the game is always in exactly one named state. Each st
 
 ### 5.12 Debug tools
 
-`DebugOverlay` (editor + development builds only). F1 shows the seed, each task's option → consequence mapping, the current choices, active consequences, and the ending the run would get right now. F9 resets ending progress, so each judge starts at "0 of N".
+`DebugOverlay` (editor + development builds only). F1 shows the seed, each task's option → consequence mapping, the current choices, active consequences, and the ending the run would get right now. For that preview it may call the pure `EndingEvaluator` (read only). Only `GameFlowController` turns an evaluation into the run's actual ending, calls `EndingProgress.MarkFound` and restarts. F9 resets ending progress, so each judge starts at "0 of N".
 
 ## 6. Events (`GameEvents`)
 
@@ -338,7 +338,7 @@ Adding an event = add it to this table first.
 
 1. **One writer per piece of state.** `Run` ← `TaskPopupHost`. Flow state ← `GameFlowController`. Time layer ← `TimeTravelSystem`. `GameContext` ← `GameBootstrap`. Everyone else reads.
 2. **Views never mutate.** A view (prompt, consequence view, ending screen, layer switcher) only listens and shows.
-3. **Cross-system calls go through events**, except these direct calls by design: `Interactable.Interact`, `TaskPopupHost.Open`, `TimeTravelSystem.Travel`, and `GameFlowController` → `ConfirmDialog.Show` / `EndingScreen.Show` (modal widgets that need the actor's `InputReader`).
+3. **Cross-system calls go through events**, except these direct calls by design: `Interactable.Interact`, `TaskPopupHost.Open`, `TimeTravelSystem.Travel`, and `GameFlowController` → `IntroScreen.Show` / `ConfirmDialog.Show` / `EndingScreen.Show` (modal widgets that need an `InputReader`).
 4. **Only `InputReader` touches the Input System.** No `Keyboard.current`, no `Gamepad.current` anywhere else.
 5. **Content is data.** Tasks, consequences and endings are ScriptableObjects. Code never names a specific task or ending (no `if (task.id == "ChargeLaptops")`).
 6. **Mini-games are sealed boxes.** A popup outputs an option index. It never reads `Run`, `GameContext` or other systems.
