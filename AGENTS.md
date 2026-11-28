@@ -28,10 +28,14 @@ If the task conflicts with `ARCHITECTURE.md`, **stop and report the conflict**. 
 - **Implement only the current roadmap step.** Not the next step, not "while I'm here" refactors.
 - **Touch only the files that step needs.** If you must change a file from an earlier step (e.g. add an event to `GameEvents`, add a state to `GameFlowController`), keep the change minimal and list it in your report.
 - **Never break an earlier step.** Existing public members keep their names and signatures unless the step says otherwise.
-- **Unity YAML is off limits.** Do not create or edit `.unity`, `.prefab`, `.asset`, `.mat`, `.controller`, `.anim` or `.meta` files, or anything in `ProjectSettings/`. The human does all editor wiring.
-  - Allowed text files: `.cs`, `.asmdef`, `.md`, and `.inputactions` (JSON) when the step says so.
+- **Scenes, prefabs and assets go through the Unity editor tools, never through text edits.** Never hand-edit `.unity`, `.prefab`, `.asset`, `.mat`, `.controller`, `.anim` or `.meta` YAML.
+  - With the editor tools you may create and modify scenes, GameObjects, components, prefabs, ScriptableObject assets and sprites, as the step requires.
+  - `ProjectSettings` (tags, layers, physics, graphics, build scene list) may be changed through the editor **only when the step lists the change**.
+  - Text files you may write directly: `.cs`, `.asmdef`, `.md`, and `.inputactions` (JSON) when the step says so.
+  - If the editor tools are unavailable, do not fall back to YAML. Put the editor work in the report's "Left for the human" list.
 - **Don't touch the sandbox:** `Assets/Coop/`, `Assets/Scenes/LocalCoop.unity`, `Assets/Scenes/SampleScene.unity`, `Assets/InputSystem_Actions.inputactions`, `Assets/GraphicsMagi/`.
-- You cannot run Unity. **Never claim something was tested in the editor.** Say what you could not verify.
+- After code changes, let the editor recompile and **check the Console: zero errors, zero warnings from `_Game`**. Fix them before reporting.
+- You don't play-test gameplay. The human runs the step's "Done when" check. Never claim gameplay was tested. Say what you could not verify.
 
 ## 3. Where code goes
 
@@ -83,10 +87,10 @@ If the task conflicts with `ARCHITECTURE.md`, **stop and report the conflict**. 
 Files created:    <paths>
 Files modified:   <paths + one line why>
 What it does:     <3-6 bullets>
-Editor setup (for the human, numbered, exact):
-  1. Create … at Assets/_Game/…
-  2. On <GameObject>, add <Component>, set <field> = <value>
-  …
+Editor work done (via editor tools): <scenes/objects/assets/settings changed>
+Left for the human (numbered, exact; "none" if nothing):
+  1. …
+Console after recompile: <0 errors / 0 warnings in _Game, or the list>
 How to test in the engine: <steps + expected result>
 Not verified / assumptions: <list>
 Deviations from ARCHITECTURE.md / ROADMAP.md: <none | list + reason>

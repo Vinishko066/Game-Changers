@@ -20,7 +20,7 @@ Status: v1, 2026-11-28. Covers the vertical slice (Milestone 1) and the extensio
 | D7 | Input: keyboard first, through the Input System. Gamepad = extra bindings later, no code change. |
 | D8 | Single player. One controlled student, one NPC student (visual only). Co-op is not built, but nothing may assume "there is exactly one player" (see §10). |
 | D9 | Art: one sprite per object. No tilemap required. |
-| D10 | 1 developer, code written by Codex. Codex writes **code and text assets only**. The human wires scenes, prefabs and ScriptableObject assets in the editor. |
+| D10 | 1 developer, code written by Codex. Codex also works **inside the Unity editor** through its editor integration: it creates and wires scenes, prefabs and assets through editor tools, never by hand-editing Unity YAML text. The human runs the in-engine check for every step. |
 | D11 | Restart = reload the scene. Only ending progress ("found X of N") survives, in `PlayerPrefs`. |
 
 ## 2. Tech baseline
@@ -57,7 +57,7 @@ Game-Changers/                      repo root (Codex working directory)
       │  │  └─ DebugTools/          DebugOverlay
       │  ├─ Tests/
       │  │  └─ EditMode/            GameChangers.Tests.EditMode.asmdef + tests
-      │  ├─ Data/                   ScriptableObject assets (made by the human)
+      │  ├─ Data/                   ScriptableObject assets (created in the editor)
       │  │  ├─ GameConfig.asset
       │  │  ├─ Tasks/  Consequences/  Endings/
       │  ├─ Input/                  GameControls.inputactions
@@ -334,7 +334,7 @@ Adding an event = add it to this table first.
 4. **Only `InputReader` touches the Input System.** No `Keyboard.current`, no `Gamepad.current` anywhere else.
 5. **Content is data.** Tasks, consequences and endings are ScriptableObjects. Code never names a specific task or ending (no `if (task.id == "ChargeLaptops")`).
 6. **Mini-games are sealed boxes.** A popup outputs an option index. It never reads `Run`, `GameContext` or other systems.
-7. **No `Find*` calls, no singletons** besides the static `GameContext` / `GameEvents`. Scene references are `[SerializeField]` and wired by the human.
+7. **No `Find*` calls, no singletons** besides the static `GameContext` / `GameEvents`. Scene references are `[SerializeField]` and wired in the editor.
 8. **Subscribe in `OnEnable`, unsubscribe in `OnDisable`.** Read `GameContext` in `Start` or later.
 9. **Pure logic stays pure.** `RunSetup`, `Run`, `EndingEvaluator` don't use MonoBehaviour or scene objects, and they have EditMode tests.
 
@@ -359,5 +359,5 @@ Adding an event = add it to this table first.
 ## 11. Known risks and assumptions
 
 - PPU = 32 is assumed until the artist confirms.
-- Codex cannot open the editor. Every step ends with a human "editor setup" checklist and an in-engine test. A missed inspector reference must fail loudly: validate in `Awake` with `Debug.LogError` and disable the component.
-- The Unity AI Assistant / MCP packages in the manifest are unused by this design. Don't depend on them.
+- Codex edits scenes and assets through the editor integration. The human still runs every step's in-engine check. A missed inspector reference must fail loudly: validate in `Awake` with `Debug.LogError` and disable the component.
+- Folders are created only when a step first puts a file in them. Empty folders get lost in git.

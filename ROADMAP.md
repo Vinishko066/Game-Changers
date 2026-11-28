@@ -9,7 +9,7 @@ Design: `ARCHITECTURE.md`. Codex rules: `AGENTS.md`.
 - A step is `[x]` only after its **in-engine check** passes.
 - Each step lists:
   - **Codex builds:** the code and text assets for that step. Codex touches nothing else.
-  - **You set up:** editor work by the human (scenes, prefabs, SO assets, inspector wiring).
+  - **Editor setup:** editor work by the human (scenes, prefabs, SO assets, inspector wiring).
   - **Done when:** the in-engine check.
 - Exact Codex prompts are written per step during development. They are not stored here.
 
@@ -25,22 +25,22 @@ Design: `ARCHITECTURE.md`. Codex rules: `AGENTS.md`.
 Goal: walk around the room, do the socket task, travel to the Future to see the fire (or no fire), change the choice, submit at the door, get 1 of 2 endings, restart with a new random mapping.
 
 ### [ ] Step 1: Foundation
-- **Codex builds:** folders under `Assets/_Game/` (§3 of ARCHITECTURE), `GameChangers.Runtime.asmdef`, `GameChangers.Tests.EditMode.asmdef`, and one empty `GameChangers.Core.GameEvents` static class with the `SubsystemRegistration` reset pattern.
-- **You set up:** create `Scenes/Main.unity` (2D URP). Static camera with Pixel Perfect Camera. Sorting layers `Floor`, `Objects`, `FX`. Physics layers `Player`, `Walls`, `Interactable`. `Renderer2D.asset`: Transparency Sort Mode = Custom Axis (0, 1, 0). Placeholder room sprites in `Layer_Now`. Add `Main` to Build Settings.
+- **Codex builds:** `GameChangers.Runtime.asmdef`, `GameChangers.Tests.EditMode.asmdef`, an empty `GameChangers.Core.GameEvents` static class with the `SubsystemRegistration` reset pattern, and one smoke test.
+- **Editor setup:** create `Scenes/Main.unity` (2D URP). Static camera with Pixel Perfect Camera. Sorting layers `Floor`, `Objects`, `FX`. Physics layers `Player`, `Walls`, `Interactable`. `Renderer2D.asset`: Transparency Sort Mode = Custom Axis (0, 1, 0). Placeholder room sprites in `Layer_Now`. Add `Main` to Build Settings.
 - **Done when:**
   - [ ] the project compiles with zero errors and zero warnings from `_Game`
   - [ ] Play shows the room filling the screen, pixels crisp (no blur)
 
 ### [ ] Step 2: Input
 - **Codex builds:** `Input/GameControls.inputactions` (maps `Player`, `UI`, `Debug`, keyboard bindings only), `InputMode`, `InputReader`, the `InputModeChanged` event.
-- **You set up:** an empty `Player` object with `PlayerInput` (actions = GameControls, Behavior = Invoke C# Events) + `InputReader`.
+- **Editor setup:** an empty `Player` object with `PlayerInput` (actions = GameControls, Behavior = Invoke C# Events) + `InputReader`.
 - **Done when:**
   - [ ] with a temporary debug toggle on `InputReader`, WASD/arrows log a Move vector; E/Space log Interact; Esc logs Cancel
   - [ ] no `UnityEngine.Input` or `Keyboard.current` usage outside `InputReader`
 
 ### [ ] Step 3: Player movement
 - **Codex builds:** `PlayerMotor`.
-- **You set up:** player sprite, `Rigidbody2D` + `CapsuleCollider2D` on the `Player` layer, wall/furniture colliders in `Room/Shared` on `Walls`. Save `Prefabs/Player/Player.prefab`. Place `PlayerSpawn`.
+- **Editor setup:** player sprite, `Rigidbody2D` + `CapsuleCollider2D` on the `Player` layer, wall/furniture colliders in `Room/Shared` on `Walls`. Save `Prefabs/Player/Player.prefab`. Place `PlayerSpawn`.
 - **Done when:**
   - [ ] the player moves in 8 directions at constant speed, with no diagonal speed-up
   - [ ] walls and furniture block movement; no jitter against walls
@@ -48,7 +48,7 @@ Goal: walk around the room, do the socket task, travel to the Future to see the 
 
 ### [ ] Step 4: Interaction
 - **Codex builds:** `Interactable`, `InteractionContext`, `TimeLayer` + `TimeLayerMask` (enums only), `PlayerInteractor`, `InteractionPrompt`, the `InteractionFocusChanged` event, and a `DebugLogInteractable` for testing.
-- **You set up:** UI Canvas + `InteractionPrompt` (TMP text). A trigger sensor on the player. 2 test interactables with triggers on `Interactable`.
+- **Editor setup:** UI Canvas + `InteractionPrompt` (TMP text). A trigger sensor on the player. 2 test interactables with triggers on `Interactable`.
 - **Done when:**
   - [ ] walking near an object shows its prompt; walking away hides it
   - [ ] between two objects, the prompt follows the closer one
@@ -56,7 +56,7 @@ Goal: walk around the room, do the socket task, travel to the Future to see the 
 
 ### [ ] Step 5: Run model + config + debug overlay
 - **Codex builds:** `ConsequenceDefinition`, `TaskDefinition`, `GameConfig`, `RunSetup`, `Run`, `GameContext`, `GameBootstrap`, `DebugOverlay` (F1 + F9 stub), and EditMode tests for `RunSetup` / `Run` (seeded mapping is deterministic; `randomizeMapping = false` keeps the order; `SetChoice` overwrites; `HasConsequence`; `AllTasksChosen`).
-- **You set up:** assets `Consequences/LaptopsCharged`, `Consequences/RoomOnFire`, `Tasks/ChargeLaptops` (labels "Top socket" / "Bottom socket"), `GameConfig`. A `Systems` object with `GameBootstrap`.
+- **Editor setup:** assets `Consequences/LaptopsCharged`, `Consequences/RoomOnFire`, `Tasks/ChargeLaptops` (labels "Top socket" / "Bottom socket"), `GameConfig`. A `Systems` object with `GameBootstrap`.
 - **Done when:**
   - [ ] Test Runner → EditMode: all green
   - [ ] F1 shows the seed and "Top socket → X, Bottom socket → Y"
@@ -64,7 +64,7 @@ Goal: walk around the room, do the socket task, travel to the Future to see the 
 
 ### [ ] Step 6: Task pop-up framework + socket mini-game
 - **Codex builds:** `TaskStation`, `TaskPopupHost`, `TaskPopupBase`, `Popups/SocketTaskPopup`, the `PopupOpened` / `PopupClosed` / `ChoiceChanged` events, `GameFlowState` + `GameFlowController` (states `Explore` and `Popup` only).
-- **You set up:** `Station_Socket` in `Shared` (socket + charger sprites in `Layer_Now`). The socket popup prefab (panel, 2 socket images, a selection highlight, a hint text). `TaskPopupHost` on the canvas. `GameFlowController` on `Systems`.
+- **Editor setup:** `Station_Socket` in `Shared` (socket + charger sprites in `Layer_Now`). The socket popup prefab (panel, 2 socket images, a selection highlight, a hint text). `TaskPopupHost` on the canvas. `GameFlowController` on `Systems`.
 - **Done when:**
   - [ ] E at the socket opens the popup; the player cannot move while it is open
   - [ ] ↑/↓ moves the highlight; E/Enter plugs in and closes; Esc closes without changing anything
@@ -73,7 +73,7 @@ Goal: walk around the room, do the socket task, travel to the Future to see the 
 
 ### [ ] Step 7: Time travel
 - **Codex builds:** `TimeTravelSystem`, `TimeTravelSpot`, `RoomLayerSwitcher`, `UI/ScreenFader`, the `TravelStarted` / `TimeLayerChanged` / `TravelFinished` events, the `Traveling` flow state, and the `PlayerInteractor` filter by time layer.
-- **You set up:** the pink `Beanbag` in `Shared` (sprites in both layers). `Layer_Future` with a "default Future" room (placeholder: tinted copies of the Now sprites). `ScreenFader` at the top of the canvas. Wire `TimeTravelSystem` into `GameBootstrap`.
+- **Editor setup:** the pink `Beanbag` in `Shared` (sprites in both layers). `Layer_Future` with a "default Future" room (placeholder: tinted copies of the Now sprites). `ScreenFader` at the top of the canvas. Wire `TimeTravelSystem` into `GameBootstrap`.
 - **Done when:**
   - [ ] E on the beanbag: fade out → Future room → fade in; again: back to Now
   - [ ] the player keeps the same position across travel and cannot move during the fade
@@ -82,7 +82,7 @@ Goal: walk around the room, do the socket task, travel to the Future to see the 
 
 ### [ ] Step 8: Future consequences
 - **Codex builds:** `Future/ConsequenceView`.
-- **You set up:** in `Layer_Future`: a fire object with `ConsequenceView(RoomOnFire)` and a "laptops charged" object with `ConsequenceView(LaptopsCharged)`.
+- **Editor setup:** in `Layer_Future`: a fire object with `ConsequenceView(RoomOnFire)` and a "laptops charged" object with `ConsequenceView(LaptopsCharged)`.
 - **Done when:**
   - [ ] before any choice, the Future shows the default room only
   - [ ] the choice mapped to `RoomOnFire` (check F1) → Future shows fire; the other choice → fire gone, laptops charged
@@ -90,7 +90,7 @@ Goal: walk around the room, do the socket task, travel to the Future to see the 
 
 ### [ ] Step 9: Submit, endings, restart
 - **Codex builds:** `EndingDefinition`, `EndingEvaluator` (+ EditMode tests: priority order, `requiresAll`, `forbids`, fallback), `EndingProgress`, `SubmitDoor`, `UI/ConfirmDialog`, `EndingScreen`, the `SubmitRequested` / `FlowStateChanged` / `EndingReached` events, the `ConfirmSubmit` and `Ending` flow states, the restart (scene reload), and the F9 reset in `DebugOverlay`.
-- **You set up:** `Endings/Win` (requires `LaptopsCharged`), `Endings/BasicLose` (fallback). `Door` in `Shared`. `ConfirmDialog` and `EndingScreen` on the canvas.
+- **Editor setup:** `Endings/Win` (requires `LaptopsCharged`), `Endings/BasicLose` (fallback). `Door` in `Shared`. `ConfirmDialog` and `EndingScreen` on the canvas.
 - **Done when:**
   - [ ] the door says "Finish all tasks first" before the socket is done
   - [ ] after the socket: door → "Submit your project?" → No returns to play; Yes shows the ending
@@ -101,7 +101,7 @@ Goal: walk around the room, do the socket task, travel to the Future to see the 
 
 ### [ ] Step 10: Slice wrap-up
 - **Codex builds:** the `Intro` flow state + `IntroScreen` (title, one line of premise, "Press E to start").
-- **You set up:** the NPC student sprite at the desk (+ a Future variant via `ConsequenceView` if wanted). Make a Windows build.
+- **Editor setup:** the NPC student sprite at the desk (+ a Future variant via `ConsequenceView` if wanted). Make a Windows build.
 - **Done when:**
   - [ ] the full loop works in the **built .exe**, not only in the editor
   - [ ] someone who hasn't seen the game finishes a run without help
@@ -115,7 +115,7 @@ Blocked by design answers: final tasks and their options (Q13, Q14, Q15), ending
 
 ### [ ] Step 11: Task 2, "Build the project" (by hand vs AI)
 - **Codex builds:** a new mini-game popup (e.g. `MashTaskPopup` or `ChoiceTaskPopup`), plus UI actions if needed.
-- **You set up:** the task and consequence assets, the station, the Future views, the `GameConfig` entry.
+- **Editor setup:** the task and consequence assets, the station, the Future views, the `GameConfig` entry.
 - **Done when:** [ ] the task works like the socket; its Future consequences stack with the fire
 
 ### [ ] Step 12: Task 3 (final choice TBD: presentation / sleep / art)
@@ -124,11 +124,11 @@ Blocked by design answers: final tasks and their options (Q13, Q14, Q15), ending
 
 ### [ ] Step 13: Optional toggle + all 4 endings
 - **Codex builds:** `TaskDefinition.isOptional` + `defaultOption`; `Run.AllTasksChosen` ignores optional tasks; an `InstantTogglePopup` (no mini-game, flips the option).
-- **You set up:** the window station (for the butterfly). Endings: Secret (butterfly + tornado), Win, Lose-but-friends, Basic Lose, in priority order.
+- **Editor setup:** the window station (for the butterfly). Endings: Secret (butterfly + tornado), Win, Lose-but-friends, Basic Lose, in priority order.
 - **Done when:** [ ] each of the 4 endings is reachable (use F1 to plan); "found X of 4" is correct
 
 ### [ ] Step 14: Art pass
-- **You set up:** the final sprites for both layers, ending art, the NPC variants. Little or no code.
+- **Editor setup:** the final sprites for both layers, ending art, the NPC variants (art made by the artist). Little or no code.
 - **Done when:** [ ] no placeholder art visible in a full run
 
 ---
@@ -167,4 +167,5 @@ Blocked by design answers: final tasks and their options (Q13, Q14, Q15), ending
 
 Newest first. One line per finished step: date, step, note.
 
+- 2026-11-28: Docs v1.1: Codex does editor setup through the Unity editor tools.
 - 2026-11-28: ARCHITECTURE.md, ROADMAP.md, AGENTS.md v1 created.
