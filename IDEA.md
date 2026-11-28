@@ -315,16 +315,18 @@ Near misses (one choice away from a special ending), useful for hints and playte
 
 ### 9.6 How each ending looks on screen
 
-Each ending = one illustration + a title + 1-2 lines + the counter.
+Each ending shows an illustration, a title, any body text supplied by the source, and the counter.
 
-| # | Scene | Title | Text | Extra |
-|---|---|---|---|---|
-| I | Award stage. The team holds the trophy. An HR person hands the job contract to the server rack, which now wears a tie | "You won. The AI got the job." | "Power on, AC on cold, AI did the rest. Great project. Who needs you?" | "So close. Try again?" `TBD(Q33)` |
-| II | The trashed, frozen room. The two students in blankets, among pizza boxes, hold the trophy and two contracts | "You won. You're hired." | "Messy room, clean code. You stayed awake. They noticed." | Confetti |
-| III | Starts like a win: trophy, applause. A butterfly flies in through the open window. It flaps once. Papers swirl. A tornado tears the room apart. Empty room | "The Butterfly Effect" | "Fire. Steam. No AC. One butterfly did the rest." | Secret badge. Screen shake |
-| IV | Dark room. The two students lie on the beanbag with round bellies. Empty pizza boxes, an open dead fridge | "You lost. But you ate well." | "No power, no project. The fridge was dying, so you saved the food. All of it." | "Try again" |
-| V | The other teams storm in with keyboards and chargers. Smoke. The two students with bandages and black eyes | "You got beaten up." | "You burned the room, turned the heat up, and took every other team down with you." | "Try again". Screen shake |
-| VI | The two students cry in the corner. Background = this run's Future room `STRETCH` `TBD(Q35)` | "You lost." | The matching line from 9.5 `TBD(Q35)` | "Try again" |
+| # | Scene | Title | Text | Art file | Extra |
+|---|---|---|---|---|---|
+| I | Illustration in `image4.png` | Win with AI, don't get a job | "Huh. We actually finished everything. The project works, the servers are alive... and I think my fingers just froze to the keyboard. Anyway, apparently AI did such a good job that nobody needs to hire me." | `End_I_WinWithAi.png` | "So close. Try again?" `TBD(Q33)` |
+| II | Illustration in `image6.png` | Win without AI, get a job | "Wait... we actually did it? No AI, no shortcuts, just pure human suffering. Look at that! The project works! And someone left a job offer on the desk. Finally, my questionable life decisions are paying off." | `End_II_WinGetJob.png` | Confetti |
+| III | Illustration in `image2.png` | Butterfly + Tornado | "Okay... why is there a tornado in our room? And why is that butterfly just casually flying around like it pays rent here? I swear this place was normal five minutes ago. Actually, no. I don't think it ever was." | `End_III_ButterflyTornado.png` | Secret badge. Screen shake |
+| IV | Illustration in `image5.png` | Lose, but well-fed | "Well... the project is dead. The deadline is gone. I don't even know what day it is. But look at all this food! Honestly, I may have lost the hackathon, but I have never eaten this well in my life." | `End_IV_LoseWellFed.png` | "Try again" |
+| V | Illustration in `image3.png` | Get Beaten Up | "I don't want to talk about what happened here. There's a shoe print on the ceiling, my laptop is in three different locations, and I think someone is still looking for me. At least the presentation is over." | `End_V_BeatenUp.png` | "Try again". Screen shake |
+| VI | Illustration in `image1.png` | Lose the Hackathon | — | `End_VI_BasicLose.png` | "Try again" |
+
+Source: ENDINGS.docx (2026-11-28). Newest source wins.
 
 ### 9.7 End screen and replay
 

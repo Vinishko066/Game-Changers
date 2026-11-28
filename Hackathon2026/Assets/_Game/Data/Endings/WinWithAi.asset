@@ -13,9 +13,11 @@ MonoBehaviour:
   m_Name: WinWithAi
   m_EditorClassIdentifier: GameChangers.Runtime::GameChangers.Endings.EndingDefinition
   id: win_with_ai
-  title: You won. The AI got the job.
-  body: Power on, AC on cold, AI did the rest. Great project. Who needs you?
-  art: {fileID: 21300000, guid: a5cd90ebb54877446a1b46a958e93d6b, type: 3}
+  title: Win with AI, don't get a job
+  body: '"Huh. We actually finished everything. The project works, the servers are
+    alive... and I think my fingers just froze to the keyboard. Anyway, apparently
+    AI did such a good job that nobody needs to hire me."'
+  art: {fileID: 21300000, guid: 166c178a23bcee44cb18f7d4375739c1, type: 3}
   tone: 0
   requiresAll:
   - {fileID: 11400000, guid: 6fca4ebf81d178a489df38e127c1aaa5, type: 2}

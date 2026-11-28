@@ -13,10 +13,11 @@ MonoBehaviour:
   m_Name: BeatenUp
   m_EditorClassIdentifier: GameChangers.Runtime::GameChangers.Endings.EndingDefinition
   id: beaten_up
-  title: You got beaten up.
-  body: You burned the room, turned the heat up, and took every other team down with
-    you.
-  art: {fileID: 21300000, guid: aa379ae024cf1754c8acc6c126c5cb66, type: 3}
+  title: Get Beaten Up
+  body: '"I don''t want to talk about what happened here. There''s a shoe print on
+    the ceiling, my laptop is in three different locations, and I think someone is
+    still looking for me. At least the presentation is over."'
+  art: {fileID: 21300000, guid: c8ac05aa32e90694583ef7ef9083c717, type: 3}
   tone: 1
   requiresAll:
   - {fileID: 11400000, guid: e56c0736f308eab419541225814aeab5, type: 2}

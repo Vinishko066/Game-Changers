@@ -19,7 +19,8 @@ namespace GameChangers.EditorTools
         private const string WinGetJobPath = DataRoot + "/Endings/WinGetJob.asset";
         private const string ChoicePopupPath = "Assets/_Game/Prefabs/Popups/ChoiceListPopup.prefab";
         private const string BoardPopupPath = "Assets/_Game/Prefabs/Popups/BoardPopup.prefab";
-        private const string EndingArtRoot = "Assets/_Game/Art/Sprites/Placeholders/V3/Endings/";
+        private const string EndingArtRoot = "Assets/_Game/Art/Sprites/Endings/";
+        private const string PlaceholderEndingArtRoot = "Assets/_Game/Art/Sprites/Placeholders/V3/Endings/";
 
         [MenuItem("GameChangers/Content/Preview v3 content")]
         public static void Preview() => Run(preview: true, confirm: false);
@@ -109,24 +110,24 @@ namespace GameChangers.EditorTools
             var writeOnBoard = Task(plan, "WriteOnBoard", "write_on_board", "Write on the board",
                 boardLabels, false, true, boardPopup, boardLines);
 
-            var winWithAi = Ending(plan, "WinWithAi", "win_with_ai", "You won. The AI got the job.",
-                "Power on, AC on cold, AI did the rest. Great project. Who needs you?",
+            var winWithAi = Ending(plan, "WinWithAi", "win_with_ai", "Win with AI, don't get a job",
+                "\"Huh. We actually finished everything. The project works, the servers are alive... and I think my fingers just froze to the keyboard. Anyway, apparently AI did such a good job that nobody needs to hire me.\"",
                 EndingTone.Good, "End_I_WinWithAi", laptopsCharged, aiDrankWater, roomCold);
             var legacyWin = plan.PlanWinRename();
-            var winGetJob = Ending(plan, "WinGetJob", "win", "You won. You're hired.",
-                "Messy room, clean code. You stayed awake. They noticed.",
+            var winGetJob = Ending(plan, "WinGetJob", "win", "Win without AI, get a job",
+                "\"Wait... we actually did it? No AI, no shortcuts, just pure human suffering. Look at that! The project works! And someone left a job offer on the desk. Finally, my questionable life decisions are paying off.\"",
                 EndingTone.Good, "End_II_WinGetJob", new[] { laptopsCharged, roomTrashed, roomCold }, legacyWin);
-            var butterflyTornado = Ending(plan, "ButterflyTornado", "butterfly_tornado", "The Butterfly Effect",
-                "Fire. Steam. No AC. One butterfly did the rest.",
+            var butterflyTornado = Ending(plan, "ButterflyTornado", "butterfly_tornado", "Butterfly + Tornado",
+                "\"Okay... why is there a tornado in our room? And why is that butterfly just casually flying around like it pays rent here? I swear this place was normal five minutes ago. Actually, no. I don't think it ever was.\"",
                 EndingTone.Secret, "End_III_ButterflyTornado", roomOnFire, aiDrankWater, acOffWindowOpen);
-            var loseWellFed = Ending(plan, "LoseWellFed", "lose_well_fed", "You lost. But you ate well.",
-                "No power, no project. The fridge was dying, so you saved the food. All of it.",
+            var loseWellFed = Ending(plan, "LoseWellFed", "lose_well_fed", "Lose, but well-fed",
+                "\"Well... the project is dead. The deadline is gone. I don't even know what day it is. But look at all this food! Honestly, I may have lost the hackathon, but I have never eaten this well in my life.\"",
                 EndingTone.Bad, "End_IV_LoseWellFed", powerOut, roomTrashed, roomHot);
-            var beatenUp = Ending(plan, "BeatenUp", "beaten_up", "You got beaten up.",
-                "You burned the room, turned the heat up, and took every other team down with you.",
+            var beatenUp = Ending(plan, "BeatenUp", "beaten_up", "Get Beaten Up",
+                "\"I don't want to talk about what happened here. There's a shoe print on the ceiling, my laptop is in three different locations, and I think someone is still looking for me. At least the presentation is over.\"",
                 EndingTone.Bad, "End_V_BeatenUp", roomOnFire, roomTrashed, roomHot);
-            var basicLose = Ending(plan, "BasicLose", "basic_lose", "You lost.",
-                "The two of you cry in the corner. Try a different set of choices.",
+            var basicLose = Ending(plan, "BasicLose", "basic_lose", "Lose the Hackathon",
+                string.Empty,
                 EndingTone.Bad, "End_VI_BasicLose");
 
             plan.Edit(ConfigPath, config, isNew: false, fields =>
@@ -175,7 +176,7 @@ namespace GameChangers.EditorTools
                 fields.Set("tone", (int)tone, p => p.intValue, (p, value) => p.intValue = value);
                 fields.References("requiresAll", requires);
                 fields.References("forbids");
-                fields.FillArt(artName);
+                fields.SetEndingArt(artName);
             }, source);
         }
 
@@ -394,14 +395,21 @@ namespace GameChangers.EditorTools
             public void References(string field, params Object[] values) =>
                 SetArray(field, values, p => p.objectReferenceValue, (p, next) => p.objectReferenceValue = next);
 
-            public void FillArt(string artName)
+            public void SetEndingArt(string artName)
             {
+                var art = AssetDatabase.LoadAssetAtPath<Sprite>($"{EndingArtRoot}{artName}.png");
+                if (art)
+                {
+                    Reference("art", art);
+                    return;
+                }
+
                 if (source.FindProperty("art").objectReferenceValue)
                     return;
 
-                var sprite = AssetDatabase.LoadAssetAtPath<Sprite>($"{EndingArtRoot}{artName}.png");
-                if (sprite)
-                    Reference("art", sprite);
+                var placeholder = AssetDatabase.LoadAssetAtPath<Sprite>($"{PlaceholderEndingArtRoot}{artName}.png");
+                if (placeholder)
+                    Reference("art", placeholder);
             }
 
             public void Set<T>(string field, T value, Func<SerializedProperty, T> read,

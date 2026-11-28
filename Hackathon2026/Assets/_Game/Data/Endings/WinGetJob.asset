@@ -13,9 +13,11 @@ MonoBehaviour:
   m_Name: WinGetJob
   m_EditorClassIdentifier: GameChangers.Runtime::GameChangers.Endings.EndingDefinition
   id: win
-  title: You won. You're hired.
-  body: Messy room, clean code. You stayed awake. They noticed.
-  art: {fileID: 21300000, guid: d7c6adacd5a9ab34da16e48bc155fe43, type: 3}
+  title: Win without AI, get a job
+  body: '"Wait... we actually did it? No AI, no shortcuts, just pure human suffering.
+    Look at that! The project works! And someone left a job offer on the desk. Finally,
+    my questionable life decisions are paying off."'
+  art: {fileID: 21300000, guid: 224c1fe8b928d7a4dade5d28df8c434d, type: 3}
   tone: 0
   requiresAll:
   - {fileID: 11400000, guid: 6fca4ebf81d178a489df38e127c1aaa5, type: 2}

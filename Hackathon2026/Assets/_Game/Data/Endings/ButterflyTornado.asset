@@ -13,9 +13,11 @@ MonoBehaviour:
   m_Name: ButterflyTornado
   m_EditorClassIdentifier: GameChangers.Runtime::GameChangers.Endings.EndingDefinition
   id: butterfly_tornado
-  title: The Butterfly Effect
-  body: Fire. Steam. No AC. One butterfly did the rest.
-  art: {fileID: 21300000, guid: 11ae20be6a13c104081858a7a8772576, type: 3}
+  title: Butterfly + Tornado
+  body: '"Okay... why is there a tornado in our room? And why is that butterfly just
+    casually flying around like it pays rent here? I swear this place was normal
+    five minutes ago. Actually, no. I don''t think it ever was."'
+  art: {fileID: 21300000, guid: 03567b2b66150d049b055eaef09122b1, type: 3}
   tone: 2
   requiresAll:
   - {fileID: 11400000, guid: e56c0736f308eab419541225814aeab5, type: 2}
