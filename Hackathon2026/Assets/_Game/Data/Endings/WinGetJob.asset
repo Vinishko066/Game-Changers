@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a2b7eb6954ad2c140ad92eb37245dfb2, type: 3}
+  m_Name: WinGetJob
+  m_EditorClassIdentifier: GameChangers.Runtime::GameChangers.Endings.EndingDefinition
+  id: win
+  title: You won. You're hired.
+  body: Messy room, clean code. You stayed awake. They noticed.
+  art: {fileID: 21300000, guid: d7c6adacd5a9ab34da16e48bc155fe43, type: 3}
+  tone: 0
+  requiresAll:
+  - {fileID: 11400000, guid: 6fca4ebf81d178a489df38e127c1aaa5, type: 2}
+  - {fileID: 11400000, guid: 38a9bb4797544aa499b307fcd898543b, type: 2}
+  - {fileID: 11400000, guid: c46afb9ac842f654aa4ac3656dbec476, type: 2}
+  forbids: []
