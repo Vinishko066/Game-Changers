@@ -96,6 +96,7 @@ Main
 ├─ NPC_Student          sprite only (Now and Future variants live in the layers)
 └─ UI                   Canvas (Screen Space - Overlay)
    ├─ InteractionPrompt
+   ├─ FlavorMessageView
    ├─ TaskPopupHost     (popup instances spawn under it)
    ├─ ConfirmDialog
    ├─ EndingScreen
@@ -176,7 +177,7 @@ Why static C# events and not ScriptableObject event channels: SO channels need m
 - `Interactable` (abstract MonoBehaviour): `string PromptText`, `TimeLayerMask AvailableIn`, `bool CanInteract(TimeLayer)`, `abstract void Interact(InteractionContext ctx)`. It needs a trigger `Collider2D` on the `Interactable` layer.
 - `InteractionContext` (struct): `InputReader Input`, `Transform Actor`.
 - `InteractionPrompt` (UI view): shows "E: Charge the laptops" for the current focus and hides when the focus is null.
-- Concrete interactables: `TaskStation` (Now only), `TimeTravelSpot` (Now + Future), `SubmitDoor` (Now only).
+- Concrete interactables: `TaskStation` (Now only), `TimeTravelSpot` (Now + Future), `SubmitDoor` (Now only), and `FlavorInteractable` (Now only). Flavor lines advance per object and reset on scene reload.
 
 ### 5.6 Run model (pure logic, no MonoBehaviour)
 
@@ -347,6 +348,7 @@ Asset names for the editor. IDs match IDEA §8.
 | Event | Payload | Raised only by | Typical listeners |
 |---|---|---|---|
 | `InteractionFocusChanged` | `PlayerInteractor`, `Interactable` (nullable) | `PlayerInteractor` | `InteractionPrompt` |
+| `FlavorLineShown` | `Interactable` source, `string` line | `FlavorInteractable` | `FlavorMessageView` |
 | `PopupOpened` / `PopupClosed` | `TaskDefinition` | `TaskPopupHost` | `GameFlowController` |
 | `ChoiceChanged` | `TaskDefinition`, `int` | `TaskPopupHost` | `ConsequenceView`, `SubmitDoor`, `DebugOverlay` |
 | `TravelStarted` / `TravelFinished` | `TimeLayer` (target) | `TimeTravelSystem` | `GameFlowController` |
