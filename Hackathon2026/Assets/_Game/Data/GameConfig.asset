@@ -16,6 +16,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 2337ef5b536336d4d869b20665e8288a, type: 2}
   - {fileID: 11400000, guid: 61513725c162a3742a42986fa54f241f, type: 2}
   - {fileID: 11400000, guid: ee27c3cfdbba01742868542239ee8737, type: 2}
+  - {fileID: 11400000, guid: 93a8185bf1eabe54a9b435e4f4f6a1e9, type: 2}
   seed: 0
   endings:
   - {fileID: 11400000, guid: c2332226ac2034b46b407dd0bf27b9c6, type: 2}
