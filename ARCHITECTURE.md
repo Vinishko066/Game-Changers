@@ -1,0 +1,363 @@
+# ARCHITECTURE.md
+
+Technical design of the game. Content and story are in `IDEA.md`.
+Implementation order is in `ROADMAP.md`. Coding rules for Codex are in `AGENTS.md`.
+
+Status: v1, 2026-11-28. Covers the vertical slice (Milestone 1) and the extension points for the full game.
+
+---
+
+## 1. Decisions this design is built on
+
+| # | Decision |
+|---|---|
+| D1 | Core loop: the player may change any task's choice at any time. The run ends only when the player **submits at the door**. |
+| D2 | No timer. Judges play at their own pace. |
+| D3 | **One shared room.** Two visual layers: `Now` and `Future`. Travel = screen fade + layer swap. |
+| D4 | Time travel trigger: a **pink beanbag**. It has no task. |
+| D5 | Future is **view-only**. Tasks and the door work only in the Now. |
+| D6 | Randomness: per run, each task's options are shuffled onto its consequences. Endings are **fixed rules over consequences**, never over raw options. |
+| D7 | Input: keyboard first, through the Input System. Gamepad = extra bindings later, no code change. |
+| D8 | Single player. One controlled student, one NPC student (visual only). Co-op is not built, but nothing may assume "there is exactly one player" (see §10). |
+| D9 | Art: one sprite per object. No tilemap required. |
+| D10 | 1 developer, code written by Codex. Codex writes **code and text assets only**. The human wires scenes, prefabs and ScriptableObject assets in the editor. |
+| D11 | Restart = reload the scene. Only ending progress ("found X of N") survives, in `PlayerPrefs`. |
+
+## 2. Tech baseline
+
+- Unity `6000.3.9f1`, URP with the **2D Renderer** (`Assets/Settings/Renderer2D.asset`).
+- Input System only (`activeInputHandler: 1` in ProjectSettings). `UnityEngine.Input` is never used.
+- Pixel Perfect Camera (URP). One static camera. The whole room fits on one screen, so there is no camera follow.
+- UI: uGUI + TextMeshPro. UI does **not** use the uGUI `EventSystem` for navigation. All UI reads input through `InputReader` (§5.3).
+- Tests: Unity Test Framework, EditMode tests for pure logic only.
+- Existing `Assets/Coop/`, `Assets/Scenes/LocalCoop.unity`, `Assets/Scenes/SampleScene.unity`, `Assets/InputSystem_Actions.inputactions`: **sandbox, not used, not modified.**
+
+## 3. Folder structure
+
+```
+Game-Changers/                      repo root (Codex working directory)
+├─ AGENTS.md  ARCHITECTURE.md  ROADMAP.md  IDEA.md
+└─ Hackathon2026/                   Unity project
+   └─ Assets/
+      ├─ _Game/                     everything we own lives here
+      │  ├─ Scripts/
+      │  │  ├─ GameChangers.Runtime.asmdef
+      │  │  ├─ Core/                GameEvents, GameContext, GameBootstrap, GameConfig
+      │  │  ├─ Run/                 TaskDefinition, ConsequenceDefinition, RunSetup, Run
+      │  │  ├─ Input/               InputReader, InputMode
+      │  │  ├─ Player/              PlayerMotor, PlayerInteractor
+      │  │  ├─ Interaction/         Interactable, InteractionContext, InteractionPrompt
+      │  │  ├─ Tasks/               TaskStation, TaskPopupHost, TaskPopupBase
+      │  │  │  └─ Popups/           SocketTaskPopup, (one file per mini-game)
+      │  │  ├─ TimeTravel/          TimeLayer, TimeTravelSystem, TimeTravelSpot, RoomLayerSwitcher
+      │  │  ├─ Future/              ConsequenceView
+      │  │  ├─ Endings/             EndingDefinition, EndingEvaluator, EndingProgress, SubmitDoor, EndingScreen
+      │  │  ├─ Flow/                GameFlowState, GameFlowController
+      │  │  ├─ UI/                  ScreenFader, ConfirmDialog (generic widgets only)
+      │  │  └─ DebugTools/          DebugOverlay
+      │  ├─ Tests/
+      │  │  └─ EditMode/            GameChangers.Tests.EditMode.asmdef + tests
+      │  ├─ Data/                   ScriptableObject assets (made by the human)
+      │  │  ├─ GameConfig.asset
+      │  │  ├─ Tasks/  Consequences/  Endings/
+      │  ├─ Input/                  GameControls.inputactions
+      │  ├─ Prefabs/                Player/  Interactables/  Popups/  UI/
+      │  ├─ Art/                    Sprites/{Characters,Now,Future,UI}  Audio/
+      │  └─ Scenes/                 Main.unity
+      └─ (sandbox folders, untouched)
+```
+
+Namespaces match folders: `GameChangers.Core`, `GameChangers.Run`, `GameChangers.Input`, `GameChangers.Player`, `GameChangers.Interaction`, `GameChangers.Tasks`, `GameChangers.TimeTravel`, `GameChangers.Future`, `GameChangers.Endings`, `GameChangers.Flow`, `GameChangers.UI`, `GameChangers.DebugTools`.
+
+## 4. Scene layout (`Main.unity`)
+
+```
+Main
+├─ Systems              GameBootstrap, GameFlowController, TimeTravelSystem
+├─ Main Camera          Camera + PixelPerfectCamera (static)
+├─ Room
+│  ├─ Shared            LOGIC ONLY: wall/furniture colliders, interactable triggers,
+│  │                    PlayerSpawn. No SpriteRenderers.
+│  │   ├─ Station_Socket     (TaskStation)
+│  │   ├─ Beanbag            (TimeTravelSpot)
+│  │   └─ Door               (SubmitDoor)
+│  ├─ Layer_Now         VISUALS ONLY: sprites of the room in the Now
+│  └─ Layer_Future      VISUALS ONLY: sprites of the room in the Future + ConsequenceViews
+├─ Player               prefab: PlayerInput, InputReader, PlayerMotor, PlayerInteractor
+├─ NPC_Student          sprite only (Now and Future variants live in the layers)
+└─ UI                   Canvas (Screen Space - Overlay)
+   ├─ InteractionPrompt
+   ├─ TaskPopupHost     (popup instances spawn under it)
+   ├─ ConfirmDialog
+   ├─ EndingScreen
+   ├─ ScreenFader       (top-most)
+   └─ DebugOverlay
+```
+
+**The layer rule:** `Shared` has colliders and logic, no visuals. `Layer_Now` / `Layer_Future` have visuals, no colliders, no logic other than view scripts. So both times always share the same layout, and swapping a layer never breaks collision.
+
+Rendering conventions:
+- Sorting layers (bottom → top): `Floor`, `Objects`, `FX`. UI is a Canvas.
+- Top-down depth = **Y-sorting**: objects lower on screen draw in front. Example: the player walks "behind" a desk when above it and "in front" when below it. Set in `Renderer2D.asset`: Transparency Sort Mode = Custom Axis, axis = (0, 1, 0). Sprites on `Objects` use Sprite Sort Point = Pivot, pivot at the bottom-center.
+- One pixels-per-unit (PPU) value for all sprites. Assumed **32**. Change it once in the art import settings if the artist works in another size.
+- Physics layers: `Player`, `Walls`, `Interactable`.
+
+## 5. Systems
+
+### 5.1 Module map
+
+```
+                 ┌──────────────┐
+                 │  GameConfig  │ (SO: tasks, endings, seed)
+                 └──────┬───────┘
+                        │ read by
+┌──────────┐     ┌──────▼───────┐       ┌──────────────────┐
+│  Input   │     │ GameBootstrap│──────▶│   GameContext    │ (static read-only access:
+│InputReader│    └──────────────┘ fills │ Config, Run,     │  Config, Run, TimeTravel)
+└────┬─────┘                            │ TimeTravel       │
+     │ intents                          └────────▲─────────┘
+┌────▼─────┐  Interact(ctx)  ┌──────────────┐    │ reads
+│  Player  │────────────────▶│ Interactable │────┘
+│Motor/    │                 │  TaskStation │──▶ TaskPopupHost ──▶ Popup (mini-game)
+│Interactor│                 │  Beanbag     │──▶ TimeTravelSystem       │ result
+└──────────┘                 │  Door        │──▶ GameEvents.Submit…     ▼
+                             └──────────────┘               Run.SetChoice + ChoiceChanged
+                                                                        │
+            GameEvents (static, typed C# events) ◀──────────────────────┘
+                 │
+   ┌─────────────┼───────────────┬──────────────────┬──────────────┐
+   ▼             ▼               ▼                  ▼              ▼
+GameFlow   ConsequenceView  RoomLayerSwitcher  InteractionPrompt  EndingScreen
+Controller (Future visuals) (Now/Future roots) (UI)               (UI)
+```
+
+Arrows point from caller to callee. Views only listen. Views never write state.
+
+### 5.2 Core
+
+| Type | Kind | Responsibility |
+|---|---|---|
+| `GameConfig` | ScriptableObject | Lists `TaskDefinition[] tasks`, `EndingDefinition[] endings` (priority order), `EndingDefinition fallbackEnding`, `int seed` (0 = random each run). |
+| `GameBootstrap` | MonoBehaviour, `[DefaultExecutionOrder(-1000)]` | In `Awake`: builds the `Run` from `GameConfig`, fills `GameContext`. The only writer of `GameContext`. Serialized refs: `GameConfig`, `TimeTravelSystem`. |
+| `GameContext` | static class | Read-only access to the run's shared objects: `Config`, `Run`, `TimeTravel`. Reset on `SubsystemRegistration`. |
+| `GameEvents` | static class | All cross-system events (§6). Typed C# events plus `Raise…` methods. Reset on `SubsystemRegistration`. |
+
+Why static C# events and not ScriptableObject event channels: SO channels need manual inspector wiring for every listener. Codex cannot do that wiring, and a missed link fails silently. Static typed events need no wiring and are checked at compile time. The cost is global state, so §8 limits who may raise which event.
+
+### 5.3 Input
+
+- `Assets/_Game/Input/GameControls.inputactions`. Action maps:
+  - `Player`: `Move` (Vector2), `Interact` (Button).
+  - `UI`: `Navigate` (Vector2), `Submit` (Button), `Cancel` (Button). Mini-games add actions here when they need them (e.g. `Mash`).
+  - `Debug`: `ToggleOverlay` (F1), `ResetProgress` (F9). Always enabled in editor and development builds.
+- Keyboard bindings first: WASD + arrows, `E`/`Space` = Interact/Submit, `Esc` = Cancel, `Enter` = Submit. Gamepad bindings are added later in the same asset.
+- `InputReader` (MonoBehaviour on the Player, next to `PlayerInput`) is the **only** class that touches the Input System. It exposes `Vector2 Move`, `Vector2 Navigate`, and C# events `InteractPressed`, `SubmitPressed`, `CancelPressed`, and so on.
+- `InputMode { None, Gameplay, UI }`. `InputReader` listens to `GameEvents.InputModeChanged` and enables the matching action map.
+- An `InputReader` instance is passed to whoever needs it (popups, dialogs) through `InteractionContext`. Nothing finds it globally. That keeps co-op possible.
+
+### 5.4 Player
+
+- `PlayerMotor`: top-down movement. `Rigidbody2D` Dynamic, gravity 0, rotation frozen, interpolate on. Sets `linearVelocity` from `InputReader.Move` in `FixedUpdate`. Speed is 0 when the mode is not `Gameplay`.
+- `PlayerInteractor`: a trigger sensor. Tracks the overlapping `Interactable`s that are available in the current `TimeLayer`. Picks the closest one as the **focus**. Raises `GameEvents.InteractionFocusChanged(this, focus)`. On `InteractPressed`, calls `focus.Interact(context)`.
+
+### 5.5 Interaction
+
+- `Interactable` (abstract MonoBehaviour): `string PromptText`, `TimeLayerMask AvailableIn`, `bool CanInteract(TimeLayer)`, `abstract void Interact(InteractionContext ctx)`. It needs a trigger `Collider2D` on the `Interactable` layer.
+- `InteractionContext` (struct): `InputReader Input`, `Transform Actor`.
+- `InteractionPrompt` (UI view): shows "E: Charge the laptops" for the current focus and hides when the focus is null.
+- Concrete interactables: `TaskStation` (Now only), `TimeTravelSpot` (Now + Future), `SubmitDoor` (Now only).
+
+### 5.6 Run model (pure logic, no MonoBehaviour)
+
+```
+ConsequenceDefinition : ScriptableObject   e.g. "RoomOnFire", "LaptopsCharged"
+  string id, string displayName
+
+TaskDefinition : ScriptableObject          e.g. "ChargeLaptops"
+  string id, string displayName
+  string[2] optionLabels                   "Top socket", "Bottom socket"
+  ConsequenceDefinition[2] consequencePool { LaptopsCharged, RoomOnFire }
+  bool randomizeMapping = true             false = option i always gives pool[i]
+  TaskPopupBase popupPrefab
+
+RunSetup        built once per run from GameConfig + System.Random(seed)
+  ConsequenceDefinition GetConsequence(TaskDefinition task, int option)
+
+Run
+  RunSetup Setup
+  bool TryGetChoice(TaskDefinition task, out int option)
+  void SetChoice(TaskDefinition task, int option)       // overwrite allowed (D1)
+  bool AllTasksChosen
+  bool HasConsequence(ConsequenceDefinition c)
+  IReadOnlyCollection<ConsequenceDefinition> ActiveConsequences
+```
+
+Example run: the seed shuffles `ChargeLaptops` so that "Top socket" → `RoomOnFire`. The player picks Top. `Run.HasConsequence(RoomOnFire)` is now true. The Future layer shows fire. The player goes back and picks Bottom. Fire is gone.
+
+`Run` and `RunSetup` are plain C# so they can be unit-tested without the engine.
+
+### 5.7 Tasks (pop-ups / mini-games)
+
+- `TaskStation : Interactable` holds a `TaskDefinition`. `Interact` → `TaskPopupHost.Open(task, ctx.Input)`. It finds the host through a serialized reference.
+- `TaskPopupHost` (on the UI canvas): instantiates `task.popupPrefab`, passes in the current choice (if any), and raises `PopupOpened(task)`. When the popup finishes:
+  - result → `GameContext.Run.SetChoice(task, option)`, then `GameEvents.RaiseChoiceChanged(task, option)`;
+  - cancel → no change.
+  Then it destroys the popup and raises `PopupClosed(task)`. **`TaskPopupHost` is the only caller of `Run.SetChoice`.**
+- `TaskPopupBase` (abstract MonoBehaviour), the contract of every mini-game:
+  ```
+  void Begin(TaskDefinition task, int? currentChoice, InputReader input)
+  event Action<int> Completed     // option index 0 or 1
+  event Action Cancelled
+  ```
+  A popup knows nothing about `Run`, the Future, or endings. It only turns input into an option index.
+- `SocketTaskPopup` (slice): Navigate up/down selects the top or bottom socket. Submit = "plug in" → `Completed(index)`. Cancel → `Cancelled`.
+
+New mini-game = new `TaskPopupBase` subclass + prefab. Nothing else changes.
+
+### 5.8 Time travel
+
+- `TimeLayer { Now, Future }`. `TimeLayerMask` is a `[Flags]` version for `Interactable.AvailableIn`.
+- `TimeTravelSystem` (Systems object): owns `CurrentLayer`. `Travel()`:
+  1. raise `TravelStarted`;
+  2. `ScreenFader.FadeOut`;
+  3. flip `CurrentLayer`, raise `TimeLayerChanged(layer)`;
+  4. `ScreenFader.FadeIn`;
+  5. raise `TravelFinished`.
+  It ignores calls while a travel is running.
+- `TimeTravelSpot : Interactable` (the pink beanbag) calls `GameContext.TimeTravel.Travel()`.
+- `RoomLayerSwitcher` (on `Room`): on `TimeLayerChanged`, activates `Layer_Now` or `Layer_Future`.
+- `ScreenFader` (UI): full-screen `CanvasGroup`. Coroutine fades with unscaled time. Duration is serialized (default 0.35 s per half).
+
+### 5.9 Future consequences
+
+- `ConsequenceView` (on objects inside `Layer_Future`): holds a `ConsequenceDefinition` and a `GameObject` target (default: itself). The target is active only while `Run.HasConsequence(c)` is true. It refreshes on `Start` and on `ChoiceChanged`.
+- Several views can be active at once. That gives stacking: fire + wrecked room together.
+- The "default Future" room = the Future sprites that have no `ConsequenceView`.
+- The NPC's Future look (exhausted, crying) is also a `ConsequenceView`.
+
+### 5.10 Endings
+
+```
+EndingDefinition : ScriptableObject
+  string id                         stable key for PlayerPrefs
+  string title, [TextArea] body
+  Sprite art
+  bool isSecret
+  ConsequenceDefinition[] requiresAll
+  ConsequenceDefinition[] forbids
+
+EndingEvaluator (static, pure)
+  EndingDefinition Evaluate(Run run, IReadOnlyList<EndingDefinition> ordered, EndingDefinition fallback)
+  // first ending in `ordered` whose requiresAll are all active and forbids are all inactive; else fallback
+```
+
+- Order in `GameConfig.endings` = priority. Put the secret ending first, Win next, the softer losses after. `fallbackEnding` = Basic Lose.
+- Example: Secret = requires `LaptopsCharged`, `ProjectDone`, `WindowOpen`. Win = requires `LaptopsCharged`, `ProjectDone`. Win fires only when Secret did not.
+- `EndingProgress` (static): `MarkFound(ending)`, `FoundCount(config)`, `TotalCount(config)`, `ResetAll()`, all in `PlayerPrefs` (`ending_found_<id>`).
+- `SubmitDoor : Interactable`. If `!Run.AllTasksChosen`, its prompt reads "Finish all tasks first" and `Interact` does nothing. Otherwise `Interact` raises `SubmitRequested`.
+- `EndingScreen` (UI): on `EndingReached(ending)`, shows the art, title, body and "You found X of N endings". Bad endings add "Try again". Submit → reload `Main`.
+
+### 5.11 Game flow (state machine)
+
+A **state machine** means the game is always in exactly one named state. Each state allows certain inputs and transitions. That stops bugs like "the player walks while a popup is open".
+
+```
+            Submit                           popup done/cancel
+  ┌───────┐ ───▶ ┌──────────┐ ◀────────────────────────── ┌─────────┐
+  │ Intro │      │ Explore  │ ───── PopupOpened ─────────▶│  Popup  │
+  └───────┘      │(Now or   │                             └─────────┘
+                 │ Future)  │ ───── TravelStarted ───────▶┌───────────┐
+                 │          │ ◀──── TravelFinished ────── │ Traveling │
+                 │          │                             └───────────┘
+                 │          │ ───── SubmitRequested ─────▶┌───────────────┐
+                 │          │ ◀──── "No" ──────────────── │ ConfirmSubmit │
+                 └──────────┘                             └───────┬───────┘
+                                                          "Yes"   │ evaluate
+                                                                  ▼
+                                                           ┌──────────┐ Submit
+                                                           │  Ending  │ ──▶ reload scene
+                                                           └──────────┘
+```
+
+| State | Input mode | Notes |
+|---|---|---|
+| `Intro` | UI | Title card. Submit → Explore. Added in Step 10; until then the game starts in Explore. |
+| `Explore` | Gameplay | Walk and interact. The time layer (Now/Future) is a separate axis owned by `TimeTravelSystem`. |
+| `Popup` | UI | A task mini-game is open. |
+| `Traveling` | None | Fade running. |
+| `ConfirmSubmit` | UI | "Submit your project? Yes / No" via `ConfirmDialog`. |
+| `Ending` | UI | `EndingScreen` visible. |
+
+`GameFlowController` is the **only** owner of the flow state. It listens to events, changes state, raises `FlowStateChanged` and `InputModeChanged`, and on "Yes" calls `EndingEvaluator`, `EndingProgress.MarkFound`, then raises `EndingReached`. It contains no gameplay logic beyond that.
+
+### 5.12 Debug tools
+
+`DebugOverlay` (editor + development builds only). F1 shows the seed, each task's option → consequence mapping, the current choices, active consequences, and the ending the run would get right now. F9 resets ending progress, so each judge starts at "0 of N".
+
+## 6. Events (`GameEvents`)
+
+| Event | Payload | Raised only by | Typical listeners |
+|---|---|---|---|
+| `InteractionFocusChanged` | `PlayerInteractor`, `Interactable` (nullable) | `PlayerInteractor` | `InteractionPrompt` |
+| `PopupOpened` / `PopupClosed` | `TaskDefinition` | `TaskPopupHost` | `GameFlowController` |
+| `ChoiceChanged` | `TaskDefinition`, `int` | `TaskPopupHost` | `ConsequenceView`, `SubmitDoor`, `DebugOverlay` |
+| `TravelStarted` / `TravelFinished` | `TimeLayer` (target) | `TimeTravelSystem` | `GameFlowController` |
+| `TimeLayerChanged` | `TimeLayer` | `TimeTravelSystem` | `RoomLayerSwitcher`, `PlayerInteractor` |
+| `SubmitRequested` | none | `SubmitDoor` | `GameFlowController` |
+| `FlowStateChanged` | `GameFlowState` | `GameFlowController` | UI views |
+| `InputModeChanged` | `InputMode` | `GameFlowController` | `InputReader` |
+| `EndingReached` | `EndingDefinition` | `GameFlowController` | `EndingScreen` |
+
+Adding an event = add it to this table first.
+
+## 7. Data flow: one full loop
+
+```
+[E] at socket ─▶ PlayerInteractor ─▶ TaskStation.Interact
+   ─▶ TaskPopupHost.Open ─▶ PopupOpened ─▶ Flow: Popup, input UI
+   ─▶ SocketTaskPopup: ↑ + Submit ─▶ Completed(0)
+   ─▶ Run.SetChoice(ChargeLaptops, 0) ─▶ ChoiceChanged
+   ─▶ PopupClosed ─▶ Flow: Explore, input Gameplay
+[E] at beanbag ─▶ TimeTravelSystem.Travel ─▶ Traveling ─▶ fade ─▶ TimeLayerChanged(Future)
+   ─▶ RoomLayerSwitcher shows Layer_Future; ConsequenceView(RoomOnFire) is on ─▶ fire visible
+[E] at beanbag ─▶ back to Now ─▶ re-open socket ─▶ choose ↓ ─▶ fire gone in Future
+[E] at door ─▶ SubmitRequested ─▶ ConfirmSubmit ─▶ Yes
+   ─▶ EndingEvaluator ─▶ EndingProgress.MarkFound ─▶ EndingReached ─▶ EndingScreen
+[Submit] ─▶ reload Main ─▶ new seed, new mapping
+```
+
+## 8. Decoupling rules (the anti-spaghetti contract)
+
+1. **One writer per piece of state.** `Run` ← `TaskPopupHost`. Flow state ← `GameFlowController`. Time layer ← `TimeTravelSystem`. `GameContext` ← `GameBootstrap`. Everyone else reads.
+2. **Views never mutate.** A view (prompt, consequence view, ending screen, layer switcher) only listens and shows.
+3. **Cross-system calls go through events**, except three direct calls by design: `Interactable.Interact`, `TaskPopupHost.Open`, `TimeTravelSystem.Travel`.
+4. **Only `InputReader` touches the Input System.** No `Keyboard.current`, no `Gamepad.current` anywhere else.
+5. **Content is data.** Tasks, consequences and endings are ScriptableObjects. Code never names a specific task or ending (no `if (task.id == "ChargeLaptops")`).
+6. **Mini-games are sealed boxes.** A popup outputs an option index. It never reads `Run`, `GameContext` or other systems.
+7. **No `Find*` calls, no singletons** besides the static `GameContext` / `GameEvents`. Scene references are `[SerializeField]` and wired by the human.
+8. **Subscribe in `OnEnable`, unsubscribe in `OnDisable`.** Read `GameContext` in `Start` or later.
+9. **Pure logic stays pure.** `RunSetup`, `Run`, `EndingEvaluator` don't use MonoBehaviour or scene objects, and they have EditMode tests.
+
+## 9. Extension recipes (what changes when content grows)
+
+| Add… | Code change | Editor work |
+|---|---|---|
+| A task with an existing mini-game type | none | `TaskDefinition` + 2 `ConsequenceDefinition` assets, a `TaskStation` in `Shared`, sprites in both layers, `ConsequenceView`s in `Layer_Future`, add it to `GameConfig.tasks` |
+| A task with a new mini-game | one `TaskPopupBase` subclass (+ UI actions if needed) | the above + a popup prefab |
+| An ending | none | `EndingDefinition` asset, place it in `GameConfig.endings` |
+| An optional toggle (window for the secret ending) | small: `TaskDefinition.isOptional` + `defaultOption`; `Run.AllTasksChosen` ignores optional tasks | window `TaskStation` with an instant popup |
+| Gamepad | none | bindings in `GameControls.inputactions` |
+| Juice (sound, sparks, shake) | listener components on existing events | prefabs, clips |
+
+## 10. Co-op readiness (not built, not blocked)
+
+- `InputReader` is per player and passed through `InteractionContext`. Nothing finds "the" player.
+- `InteractionFocusChanged` carries the interactor, so prompts can become per-player.
+- The camera is static and the room fits one screen, so a second player needs no camera work.
+- Not done now: a join flow, `PlayerInputManager`, and a "both players at the station" rule.
+
+## 11. Known risks and assumptions
+
+- PPU = 32 is assumed until the artist confirms.
+- Codex cannot open the editor. Every step ends with a human "editor setup" checklist and an in-engine test. A missed inspector reference must fail loudly: validate in `Awake` with `Debug.LogError` and disable the component.
+- The Unity AI Assistant / MCP packages in the manifest are unused by this design. Don't depend on them.
