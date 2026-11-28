@@ -12,10 +12,16 @@ public sealed class CoopSession : MonoBehaviour
     [SerializeField] private Transform secondSpawn;
     [SerializeField] private Color firstColor = new(0.42f, 0.89f, 1f);
     [SerializeField] private Color secondColor = new(1f, 0.65f, 0.37f);
+    [SerializeField] private SpriteRenderer tagFlag;
+    [SerializeField, Min(0.1f)] private float tagCooldown = 0.75f;
+
+    private static readonly Vector3 FlagOffset = new(0f, 0.875f, 0f);
 
     private PlayerInputManager manager;
     private IDisposable joinButtons;
     private int waitingCullingMask;
+    private CoopPlayer flagHolder;
+    private double nextTagTime;
 
     private void Awake()
     {
@@ -67,17 +73,50 @@ public sealed class CoopSession : MonoBehaviour
     {
         bool firstPlayer = input.playerIndex == 0;
         Transform spawn = firstPlayer ? firstSpawn : secondSpawn;
-        input.GetComponent<CoopPlayer>().SpawnAt(spawn.position, firstPlayer ? firstColor : secondColor);
+        input.GetComponent<CoopPlayer>().SpawnAt(spawn.position, firstPlayer ? firstColor : secondColor, this);
+        if (manager.playerCount == 2)
+        {
+            flagHolder = PlayerInput.GetPlayerByIndex(0).GetComponent<CoopPlayer>();
+            nextTagTime = Time.timeAsDouble;
+        }
+
         UpdateViews();
     }
 
     private void OnPlayerLeft(PlayerInput input)
     {
+        flagHolder = null;
         UpdateViews();
+    }
+
+    internal bool IsChaser(CoopPlayer player)
+    {
+        return flagHolder == player;
+    }
+
+    internal void TryPassFlag(CoopPlayer chaser, CoopPlayer runner)
+    {
+        if (!IsChaser(chaser) || chaser == runner || Time.timeAsDouble < nextTagTime)
+            return;
+
+        flagHolder = runner;
+        // Both players can receive a collision callback in the same physics step.
+        nextTagTime = Time.timeAsDouble + tagCooldown;
+    }
+
+    private void LateUpdate()
+    {
+        tagFlag.enabled = flagHolder != null;
+        if (tagFlag.enabled)
+            tagFlag.transform.position = flagHolder.transform.position + FlagOffset;
     }
 
     private void UpdateViews()
     {
+        // PlayerInput can send leave events while the scene cameras are being destroyed.
+        if (waitingCamera == null)
+            return;
+
         int count = manager.playerCount;
         waitingCamera.cullingMask = count == 0 ? waitingCullingMask : 0;
         int width = count == 1 ? CoopPlayer.ViewWidth * 2 : CoopPlayer.ViewWidth;
@@ -96,7 +135,8 @@ public sealed class CoopSession : MonoBehaviour
             float slotWidth = Screen.width / (float)count;
             for (int slot = 0; slot < count; slot++)
             {
-                RenderTexture view = PlayerInput.all[slot].GetComponent<CoopPlayer>().View;
+                CoopPlayer player = PlayerInput.all[slot].GetComponent<CoopPlayer>();
+                RenderTexture view = player.View;
                 float fit = Mathf.Min(slotWidth / view.width, Screen.height / (float)view.height);
                 float scale = fit >= 1f ? Mathf.Floor(fit) : fit;
                 float width = view.width * scale;
@@ -105,6 +145,8 @@ public sealed class CoopSession : MonoBehaviour
                     Mathf.Floor(slot * slotWidth + (slotWidth - width) / 2f),
                     Mathf.Floor((Screen.height - height) / 2f), width, height);
                 GUI.DrawTexture(rect, view);
+                if (flagHolder != null)
+                    GUI.Box(new Rect(rect.x + 6f, rect.y + 6f, 48f, 22f), IsChaser(player) ? "TAG" : "RUN");
             }
         }
 
