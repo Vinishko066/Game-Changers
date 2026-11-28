@@ -15,7 +15,7 @@ Design: `ARCHITECTURE.md`. Codex rules: `AGENTS.md`.
 
 ## Status
 
-- **Current step:** Step 6
+- **Current step:** Step 9
 - **Current milestone:** M1, vertical slice "One socket, full loop"
 
 ---
@@ -59,31 +59,31 @@ Goal: walk around the room, do the socket task, travel to the Future to see the 
   - [x] F1 shows the seed and "Top socket → X, Bottom socket → Y"
   - [x] restarting Play several times shows the mapping changing; with a fixed seed in `GameConfig`, it never changes
 
-### [ ] Step 6: Task pop-up framework + socket mini-game
+### [x] Step 6: Task pop-up framework + socket mini-game
 - **Codex builds:** `TaskStation`, `TaskPopupHost`, `TaskPopupBase`, `Popups/SocketTaskPopup`, the `PopupOpened` / `PopupClosed` / `ChoiceChanged` events, `GameFlowState` + `GameFlowController` (states `Explore` and `Popup` only).
 - **Editor setup:** `Station_Socket` in `Shared` (socket + charger sprites in `Layer_Now`). The socket popup prefab (panel, 2 socket images, a selection highlight, a hint text). `TaskPopupHost` on the canvas. `GameFlowController` on `Systems`.
 - **Done when:**
-  - [ ] E at the socket opens the popup; the player cannot move while it is open
-  - [ ] ↑/↓ moves the highlight; E/Enter plugs in and closes; Esc closes without changing anything
-  - [ ] F1 shows the new choice; reopening shows the current choice highlighted; picking the other socket overwrites it
-  - [ ] the room shows no change in the Now (by design)
+  - [x] E at the socket opens the popup; the player cannot move while it is open
+  - [x] ↑/↓ moves the highlight; E/Enter plugs in and closes; Esc closes without changing anything
+  - [x] F1 shows the new choice; reopening shows the current choice highlighted; picking the other socket overwrites it
+  - [x] the room shows no change in the Now (by design)
 
-### [ ] Step 7: Time travel
+### [x] Step 7: Time travel
 - **Codex builds:** `TimeTravelSystem`, `TimeTravelSpot`, `RoomLayerSwitcher`, `UI/ScreenFader`, the `TravelStarted` / `TimeLayerChanged` / `TravelFinished` events, the `Traveling` flow state, and the `PlayerInteractor` filter by time layer.
 - **Editor setup:** the pink `Beanbag` in `Shared` (sprites in both layers). `Layer_Future` with a "default Future" room (placeholder: tinted copies of the Now sprites). `ScreenFader` at the top of the canvas. Wire `TimeTravelSystem` into `GameBootstrap`.
 - **Done when:**
-  - [ ] E on the beanbag: fade out → Future room → fade in; again: back to Now
-  - [ ] the player keeps the same position across travel and cannot move during the fade
-  - [ ] in the Future the socket shows no prompt; the beanbag does
-  - [ ] spamming E on the beanbag never breaks the fade or double-travels
+  - [x] E on the beanbag: fade out → Future room → fade in; again: back to Now
+  - [x] the player keeps the same position across travel and cannot move during the fade
+  - [x] in the Future the socket shows no prompt; the beanbag does
+  - [x] spamming E on the beanbag never breaks the fade or double-travels
 
-### [ ] Step 8: Future consequences
+### [x] Step 8: Future consequences
 - **Codex builds:** `Future/ConsequenceView`.
 - **Editor setup:** in `Layer_Future`: a fire object with `ConsequenceView(RoomOnFire)` and a "laptops charged" object with `ConsequenceView(LaptopsCharged)`.
 - **Done when:**
-  - [ ] before any choice, the Future shows the default room only
-  - [ ] the choice mapped to `RoomOnFire` (check F1) → Future shows fire; the other choice → fire gone, laptops charged
-  - [ ] changing the choice while standing in the Now updates the Future the next time you travel
+  - [x] before any choice, the Future shows the default room only
+  - [x] the choice mapped to `RoomOnFire` (check F1) → Future shows fire; the other choice → fire gone, laptops charged
+  - [x] changing the choice while standing in the Now updates the Future the next time you travel
 
 ### [ ] Step 9: Submit, endings, restart
 - **Codex builds:** `EndingDefinition`, `EndingEvaluator` (+ EditMode tests: priority order, `requiresAll`, `forbids`, fallback), `EndingProgress`, `SubmitDoor`, `UI/ConfirmDialog`, `EndingScreen`, the `SubmitRequested` / `FlowStateChanged` / `EndingReached` events, the `ConfirmSubmit` and `Ending` flow states, the restart (scene reload), and the F9 reset in `DebugOverlay`.
@@ -164,6 +164,9 @@ Blocked by design answers: final tasks and their options (Q13, Q14, Q15), ending
 
 Newest first. One line per finished step: date, step, note.
 
+- 2026-11-28: Step 8 done. Future shows fire / charged laptops. Design for Step 9: EndingTone, flow drives ConfirmDialog/EndingScreen directly.
+- 2026-11-28: Step 7 done. New rule: floor and walls are background (sorting layer Floor). ConsequenceView design fixed (holder + child targets).
+- 2026-11-28: Step 6 done. Socket pop-up works; choices saved and overwritten.
 - 2026-11-28: Step 5 done. 18 EditMode tests. Nit for Step 9: clear GameContext if GameBootstrap fails after a reload.
 - 2026-11-28: Step 3 done. Module `Run` renamed to `Model` (namespace clash with class `Run`).
 - 2026-11-28: Step 2 done. Steps 3 and 4 merged; camera now follows the player (ARCHITECTURE D12).

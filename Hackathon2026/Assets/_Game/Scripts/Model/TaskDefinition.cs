@@ -1,4 +1,5 @@
 using System;
+using GameChangers.Tasks;
 using UnityEngine;
 
 namespace GameChangers.Model
@@ -13,10 +14,12 @@ namespace GameChangers.Model
         [SerializeField] private string[] optionLabels = new string[OptionCount];
         [SerializeField] private ConsequenceDefinition[] consequencePool = new ConsequenceDefinition[OptionCount];
         [SerializeField] private bool randomizeMapping = true;
+        [SerializeField] private TaskPopupBase popupPrefab;
 
         public string Id => id;
         public string DisplayName => displayName;
         public bool RandomizeMapping => randomizeMapping;
+        public TaskPopupBase PopupPrefab => popupPrefab;
 
         public string GetOptionLabel(int option) => optionLabels[option];
         public ConsequenceDefinition GetPoolEntry(int index) => consequencePool[index];

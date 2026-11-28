@@ -89,6 +89,12 @@ namespace GameChangers.DebugTools
 
             var run = GameContext.Run;
             var text = new StringBuilder().Append("Seed: ").Append(run.Setup.Seed).AppendLine();
+            var travel = GameContext.TimeTravel;
+            text.Append("Time: ").Append(travel ? travel.CurrentLayer.ToString() : "—");
+            if (travel && travel.IsTraveling)
+                text.Append(" (traveling)");
+
+            text.AppendLine();
             foreach (var task in run.Tasks)
             {
                 text.Append(task.DisplayName).Append(": ");

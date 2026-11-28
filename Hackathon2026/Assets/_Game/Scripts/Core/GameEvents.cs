@@ -1,7 +1,10 @@
 using System;
+using GameChangers.Flow;
 using GameChangers.Input;
 using GameChangers.Interaction;
+using GameChangers.Model;
 using GameChangers.Player;
+using GameChangers.TimeTravel;
 using UnityEngine;
 
 namespace GameChangers.Core
@@ -10,6 +13,13 @@ namespace GameChangers.Core
     {
         public static event Action<InputMode> InputModeChanged;
         public static event Action<PlayerInteractor, Interactable> InteractionFocusChanged;
+        public static event Action<TaskDefinition> PopupOpened;
+        public static event Action<TaskDefinition> PopupClosed;
+        public static event Action<TaskDefinition, int> ChoiceChanged;
+        public static event Action<GameFlowState> FlowStateChanged;
+        public static event Action<TimeLayer> TravelStarted;
+        public static event Action<TimeLayer> TimeLayerChanged;
+        public static event Action<TimeLayer> TravelFinished;
 
         public static void RaiseInputModeChanged(InputMode mode)
         {
@@ -21,12 +31,27 @@ namespace GameChangers.Core
             InteractionFocusChanged?.Invoke(player, focus);
         }
 
+        public static void RaisePopupOpened(TaskDefinition task) => PopupOpened?.Invoke(task);
+        public static void RaisePopupClosed(TaskDefinition task) => PopupClosed?.Invoke(task);
+        public static void RaiseChoiceChanged(TaskDefinition task, int option) => ChoiceChanged?.Invoke(task, option);
+        public static void RaiseFlowStateChanged(GameFlowState state) => FlowStateChanged?.Invoke(state);
+        public static void RaiseTravelStarted(TimeLayer target) => TravelStarted?.Invoke(target);
+        public static void RaiseTimeLayerChanged(TimeLayer layer) => TimeLayerChanged?.Invoke(layer);
+        public static void RaiseTravelFinished(TimeLayer layer) => TravelFinished?.Invoke(layer);
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Reset()
         {
             // Clear every future event here because domain reload may be disabled.
             InputModeChanged = null;
             InteractionFocusChanged = null;
+            PopupOpened = null;
+            PopupClosed = null;
+            ChoiceChanged = null;
+            FlowStateChanged = null;
+            TravelStarted = null;
+            TimeLayerChanged = null;
+            TravelFinished = null;
         }
     }
 }

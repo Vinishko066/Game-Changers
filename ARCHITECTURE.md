@@ -100,6 +100,7 @@ Main
 
 Rendering conventions:
 - Sorting layers (bottom → top): `Floor`, `Objects`, `FX`. UI is a Canvas.
+- **Floor and walls are background:** sorting layer `Floor` (floor = order 0, walls = order 1), any pivot, no Y-sorting. Only free-standing objects (furniture, characters, props) go on `Objects` with a bottom-center pivot.
 - Top-down depth = **Y-sorting**: objects lower on screen draw in front. Example: the player walks "behind" a desk when above it and "in front" when below it. Set in `Renderer2D.asset`: Transparency Sort Mode = Custom Axis, axis = (0, 1, 0). Sprites on `Objects` use Sprite Sort Point = Pivot, pivot at the bottom-center.
 - One pixels-per-unit (PPU) value for all sprites. Assumed **32**. Change it once in the art import settings if the artist works in another size.
 - Physics layers: `Player`, `Walls`, `Interactable`.
@@ -235,7 +236,8 @@ New mini-game = new `TaskPopupBase` subclass + prefab. Nothing else changes.
 
 ### 5.9 Future consequences
 
-- `ConsequenceView` (on objects inside `Layer_Future`): holds a `ConsequenceDefinition` and a `GameObject` target (default: itself). The target is active only while `Run.HasConsequence(c)` is true. It refreshes on `Start` and on `ChoiceChanged`.
+- `ConsequenceView` (on a holder object inside `Layer_Future`): holds a `ConsequenceDefinition`, `GameObject[] targets` and `bool invert`. The targets are children of the holder, **never the holder itself**: a component that deactivates its own GameObject can never turn back on. Targets are active while `Run.HasConsequence(c)` is true (or false, when `invert`). It refreshes in `OnEnable` and `Start`, because `Layer_Future` is inactive most of the time and misses events, and on `ChoiceChanged`.
+- Props that sit *on* furniture (laptops on a desk) get a `SortingGroup` on their parent, placed just below the furniture's pivot, so the whole group Y-sorts as one object in front of the furniture.
 - Several views can be active at once. That gives stacking: fire + wrecked room together.
 - The "default Future" room = the Future sprites that have no `ConsequenceView`.
 - The NPC's Future look (exhausted, crying) is also a `ConsequenceView`.
@@ -247,7 +249,7 @@ EndingDefinition : ScriptableObject
   string id                         stable key for PlayerPrefs
   string title, [TextArea] body
   Sprite art
-  bool isSecret
+  EndingTone tone                   Good | Bad | Secret (Bad adds "Try again")
   ConsequenceDefinition[] requiresAll
   ConsequenceDefinition[] forbids
 
@@ -260,7 +262,8 @@ EndingEvaluator (static, pure)
 - Example: Secret = requires `LaptopsCharged`, `ProjectDone`, `WindowOpen`. Win = requires `LaptopsCharged`, `ProjectDone`. Win fires only when Secret did not.
 - `EndingProgress` (static): `MarkFound(ending)`, `FoundCount(config)`, `TotalCount(config)`, `ResetAll()`, all in `PlayerPrefs` (`ending_found_<id>`).
 - `SubmitDoor : Interactable`. If `!Run.AllTasksChosen`, its prompt reads "Finish all tasks first" and `Interact` does nothing. Otherwise `Interact` raises `SubmitRequested`.
-- `EndingScreen` (UI): on `EndingReached(ending)`, shows the art, title, body and "You found X of N endings". Bad endings add "Try again". Submit → reload `Main`.
+- `EndingScreen` (UI widget): `GameFlowController` calls `Show(ending, found, total, input, onContinue)`. It shows the art, title, body and "You found X of N endings". Bad endings add "Try again". Submit → `onContinue` → the flow reloads `Main`.
+- `ConfirmDialog` (UI widget, generic): `Show(message, input, onResult)`. Navigate picks Yes/No (default No), Submit confirms, Cancel = No.
 
 ### 5.11 Game flow (state machine)
 
@@ -308,10 +311,10 @@ A **state machine** means the game is always in exactly one named state. Each st
 | `ChoiceChanged` | `TaskDefinition`, `int` | `TaskPopupHost` | `ConsequenceView`, `SubmitDoor`, `DebugOverlay` |
 | `TravelStarted` / `TravelFinished` | `TimeLayer` (target) | `TimeTravelSystem` | `GameFlowController` |
 | `TimeLayerChanged` | `TimeLayer` | `TimeTravelSystem` | `RoomLayerSwitcher`, `PlayerInteractor` |
-| `SubmitRequested` | none | `SubmitDoor` | `GameFlowController` |
+| `SubmitRequested` | `InputReader` (of the actor) | `SubmitDoor` | `GameFlowController` |
 | `FlowStateChanged` | `GameFlowState` | `GameFlowController` | UI views |
 | `InputModeChanged` | `InputMode` | `GameFlowController` | `InputReader` |
-| `EndingReached` | `EndingDefinition` | `GameFlowController` | `EndingScreen` |
+| `EndingReached` | `EndingDefinition` | `GameFlowController` | juice / audio (later), `DebugOverlay` |
 
 Adding an event = add it to this table first.
 
@@ -335,7 +338,7 @@ Adding an event = add it to this table first.
 
 1. **One writer per piece of state.** `Run` ← `TaskPopupHost`. Flow state ← `GameFlowController`. Time layer ← `TimeTravelSystem`. `GameContext` ← `GameBootstrap`. Everyone else reads.
 2. **Views never mutate.** A view (prompt, consequence view, ending screen, layer switcher) only listens and shows.
-3. **Cross-system calls go through events**, except three direct calls by design: `Interactable.Interact`, `TaskPopupHost.Open`, `TimeTravelSystem.Travel`.
+3. **Cross-system calls go through events**, except these direct calls by design: `Interactable.Interact`, `TaskPopupHost.Open`, `TimeTravelSystem.Travel`, and `GameFlowController` → `ConfirmDialog.Show` / `EndingScreen.Show` (modal widgets that need the actor's `InputReader`).
 4. **Only `InputReader` touches the Input System.** No `Keyboard.current`, no `Gamepad.current` anywhere else.
 5. **Content is data.** Tasks, consequences and endings are ScriptableObjects. Code never names a specific task or ending (no `if (task.id == "ChargeLaptops")`).
 6. **Mini-games are sealed boxes.** A popup outputs an option index. It never reads `Run`, `GameContext` or other systems.

@@ -32,15 +32,19 @@ namespace GameChangers.Player
         private void OnEnable()
         {
             input.InteractPressed += OnInteractPressed;
+            GameEvents.TimeLayerChanged += OnTimeLayerChanged;
         }
 
         private void OnDisable()
         {
+            GameEvents.TimeLayerChanged -= OnTimeLayerChanged;
             if (input)
                 input.InteractPressed -= OnInteractPressed;
 
             SetFocus(null);
         }
+
+        private void OnTimeLayerChanged(TimeLayer layer) => currentLayer = layer;
 
         private void FixedUpdate()
         {
