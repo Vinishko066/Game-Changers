@@ -1,6 +1,7 @@
 using System;
 using GameChangers.Core;
 using GameChangers.Endings;
+using GameChangers.Flow;
 using GameChangers.Input;
 using TMPro;
 using UnityEngine;
@@ -9,11 +10,13 @@ using UnityEngine.UI;
 
 namespace GameChangers.Demo
 {
-    // Operator controls for a demo laptop: hold Esc (or Start) to quit, Ctrl+Shift+F9 to reset found endings.
+    // Operator controls for a demo laptop: hold Esc (or Start) to go back to the main menu, Ctrl+Shift+F9 to reset found endings.
     // They work in release builds, where the F1/F9 debug tools are off.
     public sealed class DemoControls : MonoBehaviour
     {
         [SerializeField] private LocalPlayers players;
+        [SerializeField] private GameFlowController flow;
+        [Tooltip("The hold bar: \"Hold Esc / Start: main menu\".")]
         [SerializeField] private GameObject quitRoot;
         [SerializeField] private Image quitFill;
         [SerializeField] private TMP_Text toast;
@@ -31,13 +34,13 @@ namespace GameChangers.Demo
         private float toastRemaining;
         private float cursorIdle;
 
-        public event Action QuitConfirmed;
+        public event Action MenuRequested;
 
         public float QuitProgress => quitTimer?.Progress ?? 0f;
 
         private void Awake()
         {
-            string missing = !players ? nameof(players) : !quitRoot ? nameof(quitRoot) : !quitFill ? nameof(quitFill) :
+            string missing = !players ? nameof(players) : !flow ? nameof(flow) : !quitRoot ? nameof(quitRoot) : !quitFill ? nameof(quitFill) :
                 !toast ? nameof(toast) : null;
             if (missing != null)
             {
@@ -72,9 +75,10 @@ namespace GameChangers.Demo
         private void Update()
         {
             float delta = Time.unscaledDeltaTime;
-            bool held = IsHeld(players.First) || IsHeld(players.Second);
+            // Only in a run: on the main menu itself there is nowhere to go back to, so the hold does nothing.
+            bool held = flow.CanReturnToMenu && (IsHeld(players.First) || IsHeld(players.Second));
             if (quitTimer.Tick(held, delta))
-                Quit();
+                ReturnToMenu();
 
             bool showBar = held && !quitTimer.IsComplete && quitTimer.Held >= showAfterSeconds;
             if (quitRoot.activeSelf != showBar)
@@ -116,15 +120,11 @@ namespace GameChangers.Demo
             toastRemaining = toastSeconds;
         }
 
-        private void Quit()
+        // The game never closes from the pad or keyboard during a demo; Alt+F4 still closes the window.
+        private void ReturnToMenu()
         {
-            QuitConfirmed?.Invoke();
-#if UNITY_EDITOR
-            // Leaving Play Mode here would also end a running test, so the Editor only reports it.
-            Debug.Log("Quit requested (ignored in the Editor)", this);
-#else
-            Application.Quit();
-#endif
+            MenuRequested?.Invoke();
+            flow.ReturnToMainMenu();
         }
     }
 }

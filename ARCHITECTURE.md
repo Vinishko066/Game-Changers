@@ -63,7 +63,7 @@ Game-Changers/                      repo root (Codex working directory)
       │  │  ├─ Flow/                GameFlowState, GameFlowController, RunClock (pure)
       │  │  ├─ UI/                  ScreenFader, ConfirmDialog, IntroScreen (mode menu), EndingGallery, CharacterSelectScreen
       │  │  ├─ DebugTools/          DebugOverlay
-      │  │  └─ Demo/                DemoControls (hold-to-quit, release reset combo), HoldTimer (pure)
+      │  │  └─ Demo/                DemoControls (hold for main menu, release reset combo), HoldTimer (pure)
       │  ├─ Editor/                 GameChangers.Editor.asmdef: editor-only tools (namespace GameChangers.EditorTools)
       │  ├─ Tests/
       │  │  ├─ EditMode/            GameChangers.Tests.EditMode.asmdef + tests
@@ -455,8 +455,8 @@ Adding an event = add it to this table first.
 ## 10b. Demo builds
 
 - `GameControls` has a `System` map that `InputReader` keeps enabled in every mode and build: `QuitHold` (Esc, gamepad Start) and `ResetProgressCombo` (Ctrl+Shift+F9, a TwoModifiers composite). The `Debug` map (F1, F9) stays development-only.
-- `DemoControls` (under `UI/DemoControls` in `Main`) reads `InputReader.QuitHeld` for P1 and P2, runs a `HoldTimer` (2 s, unscaled) and calls `Application.Quit`. The Editor only logs, so tests are not ended. The combo calls `EndingProgress.ResetAll` and shows a toast. In builds the cursor shows while the mouse moves or clicks and hides after `cursorIdleSeconds` (3 s) of rest, since the menus have mouse buttons.
-- `GameChangers/Build/Windows Release` (`EditorTools.WindowsBuild`) builds `Builds/Windows/GameChangers.exe` from the enabled scenes. It applies the demo player settings: full-screen window, native resolution, Alt+Enter, single instance. `Windows Development` keeps F1 and F9.
+- `DemoControls` (under `UI/DemoControls` in `Main`) reads `InputReader.QuitHeld` for P1 and P2, runs a `HoldTimer` (2 s, unscaled) while `GameFlowController.CanReturnToMenu` (any state but `Intro`), raises `MenuRequested` and calls `GameFlowController.ReturnToMainMenu`, which clears the restart skip and reloads `Main`, so the intro menu shows again. Nothing calls `Application.Quit`; Alt+F4 closes the window. The combo calls `EndingProgress.ResetAll` and shows a toast. In builds the cursor shows while the mouse moves or clicks and hides after `cursorIdleSeconds` (3 s) of rest, since the menus have mouse buttons.
+- `GameChangers/Build/Windows Release` (`EditorTools.WindowsBuild`) builds `Builds/The Hackathon Effect/The Hackathon Effect.exe` from the enabled scenes (zip that whole folder for the demo laptop). It applies the demo player settings: product name "The Hackathon Effect" (window title), full-screen window, native resolution, Alt+Enter, single instance. `Windows Development` keeps F1 and F9.
 
 ## 11. Known risks and assumptions
 

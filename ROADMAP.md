@@ -216,6 +216,8 @@ Built on assumptions until the team answers: Q30-Q33 in `CLAUDE.md`. Steps 11 an
 
 Newest first. One line per finished step: date, step, note.
 
+- 2026-11-29: Holding Esc / Start for 2 s now returns to the main menu instead of quitting (bar "Hold Esc / Start: main menu"; does nothing on the menu itself). The release build is now `Builds/The Hackathon Effect/The Hackathon Effect.exe` with the product name "The Hackathon Effect". `DemoControlsPlayModeTests` 4/4.
+
 - 2026-11-29: Message bar fix after playtest feedback: spoken/flavor lines no longer overlap the interaction prompts. The bubble is light (prompts stay dark), sits above the P1 prompt and above P2's in co-op, grows with the text, and sleeper lines put the name on its own line. New PlayMode checks for solo and co-op layout; `RecordsAndSleepersPlayModeTests` 6/6.
 
 - 2026-11-29: Wave 7 (C09): hackathon clock with a fastest-submit record per ending (ending screen + gallery), gallery shows hidden endings darkened behind "?" with riddles, unpicked students mumble context lines when poked (Now progress / Future consequences / per student / grumpy), and a run allows 2 naps into the Future (prompt countdown, hints in the menu and select). EditMode 241/241, PlayMode 48/48 (9 fixtures), content preview 0 changes, console 0 errors. Human playtest pending.

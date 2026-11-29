@@ -65,35 +65,53 @@ namespace GameChangers.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator HoldingEscapeQuitsOnceAndATapDoesNothing()
+        public IEnumerator HoldingEscapeReturnsToTheMainMenuAndATapDoesNothing()
         {
             yield return StartSolo();
-            int quits = 0;
-            demo.QuitConfirmed += () => quits++;
+            int requests = 0;
+            demo.MenuRequested += () => requests++;
             var bar = Reference<GameObject>(demo, "quitRoot");
+            Assert.That(bar.GetComponentInChildren<TMP_Text>(true).text, Does.Contain("main menu"));
 
             Tap(Key.Escape);
             yield return new WaitForSecondsRealtime(0.5f);
-            Assert.That(bar.activeSelf, Is.False, "A tap must not show the quit bar.");
+            Assert.That(bar.activeSelf, Is.False, "A tap must not show the hold bar.");
             Assert.That(demo.QuitProgress, Is.Zero);
 
-            LogAssert.Expect(LogType.Log, "Quit requested (ignored in the Editor)");
             Keys(new KeyboardState(Key.Escape));
             yield return new WaitForSecondsRealtime(1f);
             Assert.That(bar.activeSelf, Is.True);
             Assert.That(demo.QuitProgress, Is.InRange(0.3f, 0.8f));
             yield return new WaitForSecondsRealtime(1.4f);
             Keys(default);
-            Assert.That(quits, Is.EqualTo(1));
-            Assert.That(bar.activeSelf, Is.False);
+            Assert.That(requests, Is.EqualTo(1));
+            yield return AssertBackOnTheMainMenu();
         }
 
         [UnityTest]
-        public IEnumerator HoldingStartOnTheGamepadAlsoQuits()
+        public IEnumerator HoldingEscapeOnTheMainMenuDoesNothing()
+        {
+            yield return SceneManager.LoadSceneAsync("Main");
+            yield return null;
+            demo = Object.FindFirstObjectByType<DemoControls>();
+            var flow = Object.FindFirstObjectByType<GameFlowController>();
+            int requests = 0;
+            demo.MenuRequested += () => requests++;
+            Keys(new KeyboardState(Key.Escape));
+            yield return new WaitForSecondsRealtime(2.4f);
+            Keys(default);
+            Assert.That(requests, Is.Zero);
+            Assert.That(Reference<GameObject>(demo, "quitRoot").activeSelf, Is.False);
+            Assert.That(flow, Is.Not.Null, "The scene was not reloaded.");
+            Assert.That(flow.State, Is.EqualTo(GameFlowState.Intro));
+        }
+
+        [UnityTest]
+        public IEnumerator HoldingStartOnTheGamepadAlsoReturnsToTheMenu()
         {
             yield return StartSolo();
-            int quits = 0;
-            demo.QuitConfirmed += () => quits++;
+            int requests = 0;
+            demo.MenuRequested += () => requests++;
 
             // A gamepad player is already on the gamepad: any button moves the solo player there first.
             Pad(new GamepadState().WithButton(GamepadButton.DpadDown));
@@ -101,10 +119,26 @@ namespace GameChangers.Tests.PlayMode
             yield return new WaitForSecondsRealtime(0.2f);
             Assert.That(Object.FindFirstObjectByType<LocalPlayers>().First.UsesGamepad, Is.True);
             Pad(new GamepadState().WithButton(GamepadButton.Start));
-            LogAssert.Expect(LogType.Log, "Quit requested (ignored in the Editor)");
             yield return new WaitForSecondsRealtime(2.4f);
             Pad(default);
-            Assert.That(quits, Is.EqualTo(1));
+            Assert.That(requests, Is.EqualTo(1));
+            yield return AssertBackOnTheMainMenu();
+        }
+
+        private static IEnumerator AssertBackOnTheMainMenu()
+        {
+            GameFlowController flow = null;
+            float deadline = Time.realtimeSinceStartup + 5f;
+            while (Time.realtimeSinceStartup < deadline)
+            {
+                yield return null;
+                flow = Object.FindFirstObjectByType<GameFlowController>();
+                if (flow && flow.State == GameFlowState.Intro) break;
+            }
+            Assert.That(flow, Is.Not.Null);
+            Assert.That(flow.State, Is.EqualTo(GameFlowState.Intro), "The run is abandoned for the main menu.");
+            var intro = Object.FindFirstObjectByType<GameChangers.UI.IntroScreen>();
+            Assert.That(Reference<GameObject>(intro, "root").activeSelf, Is.True, "The mode menu is showing.");
         }
 
         [UnityTest]

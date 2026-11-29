@@ -461,7 +461,7 @@ The Future fire is an animated flame loop on the table. The table, laptops and e
 - Single player.
 - Keyboard or an Xbox-style gamepad (ARCHITECTURE D7). Pressing A on Single Player starts on that gamepad; E, Enter or Space starts on the keyboard. The player then follows the device used last: a key press switches to the keyboard, a button or a clear stick push switches to the gamepad. Prompts and hints follow the device (E/Esc on the keyboard, A/B on the gamepad). F1 and F9 stay keyboard-only debug keys (development builds). `TBD(Q26)`
 - Actions: move, interact, choose an option (↑/↓), confirm, back, and station-specific inputs (e.g. mash).
-- Demo operator keys, in every build: hold Esc (or Start on a gamepad) for 2 seconds to quit, with a bar that appears after a short delay; Ctrl+Shift+F9 resets the found endings and shows a short notice.
+- Demo operator keys, in every build: hold Esc (or Start on a gamepad) for 2 seconds to abandon the run and go back to the main menu, with a bar "Hold Esc / Start: main menu" that appears after a short delay (on the main menu itself the hold does nothing; the game never closes from the keyboard or pad, Alt+F4 closes the window); Ctrl+Shift+F9 resets the found endings and shows a short notice.
 - The player controls the student they picked (§13.2b). There is no NPC teammate any more.
 - The menus and the ending screen also have mouse buttons (Single Player, Co-op, Endings, Back, Replay). In the build the cursor appears when the mouse moves and hides after 3 seconds of rest.
 

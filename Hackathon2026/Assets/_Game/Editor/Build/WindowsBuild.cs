@@ -10,8 +10,9 @@ namespace GameChangers.EditorTools
     // One-click Windows builds for the demo laptop. Output goes to Builds/ next to Assets/ (ignored by git).
     public static class WindowsBuild
     {
-        public const string ReleasePath = "Builds/Windows/GameChangers.exe";
-        public const string DevelopmentPath = "Builds/WindowsDev/GameChangers.exe";
+        public const string GameName = "The Hackathon Effect";
+        public const string ReleasePath = "Builds/" + GameName + "/" + GameName + ".exe";
+        public const string DevelopmentPath = "Builds/" + GameName + " (Dev)/" + GameName + ".exe";
 
         [MenuItem("GameChangers/Build/Windows Release")]
         public static void BuildReleaseMenu() => Report(BuildRelease());
@@ -44,6 +45,8 @@ namespace GameChangers.EditorTools
         // and a second launch focuses the running game instead of opening another copy.
         public static void ApplyDemoPlayerSettings()
         {
+            // The window title and the taskbar name.
+            PlayerSettings.productName = GameName;
             PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow;
             PlayerSettings.defaultIsNativeResolution = true;
             PlayerSettings.allowFullscreenSwitch = true;

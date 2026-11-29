@@ -149,6 +149,17 @@ namespace GameChangers.Flow
                 RunTime.EndingLine(seconds, previousBest, newRecord));
         }
 
+        // Hold Esc / Start: abandon the run and show the intro menu again (mode, then student select).
+        public bool CanReturnToMenu => State != GameFlowState.Intro;
+
+        public void ReturnToMainMenu()
+        {
+            if (!CanReturnToMenu)
+                return;
+            skipIntroOnce = false;
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
+
         private void Restart()
         {
             skipIntroOnce = true;
