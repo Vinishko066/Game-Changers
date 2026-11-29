@@ -160,6 +160,111 @@ def music(future):
     return buffer
 
 
+def hard_techno():
+    """Original hard-techno loop for the Future: 150 BPM, distorted rumble kick, rave lead.
+
+    Genre-style only (driving kick, offbeat hats, minor riff, hoover stabs); no melody is copied.
+    16 bars: 1-4 kick + rumble + hats, 5-8 add claps and the riff, 9-16 full with hoover stabs.
+    """
+    bpm = 150
+    beat = 60 / bpm
+    bars = 16
+    buffer = silence(bars * 4 * beat)
+    a2 = 110.0
+    riff = (0, 0, 12, 0, 3, 0, 10, 7, 0, 0, 12, 0, 15, 12, 10, 7)  # semitones over A, one bar of 16ths
+    roots = (0, 0, -2, -4)  # A, A, G, F: the riff follows the bass every bar
+    for bar in range(bars):
+        start = bar * 4 * beat
+        root = a2 * 2 ** (roots[bar % 4] / 12)
+        for step in range(4):
+            when = start + step * beat
+            # distorted kick: pitch drop plus click
+            layer(buffer, when, .32, 170, end=42, gain=1.25, color=.35, decay=3.2)
+            layer(buffer, when, .012, 3200, gain=.35, noise=.6, decay=9, seed=2000 + bar * 4 + step)
+            # rumble: dark low tail on the offbeat 16ths
+            for sub in (1, 2, 3):
+                layer(buffer, when + sub * beat / 4, beat / 4 * .95, root / 2 * 1.002, gain=.22 - .04 * sub,
+                      color=.9, noise=.25, decay=2.5, seed=2100 + bar * 16 + step * 4 + sub)
+            # offbeat open hat
+            layer(buffer, when + beat / 2, .11, 7000, gain=.16, noise=.97, decay=4, seed=2300 + bar * 4 + step)
+        for sixteenth in range(16):
+            layer(buffer, start + sixteenth * beat / 4, .025, 9000, gain=.07 if sixteenth % 2 else .1,
+                  noise=.98, decay=7, seed=2400 + bar * 16 + sixteenth)
+        if bar >= 4:
+            for clap in (1, 3):
+                for flam in range(3):
+                    layer(buffer, start + clap * beat + flam * .009, .16, 1400, end=900, gain=.22,
+                          noise=.92, decay=4.5, seed=2600 + bar * 8 + clap * 3 + flam)
+            for sixteenth, semitone in enumerate(riff):
+                note = root * 2 * 2 ** (semitone / 12)
+                layer(buffer, start + sixteenth * beat / 4, beat / 4 * .8, note, gain=.15, color=1.4,
+                      decay=3.5, wobble=.05)
+                layer(buffer, start + sixteenth * beat / 4, beat / 4 * .8, note * 1.007, gain=.08, color=1.4, decay=3.5)
+        if bar >= 8 and bar % 2 == 0:
+            # hoover stab: detuned minor chord that bends down over two beats
+            for semitone in (0, 3, 7, 12):
+                for detune in (.994, 1.0, 1.006):
+                    layer(buffer, start, 2 * beat, root * 2 * 2 ** (semitone / 12) * detune * 1.06,
+                          end=root * 2 * 2 ** (semitone / 12) * detune, gain=.045, color=1.2, wobble=.5, decay=1.2)
+        if bar == bars - 1:
+            # snare roll back into the loop start
+            for hit in range(8):
+                layer(buffer, start + 2 * beat + hit * beat / 4, .08, 1800, gain=.08 + .02 * hit,
+                      noise=.9, decay=5, seed=2800 + hit)
+    # drive the whole mix like an overdriven master bus
+    peak = max(map(abs, buffer)) or 1.0
+    return [math.tanh(2.2 * sample / peak) for sample in buffer]
+
+
+def hard_techno_now():
+    """The Now's sibling of hard_techno(): same 150 BPM and 16 bars, so travel crossfades in place.
+
+    Brighter and lighter: bouncy offbeat bass instead of the rumble, a cleaner high riff over
+    A-D-C-G, rising arpeggio stabs, claps from bar 2 and less drive. Original material, genre-style only.
+    """
+    bpm = 150
+    beat = 60 / bpm
+    bars = 16
+    buffer = silence(bars * 4 * beat)
+    a2 = 110.0
+    riff = (0, 7, 12, 7, 3, 7, 15, 12, 0, 7, 12, 7, 10, 12, 7, 3)
+    roots = (0, 5, 3, -2)  # A, D, C, G
+    for bar in range(bars):
+        start = bar * 4 * beat
+        root = a2 * 2 ** (roots[bar % 4] / 12)
+        for step in range(4):
+            when = start + step * beat
+            layer(buffer, when, .26, 160, end=48, gain=1.1, color=.25, decay=3.6)
+            layer(buffer, when, .01, 3800, gain=.3, noise=.6, decay=9, seed=3000 + bar * 4 + step)
+            # offbeat bass, the bounce of hard dance
+            layer(buffer, when + beat / 2, beat / 2 * .8, root / 2, gain=.32, color=.7, decay=3, seed=3100 + bar * 4 + step)
+            layer(buffer, when + beat / 2, .1, 8000, gain=.13, noise=.97, decay=4, seed=3200 + bar * 4 + step)
+        for sixteenth in range(16):
+            layer(buffer, start + sixteenth * beat / 4, .02, 10000, gain=.06 if sixteenth % 2 else .085,
+                  noise=.98, decay=7, seed=3300 + bar * 16 + sixteenth)
+        if bar >= 2:
+            for clap in (1, 3):
+                for flam in range(2):
+                    layer(buffer, start + clap * beat + flam * .008, .14, 1600, end=1000, gain=.18,
+                          noise=.9, decay=5, seed=3400 + bar * 8 + clap * 2 + flam)
+        if bar >= 4:
+            for sixteenth, semitone in enumerate(riff):
+                note = root * 4 * 2 ** (semitone / 12)
+                layer(buffer, start + sixteenth * beat / 4, beat / 4 * .7, note, gain=.11, color=.7, decay=4)
+                layer(buffer, start + sixteenth * beat / 4, beat / 4 * .7, note * 1.005, gain=.05, color=.7, decay=4)
+        if bar >= 8 and bar % 4 == 0:
+            # rising arpeggio stab: minor triad climbing over one beat
+            for index, semitone in enumerate((0, 3, 7, 12, 15, 19)):
+                layer(buffer, start + index * beat / 6, beat * .6, root * 2 * 2 ** (semitone / 12),
+                      gain=.06, color=1.0, decay=2.4)
+        if bar == bars - 1:
+            for hit in range(8):
+                layer(buffer, start + 2 * beat + hit * beat / 4, .07, 2000, gain=.06 + .015 * hit,
+                      noise=.9, decay=5, seed=3800 + hit)
+    peak = max(map(abs, buffer)) or 1.0
+    return [math.tanh(1.6 * sample / peak) for sample in buffer]
+
+
 TV_STYLES = {
     # name: beats per minute, bars, chord roots (semitones from C3), chord shape, lead color, lead octave
     'lofi': (76, 8, (0, 9, 5, 7), (0, 4, 7, 11), .2, 2),
@@ -265,8 +370,12 @@ def main():
             '|---|---:|---:|---|']
     for name, (samples, level) in effects().items():
         rows.append(write_audio(sfx, name, samples, level))
-    rows.append(write_audio(tracks, 'music_now', music(False), -3.1))
-    rows.append(write_audio(tracks, 'music_future', music(True), -3.1))
+    # The Now plays the brighter hard-techno sibling of the Future loop (user request, wave 6).
+    # music(False) is the original calm version.
+    rows.append(write_audio(tracks, 'music_now', hard_techno_now(), -5.0))
+    # The Future plays an original hard-techno loop (user request, wave 6). music(True) is the old calm version.
+    # Peak -5.9 dBFS keeps the dense, driven mix about 2.5 dB louder than the Now loop instead of 5.
+    rows.append(write_audio(tracks, 'music_future', hard_techno(), -5.9))
     for style in TV_STYLES:
         rows.append(write_audio(tracks, f'music_tv_{style}', tv_music(style), -3.1))
     MANIFEST.write_bytes(('\n'.join(rows) + '\n').encode('utf-8'))

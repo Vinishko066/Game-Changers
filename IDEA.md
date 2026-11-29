@@ -476,7 +476,8 @@ Audio uses synthesized chiptune loops with the same harmonic pattern across time
 - After choosing the mode, each player picks one of five students: Pink Hair (the original hero), Green Cap, Overalls, Orange Hoodie, Purple Dress. In co-op, P1 picks on the keyboard and P2 on the gamepad, and they cannot pick the same student. A restart keeps the picks.
 - The students nobody picked sleep in the room with floating Zs: on the blue, green and orange beanbags in the lounge, and the fourth (single player only) head-down at the desk. They are scenery, in both times.
 - The NPC student is gone from the room, in the Now and in the Future. AC outcomes read through frost, heat haze and the open window.
-- The lounge TV works in the Now only: Interact steps Off → Lo-fi → Chiptune → Jazz → Synthwave → Off. A channel replaces the Now music; the Future keeps its own music and shows the TV broken. Art for the TV and the sleeping poses is placeholder.
+- The lounge TV works in the Now only: Interact steps Off → Lo-fi → Chiptune → Jazz → Synthwave → Off. A channel replaces the Now music; the Future keeps its own music and shows the TV broken.
+- Both times play original hard-techno loops at 150 BPM, 16 bars each. They follow the spirit of hard-techno remixes, with no copied melody. The Now is brighter and lighter: bouncy offbeat bass, a clean high riff over A–D–C–G, rising arpeggio stabs. The Future is darker and driven: rumble kick, a minor rave riff and hoover stabs. The loops match in length, so a trip keeps the beat and only the mood changes. The TV channels still replace the Now loop. Art for the TV and the sleeping poses is placeholder.
 
 ### 13.3 Custom hardware `STRETCH`
 

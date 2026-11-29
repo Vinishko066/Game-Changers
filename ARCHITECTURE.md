@@ -437,7 +437,7 @@ Adding an event = add it to this table first.
 
 - `Data/Characters`: five `CharacterDefinition` assets (walk frames, idle pose) in a `CharacterRoster`. The `Character*` sprites import at 32 PPU with the foot pivot at 8/64, like the hero's walk frames.
 - `CharacterSelectScreen` (on the `UI` object, panel `UI/CharacterSelect`) runs after the intro mode menu. It stores the picks in the static `PartySelection`, so a restart keeps them. `CharacterCast` (`Systems`) runs `CastPlanner` to dress P1/P2 through `PlayerWalkVisual.Apply`. It fills `Room/Sleepers` beds in order: three beanbags, then the desk seat.
-- `TvSet` (`Shared/Tv`, Now only) cycles `SoundBank.TvChannels` and calls `AudioService.SetNowMusicOverride`. The Future keeps `music_future`; switching back to the Now resumes the channel. Like `StationJuice`, it calls `AudioService` directly.
+- `TvSet` (`Shared/Tv`, Now only) cycles `SoundBank.TvChannels` and calls `AudioService.SetNowMusicOverride`. The Future keeps `music_future`. `music_now` and `music_future` are 25.6 s hard-techno siblings with equal sample counts, and the Future is about 1 dB louder. `AudioService` keeps the playback position only between loops of equal length, so travel crossfades in place, while a TV channel starts from the top. Switching back to the Now resumes the channel. Like `StationJuice`, it calls `AudioService` directly.
 
 ## 10b. Demo builds
 
