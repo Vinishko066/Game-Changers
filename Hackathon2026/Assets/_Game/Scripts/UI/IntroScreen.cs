@@ -4,37 +4,47 @@ using GameChangers.Input;
 using GameChangers.Player;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace GameChangers.UI
 {
     public sealed class IntroScreen : MonoBehaviour
     {
         [SerializeField] private GameObject root;
-        [SerializeField] private TMP_Text title;
+        [SerializeField] private Image logo;
         [SerializeField] private TMP_Text premise;
         [SerializeField] private TMP_Text controls;
         [SerializeField] private TMP_Text hint;
-        [SerializeField] private string titleText = "Game Changers";
         [SerializeField, TextArea] private string premiseText =
-            "Two students. One hackathon room. Two times.\nEvery choice you make now changes the room in the future.";
+            "Five students. One hackathon room. Two times.\nEvery choice you make now changes the room in the future.";
         [SerializeField, TextArea] private string controlsText =
             "WASD / Arrows / Stick: move    E / A: interact    Esc / B: back\nNap on the pink beanbag to see the future.\nSubmit your project at the door.";
         [Tooltip("Optional. When both are set, players pick a student after choosing the mode.")]
         [SerializeField] private CharacterSelectScreen characterSelect;
         [SerializeField] private CharacterRoster roster;
+        [SerializeField] private Button[] modeButtons;
+        [SerializeField] private EndingGallery gallery;
+        [SerializeField] private Button waitingBackButton;
+
+        private enum MenuChoice { Solo, Coop, Endings }
+        private static readonly Color SelectedColor = new Color32(108, 72, 166, 255);
+        private static readonly Color RestingColor = new Color32(48, 36, 73, 255);
 
         private InputReader input;
         private LocalPlayers players;
         private Action onStart;
-        private bool coopSelected;
+        private MenuChoice selection;
         private bool waiting;
         private bool startedOnGamepad;
         private bool selecting;
 
         private void Awake()
         {
-            string missing = !root ? nameof(root) : !title ? nameof(title) : !premise ? nameof(premise) :
-                !controls ? nameof(controls) : !hint ? nameof(hint) : null;
+            string missing = !root ? nameof(root) : !logo ? nameof(logo) : !premise ? nameof(premise) :
+                !controls ? nameof(controls) : !hint ? nameof(hint) : !gallery ? nameof(gallery) :
+                !waitingBackButton ? nameof(waitingBackButton) :
+                modeButtons == null || modeButtons.Length != 3 || Array.Exists(modeButtons, button => !button)
+                    ? nameof(modeButtons) : null;
             if (missing != null)
             {
                 Debug.LogError($"{name}: {missing} is not assigned", this);
@@ -43,6 +53,13 @@ namespace GameChangers.UI
             }
 
             root.SetActive(false);
+            gallery.BackRequested += Back;
+            waitingBackButton.onClick.AddListener(Back);
+            for (int index = 0; index < modeButtons.Length; index++)
+            {
+                var choice = (MenuChoice)index;
+                modeButtons[index].onClick.AddListener(() => ClickChoice(choice));
+            }
         }
 
         public void Show(InputReader input, LocalPlayers players, Action onStart)
@@ -55,12 +72,17 @@ namespace GameChangers.UI
             this.onStart = onStart ?? throw new ArgumentNullException(nameof(onStart));
             this.input = input;
             this.players = players;
-            coopSelected = false;
+            selection = MenuChoice.Solo;
             waiting = false;
-            title.text = titleText;
             premise.text = premiseText;
             controls.text = controlsText;
             root.SetActive(true);
+            SubscribeMenu();
+            Refresh();
+        }
+
+        private void SubscribeMenu()
+        {
             input.SubmitPressed += Submit;
             input.NavigatePerformed += Navigate;
             input.CancelPressed += Back;
@@ -72,18 +94,38 @@ namespace GameChangers.UI
                 players.DevicesChanged += Refresh;
                 players.BeginMenu();
             }
-            Refresh();
         }
 
         private void Submit() => Choose(false);
 
+        private void ClickChoice(MenuChoice choice)
+        {
+            if (waiting || gallery.IsOpen)
+                return;
+
+            selection = choice;
+            Choose(false);
+        }
+
         private void Choose(bool gamepad)
         {
-            if (waiting)
+            if (waiting || gallery.IsOpen)
                 return;
+
+            if (selection == MenuChoice.Endings)
+            {
+                if (GameContext.Config)
+                {
+                    GameEvents.RaiseUiCue(UiCue.Confirm);
+                    gallery.Show(GameContext.Config.AllEndings);
+                    Refresh();
+                }
+                return;
+            }
+
             GameEvents.RaiseUiCue(UiCue.Confirm);
             startedOnGamepad = gamepad;
-            if (players && coopSelected)
+            if (players && selection == MenuChoice.Coop)
             {
                 waiting = true;
                 Refresh();
@@ -105,37 +147,52 @@ namespace GameChangers.UI
 
         private void Navigate(Vector2 direction)
         {
-            if (waiting || direction == Vector2.zero)
+            if (waiting || gallery.IsOpen || direction == Vector2.zero)
                 return;
-            bool previousSelection = coopSelected;
-            coopSelected = Mathf.Abs(direction.y) >= Mathf.Abs(direction.x) ? direction.y < 0f : direction.x > 0f;
-            if (coopSelected != previousSelection) GameEvents.RaiseUiCue(UiCue.Navigate);
+
+            bool forward = Mathf.Abs(direction.y) >= Mathf.Abs(direction.x) ? direction.y < 0f : direction.x > 0f;
+            int lastChoice = GameContext.Config ? (int)MenuChoice.Endings : players ? (int)MenuChoice.Coop : 0;
+            var next = (MenuChoice)Mathf.Clamp((int)selection + (forward ? 1 : -1), 0, lastChoice);
+            if (next == selection)
+                return;
+
+            selection = next;
+            GameEvents.RaiseUiCue(UiCue.Navigate);
             Refresh();
         }
 
         private void Back()
         {
-            if (!waiting)
+            if (!waiting && !gallery.IsOpen)
                 return;
+
             GameEvents.RaiseUiCue(UiCue.Back);
+            gallery.Hide();
             waiting = false;
             Refresh();
         }
 
         private void Refresh()
         {
-            if (!players)
+            bool showMenu = !gallery.IsOpen;
+            logo.gameObject.SetActive(showMenu);
+            premise.gameObject.SetActive(showMenu);
+            hint.gameObject.SetActive(showMenu);
+            controls.gameObject.SetActive(showMenu && waiting);
+            waitingBackButton.gameObject.SetActive(showMenu && waiting);
+            for (int index = 0; index < modeButtons.Length; index++)
             {
-                hint.text = "Press E to start";
-                return;
+                var button = modeButtons[index];
+                button.gameObject.SetActive(showMenu && !waiting);
+                button.interactable = index == (int)MenuChoice.Solo ||
+                    (index == (int)MenuChoice.Coop ? players != null : GameContext.Config != null);
+                button.image.color = index == (int)selection ? SelectedColor : RestingColor;
             }
-            controls.text = waiting ? controlsText :
-                $"{(coopSelected ? "  " : "› ")}Single Player\n{(coopSelected ? "› " : "  ")}Co-op";
+
             if (waiting)
-                hint.text = players.HasGamepad ? "Player 2: press A on a controller    Esc / B back" :
-                    "Connect a controller    Esc / B back";
+                hint.text = players.HasGamepad ? "Player 2: press A on a controller" : "Connect a controller";
             else
-                hint.text = "↑/↓ choose    E / A confirm";
+                hint.text = "↑ / ↓ Choose     E / A Select";
         }
 
         private void Finish()
@@ -146,13 +203,24 @@ namespace GameChangers.UI
                 selecting = true;
                 UnsubscribeMenu();
                 root.SetActive(false);
-                characterSelect.Show(roster, input, players, players && players.IsCoop, OnPicked);
+                characterSelect.Show(roster, input, players, players && players.IsCoop, OnPicked, ReturnFromCharacterSelect);
                 if (characterSelect.IsOpen)
                     return;
                 // A disabled select screen must not trap the players on the intro.
             }
 
             Complete();
+        }
+
+        private void ReturnFromCharacterSelect()
+        {
+            players?.CancelMenuJoin();
+            selecting = false;
+            waiting = false;
+            startedOnGamepad = false;
+            root.SetActive(true);
+            SubscribeMenu();
+            Refresh();
         }
 
         private void OnPicked(CharacterDefinition first, CharacterDefinition second, bool pickedOnGamepad)
@@ -174,6 +242,14 @@ namespace GameChangers.UI
         }
 
         private void OnDisable() => Hide();
+
+        private void OnDestroy()
+        {
+            if (gallery)
+                gallery.BackRequested -= Back;
+            if (waitingBackButton)
+                waitingBackButton.onClick.RemoveListener(Back);
+        }
 
         private void UnsubscribeMenu()
         {
@@ -202,6 +278,8 @@ namespace GameChangers.UI
             input = null;
             players = null;
             onStart = null;
+            if (gallery)
+                gallery.Hide();
             if (root)
                 root.SetActive(false);
         }

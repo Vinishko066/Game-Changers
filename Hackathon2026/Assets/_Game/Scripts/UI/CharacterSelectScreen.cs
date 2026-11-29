@@ -15,17 +15,25 @@ namespace GameChangers.UI
         [SerializeField] private GameObject root;
         [SerializeField] private TMP_Text title;
         [SerializeField] private TMP_Text hint;
+        [SerializeField] private Button backButton;
         [SerializeField] private Image[] portraits;
         [SerializeField] private TMP_Text[] names;
         [SerializeField] private GameObject[] firstMarkers;
         [SerializeField] private GameObject[] secondMarkers;
         [SerializeField] private string titleText = "Who are you?";
 
+        private const string SoloHint =
+            "Arrows / D-pad: choose student   ·   E / gamepad A: confirm\n" +
+            "WASD / arrows / stick / D-pad: move   ·   E / gamepad A: interact\n" +
+            "<color=#EDE5F5><b>Pink beanbag:</b> travel between Now and Future.\n" +
+            "<b>Door:</b> submit your project after all required tasks.</color>";
+
         private CharacterRoster roster;
         private InputReader keyboard;
         private LocalPlayers players;
         private bool coop;
         private Action<CharacterDefinition, CharacterDefinition, bool> onDone;
+        private Action onBack;
         private readonly Cursor first = new Cursor();
         private readonly Cursor second = new Cursor();
         private bool usedGamepad;
@@ -40,7 +48,7 @@ namespace GameChangers.UI
 
         private void Awake()
         {
-            string missing = !root ? nameof(root) : !title ? nameof(title) : !hint ? nameof(hint) :
+            string missing = !root ? nameof(root) : !title ? nameof(title) : !hint ? nameof(hint) : !backButton ? nameof(backButton) :
                 portraits == null || names == null || firstMarkers == null || secondMarkers == null ? "slots" : null;
             if (missing == null && (names.Length != portraits.Length || firstMarkers.Length != portraits.Length ||
                 secondMarkers.Length != portraits.Length || Array.Exists(portraits, p => !p) ||
@@ -54,16 +62,18 @@ namespace GameChangers.UI
             }
 
             root.SetActive(false);
+            backButton.onClick.AddListener(Back);
         }
 
         public void Show(CharacterRoster characters, InputReader keyboardPlayer, LocalPlayers localPlayers, bool twoPlayers,
-            Action<CharacterDefinition, CharacterDefinition, bool> done)
+            Action<CharacterDefinition, CharacterDefinition, bool> done, Action back)
         {
             if (!isActiveAndEnabled || IsOpen)
                 return;
             roster = characters ? characters : throw new ArgumentNullException(nameof(characters));
             keyboard = keyboardPlayer ? keyboardPlayer : throw new ArgumentNullException(nameof(keyboardPlayer));
             onDone = done ?? throw new ArgumentNullException(nameof(done));
+            onBack = back ?? throw new ArgumentNullException(nameof(back));
             players = localPlayers;
             coop = twoPlayers && players;
             usedGamepad = false;
@@ -90,19 +100,18 @@ namespace GameChangers.UI
             root.SetActive(true);
             keyboard.NavigatePerformed += KeyboardNavigate;
             keyboard.SubmitPressed += KeyboardSubmit;
-            keyboard.CancelPressed += KeyboardCancel;
+            keyboard.CancelPressed += Back;
             if (players)
             {
                 players.MenuNavigate += GamepadNavigate;
                 players.MenuSubmit += GamepadSubmit;
-                players.MenuCancel += GamepadCancel;
+                players.MenuCancel += Back;
             }
             Refresh();
         }
 
         private void KeyboardNavigate(Vector2 direction) => Move(first, second, direction);
         private void KeyboardSubmit() => Confirm(first, second);
-        private void KeyboardCancel() => Undo(first);
 
         // In single player the gamepad drives P1's cursor; in co-op it belongs to P2.
         private void GamepadNavigate(Vector2 direction)
@@ -120,8 +129,6 @@ namespace GameChangers.UI
                 Confirm(first, second);
             }
         }
-
-        private void GamepadCancel() => Undo(coop ? second : first);
 
         private void Move(Cursor cursor, Cursor other, Vector2 direction)
         {
@@ -153,13 +160,15 @@ namespace GameChangers.UI
                 Finish();
         }
 
-        private void Undo(Cursor cursor)
+        private void Back()
         {
-            if (!IsOpen || !cursor.Confirmed)
+            if (!IsOpen)
                 return;
-            cursor.Confirmed = false;
+
+            var callback = onBack;
             GameEvents.RaiseUiCue(UiCue.Back);
-            Refresh();
+            Hide();
+            callback();
         }
 
         private int Next(int from, int step, int blocked)
@@ -187,8 +196,8 @@ namespace GameChangers.UI
             }
 
             hint.text = coop
-                ? "P1: ←/→ choose, E confirm    P2: ←/→ choose, A confirm    Esc / B undo"
-                : "←/→ choose    E / A confirm";
+                ? "P1: ←/→ choose, E confirm    P2: ←/→ choose, A confirm"
+                : SoloHint;
         }
 
         private static void SetMarkerLabel(GameObject marker, string text)
@@ -209,24 +218,31 @@ namespace GameChangers.UI
 
         private void OnDisable() => Hide();
 
+        private void OnDestroy()
+        {
+            if (backButton)
+                backButton.onClick.RemoveListener(Back);
+        }
+
         private void Hide()
         {
             if (keyboard)
             {
                 keyboard.NavigatePerformed -= KeyboardNavigate;
                 keyboard.SubmitPressed -= KeyboardSubmit;
-                keyboard.CancelPressed -= KeyboardCancel;
+                keyboard.CancelPressed -= Back;
             }
             if (players)
             {
                 players.MenuNavigate -= GamepadNavigate;
                 players.MenuSubmit -= GamepadSubmit;
-                players.MenuCancel -= GamepadCancel;
+                players.MenuCancel -= Back;
             }
 
             keyboard = null;
             players = null;
             onDone = null;
+            onBack = null;
             if (root)
                 root.SetActive(false);
         }

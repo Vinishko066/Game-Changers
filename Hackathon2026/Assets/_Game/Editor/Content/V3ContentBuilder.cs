@@ -128,24 +128,24 @@ namespace GameChangers.EditorTools
 
             var winWithAi = Ending(plan, "WinWithAi", "win_with_ai", "Win with AI, don't get a job",
                 "\"Huh. We actually finished everything. The project works, the servers are alive... and I think my fingers just froze to the keyboard. Anyway, apparently AI did such a good job that nobody needs to hire me.\"",
-                EndingTone.Good, "End_I_WinWithAi", laptopsCharged, aiDrankWater, roomCold);
+                EndingTone.Good, "End_I_WinWithAi", 1, laptopsCharged, aiDrankWater, roomCold);
             var legacyWin = plan.PlanWinRename();
             var winGetJob = Ending(plan, "WinGetJob", "win", "Win without AI, get a job",
                 "\"Wait... we actually did it? No AI, no shortcuts, just pure human suffering. Look at that! The project works! And someone left a job offer on the desk. Finally, my questionable life decisions are paying off.\"",
-                EndingTone.Good, "End_II_WinGetJob", new[] { laptopsCharged, roomTrashed, roomCold }, legacyWin);
+                EndingTone.Good, "End_II_WinGetJob", 2, new[] { laptopsCharged, roomTrashed, roomCold }, legacyWin);
             var butterflyTornado = Ending(plan, "ButterflyTornado", "butterfly_tornado", "Butterfly + Tornado",
                 "\"Okay... why is there a tornado in our room? And why is that butterfly just casually flying around like it pays rent here? I swear this place was normal five minutes ago. Actually, no. I don't think it ever was.\"",
-                EndingTone.Secret, "End_III_ButterflyTornado", roomOnFire, aiDrankWater, acOffWindowOpen);
+                EndingTone.Secret, "End_III_ButterflyTornado", 3, roomOnFire, aiDrankWater, acOffWindowOpen);
             var loseWellFed = Ending(plan, "LoseWellFed", "lose_well_fed", "Lose, but well-fed",
                 "\"Well... the project is dead. The deadline is gone. I don't even know what day it is. But look at all this food! Honestly, I may have lost the hackathon, but I have never eaten this well in my life.\"",
-                EndingTone.Bad, "End_IV_LoseWellFed", powerOut, roomTrashed, roomHot);
+                EndingTone.Bad, "End_IV_LoseWellFed", 4, powerOut, roomTrashed, roomHot);
             var beatenUp = Ending(plan, "BeatenUp", "beaten_up", "Get Beaten Up",
                 "\"I don't want to talk about what happened here. There's a shoe print on the ceiling, my laptop is in three different locations, and I think someone is still looking for me. At least the presentation is over.\"",
-                EndingTone.Bad, "End_V_BeatenUp", new[] { roomOnFire, roomTrashed, roomHot },
+                EndingTone.Bad, "End_V_BeatenUp", 5, new[] { roomOnFire, roomTrashed, roomHot },
                 source: null, artOverridePath: "Assets/GraphicsMagi/ThisIsFine.png");
             var basicLose = Ending(plan, "BasicLose", "basic_lose", "Lose the Hackathon",
                 string.Empty,
-                EndingTone.Bad, "End_VI_BasicLose");
+                EndingTone.Bad, "End_VI_BasicLose", 6);
 
             plan.Edit(ConfigPath, config, isNew: false, fields =>
             {
@@ -210,21 +210,22 @@ namespace GameChangers.EditorTools
         }
 
         private static EndingDefinition Ending(BuildPlan plan, string name, string id, string title,
-            string body, EndingTone tone, string artName, params ConsequenceDefinition[] requires) =>
-            Ending(plan, name, id, title, body, tone, artName, requires, null);
+            string body, EndingTone tone, string artName, int galleryOrder, params ConsequenceDefinition[] requires) =>
+            Ending(plan, name, id, title, body, tone, artName, galleryOrder, requires, null);
 
         private static EndingDefinition Ending(BuildPlan plan, string name, string id, string title,
-            string body, EndingTone tone, string artName, ConsequenceDefinition[] requires, EndingDefinition source,
-            string artOverridePath = null)
+            string body, EndingTone tone, string artName, int galleryOrder, ConsequenceDefinition[] requires,
+            EndingDefinition source, string artOverridePath = null)
         {
             return plan.Define<EndingDefinition>($"{DataRoot}/Endings/{name}.asset", id, fields =>
             {
                 fields.String("title", title);
                 fields.String("body", body);
+                fields.Set("galleryOrder", galleryOrder, p => p.intValue, (p, value) => p.intValue = value);
                 fields.Set("tone", (int)tone, p => p.intValue, (p, value) => p.intValue = value);
                 fields.References("requiresAll", requires);
                 fields.References("forbids");
-                fields.SetEndingArt(artName, artOverridePath);
+                fields.SetEndingArt(artName, artOverridePath, officialArtIncludesTitle: galleryOrder <= 5);
             }, source);
         }
 
@@ -443,14 +444,16 @@ namespace GameChangers.EditorTools
             public void References(string field, params Object[] values) =>
                 SetArray(field, values, p => p.objectReferenceValue, (p, next) => p.objectReferenceValue = next);
 
-            public void SetEndingArt(string artName, string artOverridePath)
+            public void SetEndingArt(string artName, string artOverridePath, bool officialArtIncludesTitle)
             {
                 var art = string.IsNullOrEmpty(artOverridePath) ? null : AssetDatabase.LoadAssetAtPath<Sprite>(artOverridePath);
+                bool includesTitle = !art && officialArtIncludesTitle;
                 if (!art)
                     art = AssetDatabase.LoadAssetAtPath<Sprite>($"{EndingArtRoot}{artName}.png");
                 if (art)
                 {
                     Reference("art", art);
+                    Set("artIncludesTitle", includesTitle, p => p.boolValue, (p, value) => p.boolValue = value);
                     return;
                 }
 
@@ -459,7 +462,10 @@ namespace GameChangers.EditorTools
 
                 var placeholder = AssetDatabase.LoadAssetAtPath<Sprite>($"{PlaceholderEndingArtRoot}{artName}.png");
                 if (placeholder)
+                {
                     Reference("art", placeholder);
+                    Set("artIncludesTitle", false, p => p.boolValue, (p, value) => p.boolValue = value);
+                }
             }
 
             public void Set<T>(string field, T value, Func<SerializedProperty, T> read,

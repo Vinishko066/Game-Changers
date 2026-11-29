@@ -12,6 +12,8 @@ namespace GameChangers.Endings
         [SerializeField] private string title;
         [SerializeField, TextArea(3, 8)] private string body;
         [SerializeField] private Sprite art;
+        [SerializeField] private bool artIncludesTitle;
+        [SerializeField] private int galleryOrder;
         [SerializeField] private EndingTone tone;
         [SerializeField] private ConsequenceDefinition[] requiresAll = Array.Empty<ConsequenceDefinition>();
         [SerializeField] private ConsequenceDefinition[] forbids = Array.Empty<ConsequenceDefinition>();
@@ -20,6 +22,8 @@ namespace GameChangers.Endings
         public string Title => title;
         public string Body => body;
         public Sprite Art => art;
+        public bool ArtIncludesTitle => artIncludesTitle;
+        public int GalleryOrder => galleryOrder;
         public EndingTone Tone => tone;
         public IReadOnlyList<ConsequenceDefinition> RequiresAll => requiresAll ?? Array.Empty<ConsequenceDefinition>();
         public IReadOnlyList<ConsequenceDefinition> Forbids => forbids ?? Array.Empty<ConsequenceDefinition>();
