@@ -67,6 +67,7 @@ namespace GameChangers.Tests.PlayMode
         {
             yield return LoadMain();
             PadTap(GamepadButton.South);
+            PadTap(GamepadButton.South); // confirm the highlighted student
             yield return WaitFor(() => flow.State == GameFlowState.Explore);
             InputReader p1 = players.First;
             Assert.That(players.Second, Is.Null);
@@ -147,6 +148,7 @@ namespace GameChangers.Tests.PlayMode
         {
             yield return LoadMain();
             Tap(Key.E);
+            Tap(Key.E); // confirm the highlighted student
             Assert.That(flow.State, Is.EqualTo(GameFlowState.Explore));
             InputReader p1 = players.First;
             Assert.That(p1.UsesGamepad, Is.False);

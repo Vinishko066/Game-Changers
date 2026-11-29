@@ -455,10 +455,10 @@ Audio uses synthesized chiptune loops with the same harmonic pattern across time
 - Either player can use the beanbag to take both players to the Future or back. Close any station popup or dialog before traveling.
 - Once the required choices are complete, both players must overlap the door. The player who presses Interact controls confirmation and the ending.
 - Co-op challenges use a visible countdown. Timing and Mash start at 10 seconds. Key Sequence and Charge & Release start at 8 seconds.
-- A station with a challenge needs both players. The first player to interact is the **owner**: they pick the option and play its challenge. The second player to interact is the **helper** and plays a different game in parallel.
-- The owner waits with "Waiting for P2 to help" until the helper joins. A helper who joins first waits with "Waiting for your partner to choose". When both are in, one shared countdown starts. The choice commits once, when both players succeed in time.
+- Every station needs both players in co-op, including the whiteboard. Both stand at the station and both press Interact. The first press marks the station ready ("P1 ready, partner press to start (1/2)"); nothing opens and both can still move. Pressing again, or walking away, cancels it. While one station waits, the partner cannot start a different one. When the partner presses at the same station, it opens for both and both stay in place until it ends. The first player to press is the **owner**: they pick the option and play its challenge. The partner is the **helper** and plays a different game in parallel, or watches ("P1 is choosing") at a station with no helper game. Esc on either side closes the station for both.
+- Both join together, so the helper waits with "Waiting for your partner to choose" until the owner picks. Then one shared countdown starts. The choice commits once, when both players succeed in time.
 - Timeout: "Too slow!", then both players restart in place with fresh content and a fresh countdown. A pending dial release is discarded. Esc or B by either player cancels the whole session and changes nothing.
-- Only one station session runs at a time. The other player cannot open a different station, including the whiteboard, until it ends ("Finish Build the project first"). A partner already writing on the whiteboard does not block a new session: they finish there, then join as the helper. Flavor objects are never locked.
+- Only one station runs at a time. The other stations show "Finish Build the project first" until it ends.
 - Re-picking the option that is already set, or an option with no challenge, commits at once with no helper. The whiteboard has no challenge and commits at once.
 
 | Station | Owner option | Owner challenge | Helper game |
@@ -470,6 +470,13 @@ Audio uses synthesized chiptune loops with the same harmonic pattern across time
 
 - Hold & Balance: hold Submit to push a marker up the track, release to let it fall. Keep it inside the target zone (0.28 of the track, random position per attempt) for 3.0 s in total to fill the meter. Outside the zone the meter drains at half speed. A normal player finishes in about 4-5 s. An idle player never does.
 - The shared countdown uses the smaller of the owner and helper limits: Outlet 10 s, Prompt the AI 8 s, Code it myself 10 s, AC 8 s. Helper kinds and limits are data on the station popup prefabs.
+
+### 13.2b Students, lounge and TV (wave 6)
+
+- After choosing the mode, each player picks one of five students: Pink Hair (the original hero), Green Cap, Overalls, Orange Hoodie, Purple Dress. In co-op, P1 picks on the keyboard and P2 on the gamepad, and they cannot pick the same student. A restart keeps the picks.
+- The students nobody picked sleep in the room with floating Zs: on the blue, green and orange beanbags in the lounge, and the fourth (single player only) head-down at the desk. They are scenery, in both times.
+- The NPC student is gone from the room, in the Now and in the Future. AC outcomes read through frost, heat haze and the open window.
+- The lounge TV works in the Now only: Interact steps Off → Lo-fi → Chiptune → Jazz → Synthwave → Off. A channel replaces the Now music; the Future keeps its own music and shows the TV broken. Art for the TV and the sleeping poses is placeholder.
 
 ### 13.3 Custom hardware `STRETCH`
 
@@ -521,7 +528,7 @@ Audio uses synthesized chiptune loops with the same harmonic pattern across time
 ## 18. Glossary
 
 - **Local co-op** — Keyboard P1 and gamepad P2 share a screen, room, time layer, and run.
-- **Owner / helper** — In co-op, the first player at a station picks and plays the challenge. The second player helps with a parallel game.
+- **Owner / helper** — In co-op, the first player to press at a station picks and plays the challenge. The partner, who pressed second, helps with a parallel game or watches.
 - **Station session** — One co-op attempt at a station, from the owner's pick to one commit or a cancel.
 - **Hold & Balance** — The helper game: hold to lift a marker, release to let it fall, and keep it in the zone to fill a meter.
 

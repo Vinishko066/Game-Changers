@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4cf0ab4064f2e2e42841e3d71e0e589e, type: 3}
+  m_Name: PurpleDress
+  m_EditorClassIdentifier: GameChangers.Runtime::GameChangers.Player.CharacterDefinition
+  id: purple_dress
+  displayName: Purple Dress
+  idle: {fileID: 21300000, guid: 660c188df7308914280bbfa3f31940e4, type: 3}
+  sideFirst: {fileID: 21300000, guid: 3a10e5e336e30974f97ddc61221b66d9, type: 3}
+  sideSecond: {fileID: 21300000, guid: 10e9e8b96348c4d47bf8eb9438c004ca, type: 3}
+  sideFramesFaceRight: 1
+  downFirst: {fileID: 21300000, guid: 30cecc197683ee240938932a0bf05e52, type: 3}
+  downSecond: {fileID: 21300000, guid: e8ad5764496114945874fe09a8cc10d1, type: 3}
+  upFirst: {fileID: 21300000, guid: 7d38e1de136068145aff2c40e8d9398e, type: 3}
+  upSecond: {fileID: 21300000, guid: 07cefb5270db4fe4181b99f87d85979b, type: 3}

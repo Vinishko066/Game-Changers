@@ -22,9 +22,10 @@ namespace GameChangers.Tests.EditMode
                 if (slot.isArray)
                 {
                     Assert.That(slot.arraySize, Is.EqualTo(4), slot.name);
+                    bool musicArray = slot.name.StartsWith("music", System.StringComparison.Ordinal);
                     for (int index = 0; index < slot.arraySize; index++)
                     {
-                        CheckClip(slot.GetArrayElementAtIndex(index), false);
+                        CheckClip(slot.GetArrayElementAtIndex(index), musicArray);
                         clips++;
                     }
                 }
@@ -34,7 +35,7 @@ namespace GameChangers.Tests.EditMode
                     clips++;
                 }
             }
-            Assert.That(clips, Is.EqualTo(27));
+            Assert.That(clips, Is.EqualTo(31), "25 effects, 2 time-layer loops and 4 TV channels");
         }
 
         private static void CheckClip(SerializedProperty slot, bool music)

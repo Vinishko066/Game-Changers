@@ -131,6 +131,7 @@ namespace GameChangers.Tests.PlayMode
             demo = Object.FindFirstObjectByType<DemoControls>();
             Assert.That(demo, Is.Not.Null, "Main needs a DemoControls component.");
             Tap(Key.E);
+            Tap(Key.E); // confirm the highlighted student
             Assert.That(Object.FindFirstObjectByType<GameFlowController>().State, Is.EqualTo(GameFlowState.Explore));
         }
 

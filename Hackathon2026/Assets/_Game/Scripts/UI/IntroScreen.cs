@@ -1,6 +1,7 @@
 using System;
 using GameChangers.Core;
 using GameChangers.Input;
+using GameChangers.Player;
 using TMPro;
 using UnityEngine;
 
@@ -18,6 +19,9 @@ namespace GameChangers.UI
             "Two students. One hackathon room. Two times.\nEvery choice you make now changes the room in the future.";
         [SerializeField, TextArea] private string controlsText =
             "WASD / Arrows / Stick: move    E / A: interact    Esc / B: back\nNap on the pink beanbag to see the future.\nSubmit your project at the door.";
+        [Tooltip("Optional. When both are set, players pick a student after choosing the mode.")]
+        [SerializeField] private CharacterSelectScreen characterSelect;
+        [SerializeField] private CharacterRoster roster;
 
         private InputReader input;
         private LocalPlayers players;
@@ -25,6 +29,7 @@ namespace GameChangers.UI
         private bool coopSelected;
         private bool waiting;
         private bool startedOnGamepad;
+        private bool selecting;
 
         private void Awake()
         {
@@ -135,6 +140,31 @@ namespace GameChangers.UI
 
         private void Finish()
         {
+            if (characterSelect && roster && roster.Count > 0 && !selecting)
+            {
+                // The mode is set (and P2 joined in co-op): pick students next. The gamepad menu stays on for it.
+                selecting = true;
+                UnsubscribeMenu();
+                root.SetActive(false);
+                characterSelect.Show(roster, input, players, players && players.IsCoop, OnPicked);
+                if (characterSelect.IsOpen)
+                    return;
+                // A disabled select screen must not trap the players on the intro.
+            }
+
+            Complete();
+        }
+
+        private void OnPicked(CharacterDefinition first, CharacterDefinition second, bool pickedOnGamepad)
+        {
+            PartySelection.Set(first ? first.Id : null, second ? second.Id : null);
+            if (pickedOnGamepad)
+                startedOnGamepad = true;
+            Complete();
+        }
+
+        private void Complete()
+        {
             // Before Hide ends the menu: the solo setup still needs the gamepad that pressed A.
             if (players && !players.IsCoop)
                 players.StartSolo(startedOnGamepad);
@@ -145,7 +175,7 @@ namespace GameChangers.UI
 
         private void OnDisable() => Hide();
 
-        private void Hide()
+        private void UnsubscribeMenu()
         {
             if (input)
             {
@@ -159,8 +189,15 @@ namespace GameChangers.UI
                 players.MenuNavigate -= Navigate;
                 players.MenuCancel -= Back;
                 players.DevicesChanged -= Refresh;
-                players.EndMenu();
             }
+        }
+
+        private void Hide()
+        {
+            UnsubscribeMenu();
+            selecting = false;
+            if (players)
+                players.EndMenu();
 
             input = null;
             players = null;

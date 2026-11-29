@@ -59,6 +59,7 @@ namespace GameChangers.Tests.PlayMode
         {
             yield return LoadMain();
             Tap(Key.E);
+            Tap(Key.E); // confirm the highlighted student
             var service = MainComponents<AudioService>().Single();
             var socket = Station("Station_Socket");
             var server = Station("Station_Server");
@@ -108,6 +109,7 @@ namespace GameChangers.Tests.PlayMode
         {
             yield return LoadMain();
             Tap(Key.E);
+            Tap(Key.E); // confirm the highlighted student
             var shake = MainComponents<EndingShake>().Single();
             var panel = Reference<RectTransform>(shake, "panel");
             var screen = MainComponents<EndingScreen>().Single();
@@ -128,6 +130,7 @@ namespace GameChangers.Tests.PlayMode
         {
             yield return LoadMain();
             Tap(Key.E);
+            Tap(Key.E); // confirm the highlighted student
             var motor = players.First.GetComponent<Rigidbody2D>();
             motor.position = new Vector2(0f, -3.5f);
             var footsteps = players.First.GetComponent<FootstepAudio>();
@@ -157,6 +160,12 @@ namespace GameChangers.Tests.PlayMode
             yield return LoadMain();
             var gamepad = InputSystem.AddDevice<Gamepad>();
             Tap(Key.DownArrow);
+            Tap(Key.E);
+            InputSystem.QueueStateEvent(gamepad, new GamepadState().WithButton(GamepadButton.South));
+            InputSystem.Update();
+            InputSystem.QueueStateEvent(gamepad, default(GamepadState));
+            InputSystem.Update();
+            // Both pick a student: P1 on the keyboard, P2 on the gamepad.
             Tap(Key.E);
             InputSystem.QueueStateEvent(gamepad, new GamepadState().WithButton(GamepadButton.South));
             InputSystem.Update();

@@ -51,7 +51,7 @@ Game-Changers/                      repo root (Codex working directory)
       │  │  ├─ Core/                GameEvents, GameContext, GameBootstrap, GameConfig
       │  │  ├─ Model/               TaskDefinition, ConsequenceDefinition, RunSetup, Run
       │  │  ├─ Input/               InputReader, InputMode
-      │  │  ├─ Player/              PlayerMotor, PlayerInteractor
+      │  │  ├─ Player/              PlayerMotor, PlayerInteractor, CharacterDefinition/Roster, CharacterCast, CastPlanner (pure), SleepingCharacter, PartySelection
 │  │  ├─ CameraRig/           CameraFollow
       │  │  ├─ Interaction/         Interactable, InteractionContext, InteractionPrompt
       │  │  ├─ Tasks/               TaskStation, TaskPopupHost, TaskPopupBase
@@ -98,7 +98,7 @@ Main
 │  ├─ Layer_Now         VISUALS ONLY: sprites of the room in the Now
 │  └─ Layer_Future      VISUALS ONLY: sprites of the room in the Future + ConsequenceViews
 ├─ Player               prefab: PlayerInput, InputReader, PlayerMotor, PlayerInteractor; child Visual (sprite)
-├─ NPC_Student          sprite only (Now and Future variants live in the layers)
+├─ (Room/Sleepers)      visual-only students who were not picked; shown in both times (the NPC student is disabled)
 └─ UI                   Canvas (Screen Space - Overlay)
    ├─ InteractionPrompt
    ├─ FlavorMessageView
@@ -427,11 +427,17 @@ Adding an event = add it to this table first.
 
 - `LocalPlayers` pins P1 to the keyboard and spawns P2 on a paired gamepad. A lost gamepad freezes P2 and prompts reconnection.
 - Solo device rule: in Single Player, `LocalPlayers` starts P1 on the device that chose Single Player and then switches P1 to the last used keyboard or gamepad. It watches `InputSystem.onEvent` and switches outside event processing. It does not use `PlayerInput` auto-switch, whose global listener count breaks across scene reloads. A solo restart keeps the device. `InputReader.UsesGamepad` and `ControlsChanged` drive the labels. `ControlLabels.Format` maps E/Esc to A/B. `TaskPopupBase.SetHint` relabels open popup hints, and `ConfirmDialog` and `EndingScreen` relabel live.
-- Co-op stays in Explore while an independent station popup owns one reader. Global travel and modals freeze both players. The modal owner receives UI controls.
+- Co-op ready check: `TaskPopupHost` opens a station only when both readers pressed Interact at it (`StationReadyCheck`, pure, tested). The first press is the owner. The ready state drops when that player presses again, when their `InteractionFocusChanged` leaves the station, or on travel. `BlockedStationPrompt` shows "P1 ready … (1/2)" and "P1 is waiting at …". Challenge stations with `requireHelper` start a `StationSession` and join the partner as the helper at once. Other stations open the owner popup plus a `CoopHelperPopup` watcher ("P1 is choosing"). Esc on either side closes both. Global travel and modals freeze both players. The modal owner receives UI controls.
 - The camera follows the midpoint and applies a soft movement limit. The room is 17.6 × 11 world units and the pixel-perfect reference view is 528 × 296 pixels at 32 PPU.
 - Both players must overlap the door after the required tasks are complete. `TaskPopupHost` remains the only writer to the team run.
 - Co-op popups use a split layout: P1 left, P2 right, scaled by `TaskPopupHost.coopPopupScale` (0.8) and shifted by `coopPopupOffset` (0.25 of the layer width). Each popup hides its own `TaskPopupBase.backdrop`, and the host shows one shared `CoopBackdrop` (black, 35%) while any co-op popup is open. Single player keeps each popup's own dim and full size.
-- Challenge stations need both players: one active `StationSession`, an owner and a helper, one shared countdown, one commit (§5.7). Phase 3 adds no new events. `PopupOpened` / `PopupClosed` fire per reader for the owner and the helper.
+- Challenge stations need both players: one active `StationSession`, an owner and a helper, one shared countdown, one commit (§5.7). No new events. `PopupOpened` / `PopupClosed` fire per reader for the owner and for the helper or watcher.
+
+## 10c. Students, sleepers and TV
+
+- `Data/Characters`: five `CharacterDefinition` assets (walk frames, idle pose) in a `CharacterRoster`. The `Character*` sprites import at 32 PPU with the foot pivot at 8/64, like the hero's walk frames.
+- `CharacterSelectScreen` (on the `UI` object, panel `UI/CharacterSelect`) runs after the intro mode menu. It stores the picks in the static `PartySelection`, so a restart keeps them. `CharacterCast` (`Systems`) runs `CastPlanner` to dress P1/P2 through `PlayerWalkVisual.Apply`. It fills `Room/Sleepers` beds in order: three beanbags, then the desk seat.
+- `TvSet` (`Shared/Tv`, Now only) cycles `SoundBank.TvChannels` and calls `AudioService.SetNowMusicOverride`. The Future keeps `music_future`; switching back to the Now resumes the channel. Like `StationJuice`, it calls `AudioService` directly.
 
 ## 10b. Demo builds
 

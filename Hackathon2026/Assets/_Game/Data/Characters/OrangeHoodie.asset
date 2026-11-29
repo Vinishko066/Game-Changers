@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4cf0ab4064f2e2e42841e3d71e0e589e, type: 3}
+  m_Name: OrangeHoodie
+  m_EditorClassIdentifier: GameChangers.Runtime::GameChangers.Player.CharacterDefinition
+  id: orange_hoodie
+  displayName: Orange Hoodie
+  idle: {fileID: 21300000, guid: 22a4427ea7f5b2848af6f85da1162a60, type: 3}
+  sideFirst: {fileID: 21300000, guid: 0c759387200f2ad4abbc4dd02dd4ad14, type: 3}
+  sideSecond: {fileID: 21300000, guid: dd4c736949478bf42a055aaf7c49a9ac, type: 3}
+  sideFramesFaceRight: 1
+  downFirst: {fileID: 21300000, guid: 9e5441ca4215caa4c8c433e83270f32d, type: 3}
+  downSecond: {fileID: 21300000, guid: 02022e6e52ed2ee45b11642cce01b26f, type: 3}
+  upFirst: {fileID: 21300000, guid: f1ecf1d3eed6296468523b3bdd49ecba, type: 3}
+  upSecond: {fileID: 21300000, guid: 06f882f7c589f0a48a727fc26c679207, type: 3}

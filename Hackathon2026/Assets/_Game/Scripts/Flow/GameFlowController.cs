@@ -3,6 +3,7 @@ using GameChangers.Core;
 using GameChangers.Endings;
 using GameChangers.Input;
 using GameChangers.Model;
+using GameChangers.Player;
 using GameChangers.TimeTravel;
 using GameChangers.Tasks;
 using GameChangers.UI;
@@ -22,6 +23,8 @@ namespace GameChangers.Flow
         [SerializeField] private InputReader introInput;
         [SerializeField] private LocalPlayers players;
         [SerializeField] private TaskPopupHost popupHost;
+        [Tooltip("Optional. Dresses the players in their picked students and seats the rest.")]
+        [SerializeField] private CharacterCast cast;
 
         private InputReader submittingInput;
         private InputReader dialogOwner;
@@ -69,12 +72,18 @@ namespace GameChangers.Flow
             {
                 dialogOwner = introInput;
                 Enter(GameFlowState.Intro);
-                introScreen.Show(introInput, players, () => Enter(GameFlowState.Explore));
+                introScreen.Show(introInput, players, () =>
+                {
+                    if (cast) cast.ApplySelection();
+                    Enter(GameFlowState.Explore);
+                });
             }
             else
             {
                 if (players && !(skipIntroOnce && players.RestoreCoop()))
                     players.RestoreSolo();
+                // A restart keeps the picked students; P2 was just restored, so dress them again.
+                if (cast) cast.ApplySelection();
                 Enter(GameFlowState.Explore);
             }
 
