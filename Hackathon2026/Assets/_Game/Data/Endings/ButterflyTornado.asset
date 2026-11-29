@@ -18,6 +18,8 @@ MonoBehaviour:
     casually flying around like it pays rent here? I swear this place was normal
     five minutes ago. Actually, no. I don''t think it ever was."'
   art: {fileID: 21300000, guid: 03567b2b66150d049b055eaef09122b1, type: 3}
+  artIncludesTitle: 1
+  galleryOrder: 3
   tone: 2
   requiresAll:
   - {fileID: 11400000, guid: e56c0736f308eab419541225814aeab5, type: 2}

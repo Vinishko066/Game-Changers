@@ -140,7 +140,8 @@ namespace GameChangers.Audio
             AudioClip clip = layer == TimeLayer.Now && nowOverride ? nowOverride : bank.Music(layer);
             if (!clip || (activeMusic >= 0 && music[activeMusic].clip == clip)) return;
             AudioClip previous = activeMusic >= 0 ? music[activeMusic].clip : null;
-            bool pairedLoops = previous && IsBankLoop(previous) && IsBankLoop(clip);
+            // Only loops of the same length share an arrangement worth continuing; otherwise start at the top.
+            bool pairedLoops = previous && IsBankLoop(previous) && IsBankLoop(clip) && previous.samples == clip.samples;
 
             int next = activeMusic == 0 ? 1 : 0;
             if (activeMusic < 0)

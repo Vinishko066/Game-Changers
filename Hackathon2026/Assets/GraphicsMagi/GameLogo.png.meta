@@ -1,0 +1,225 @@
+fileFormatVersion: 2
+guid: 6b16711d540f9f541ba4d251060b885d
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -6223806781782248276
+    second: GameLOgo_0
+  - first:
+      213: -8879474351604156626
+    second: GameLOgo_1
+  - first:
+      213: 1669199704747021521
+    second: GameLOgo_2
+  - first:
+      213: 959757345589227057
+    second: GameLOgo_3
+  - first:
+      213: -8472404047789840467
+    second: GameLOgo_4
+  - first:
+      213: 7667162923934648467
+    second: GameLOgo_5
+  - first:
+      213: 99650080235778435
+    second: GameLOgo_6
+  - first:
+      213: 6365263396095910889
+    second: GameLOgo_7
+  - first:
+      213: 2115169983396566804
+    second: GameLOgo_8
+  - first:
+      213: 2986770497962424320
+    second: GameLOgo_9
+  - first:
+      213: -251914740075226740
+    second: GameLOgo_10
+  - first:
+      213: -5985423032357033407
+    second: GameLOgo_11
+  - first:
+      213: -369053373118492706
+    second: GameLOgo_12
+  - first:
+      213: 5303787870798656842
+    second: GameLOgo_13
+  - first:
+      213: -2945224227845416829
+    second: GameLOgo_14
+  - first:
+      213: -6383264416288046934
+    second: GameLOgo_15
+  - first:
+      213: 1856068027723531577
+    second: GameLOgo_16
+  - first:
+      213: 3979012960115951223
+    second: GameLOgo_17
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: GameLogo_0
+      rect:
+        serializedVersion: 2
+        x: 6
+        y: 43
+        width: 135
+        height: 70
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2f07c95c65196284bb67b3fa04d09bfb
+      internalID: 824208683
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: d97db5ca92d0f1c48929697700bfaab0
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      GameLOgo_0: -6223806781782248276
+      GameLOgo_1: -8879474351604156626
+      GameLOgo_10: -251914740075226740
+      GameLOgo_11: -5985423032357033407
+      GameLOgo_12: -369053373118492706
+      GameLOgo_13: 5303787870798656842
+      GameLOgo_14: -2945224227845416829
+      GameLOgo_15: -6383264416288046934
+      GameLOgo_16: 1856068027723531577
+      GameLOgo_17: 3979012960115951223
+      GameLOgo_2: 1669199704747021521
+      GameLOgo_3: 959757345589227057
+      GameLOgo_4: -8472404047789840467
+      GameLOgo_5: 7667162923934648467
+      GameLOgo_6: 99650080235778435
+      GameLOgo_7: 6365263396095910889
+      GameLOgo_8: 2115169983396566804
+      GameLOgo_9: 2986770497962424320
+      GameLogo_0: 824208683
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

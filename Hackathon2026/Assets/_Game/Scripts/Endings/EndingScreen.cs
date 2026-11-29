@@ -15,15 +15,16 @@ namespace GameChangers.Endings
         [SerializeField] private TMP_Text body;
         [SerializeField] private TMP_Text progress;
         [SerializeField] private TMP_Text hint;
+        [SerializeField] private Button replayButton;
 
         private InputReader input;
         private Action onContinue;
-        private bool badEnding;
 
         private void Awake()
         {
             string missing = !root ? nameof(root) : !art ? nameof(art) : !title ? nameof(title) :
-                !body ? nameof(body) : !progress ? nameof(progress) : !hint ? nameof(hint) : null;
+                !body ? nameof(body) : !progress ? nameof(progress) : !hint ? nameof(hint) :
+                !replayButton ? nameof(replayButton) : null;
             if (missing != null)
             {
                 Debug.LogError($"{name}: {missing} is not assigned", this);
@@ -32,6 +33,7 @@ namespace GameChangers.Endings
             }
 
             root.SetActive(false);
+            replayButton.onClick.AddListener(Continue);
         }
 
         public void Show(EndingDefinition ending, int found, int total, InputReader input, Action onContinue)
@@ -48,9 +50,10 @@ namespace GameChangers.Endings
             art.sprite = ending.Art;
             art.gameObject.SetActive(ending.Art != null);
             title.text = ending.Title;
+            title.gameObject.SetActive(!ending.Art || !ending.ArtIncludesTitle);
             body.text = ending.Body;
-            progress.text = $"You found {found} of {total} endings";
-            badEnding = ending.Tone == EndingTone.Bad;
+            body.gameObject.SetActive(!string.IsNullOrWhiteSpace(ending.Body));
+            progress.text = $"{found} / {total} endings found";
             RefreshHint();
             root.SetActive(true);
             input.SubmitPressed += Continue;
@@ -60,15 +63,24 @@ namespace GameChangers.Endings
         private void RefreshHint()
         {
             if (input)
-                hint.text = badEnding ? $"Try again: press {input.InteractKey}" : $"Press {input.InteractKey} to play again";
+                hint.text = $"Press {input.InteractKey} to play again";
         }
 
         private void Continue()
         {
+            if (onContinue == null)
+                return;
+
             GameEvents.RaiseUiCue(UiCue.Confirm);
             var callback = onContinue;
             Unsubscribe();
             callback?.Invoke();
+        }
+
+        private void OnDestroy()
+        {
+            if (replayButton)
+                replayButton.onClick.RemoveListener(Continue);
         }
 
         private void OnDisable()

@@ -90,6 +90,22 @@ namespace GameChangers.Input
 
         public bool JoinFromMenu() => Join(menuGamepad);
 
+        internal void CancelMenuJoin()
+        {
+            if (!secondInput)
+                return;
+
+            var joinedPlayer = secondInput.gameObject;
+            second = null;
+            secondInput = null;
+            menuGamepad = null;
+            joinedPlayer.SetActive(false);
+            Destroy(joinedPlayer);
+            sharedCamera.SetPartner(null);
+            keyboardPlayer.GetComponent<PlayerMotor>().SetCameraLimit(null);
+            keyboardPlayer.GetComponent<PlayerBadge>()?.SetVisible(false);
+        }
+
         public bool RestoreCoop()
         {
             Gamepad device = restartDevice;
@@ -181,8 +197,8 @@ namespace GameChangers.Input
             sharedCamera.SetPartner(second.transform);
             keyboardPlayer.GetComponent<PlayerMotor>().SetCameraLimit(sharedCamera);
             second.GetComponent<PlayerMotor>().SetCameraLimit(sharedCamera);
-            keyboardPlayer.GetComponent<PlayerBadge>()?.Show();
-            second.GetComponent<PlayerBadge>()?.Show();
+            keyboardPlayer.GetComponent<PlayerBadge>()?.SetVisible(true);
+            second.GetComponent<PlayerBadge>()?.SetVisible(true);
             return true;
         }
 

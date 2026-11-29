@@ -16,6 +16,8 @@ MonoBehaviour:
   title: Lose the Hackathon
   body: 
   art: {fileID: 21300000, guid: e307846d199f85a4e90a332f22ca0249, type: 3}
+  artIncludesTitle: 0
+  galleryOrder: 6
   tone: 1
   requiresAll: []
   forbids: []

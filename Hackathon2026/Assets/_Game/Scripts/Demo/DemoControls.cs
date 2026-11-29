@@ -4,6 +4,7 @@ using GameChangers.Endings;
 using GameChangers.Input;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace GameChangers.Demo
@@ -21,11 +22,14 @@ namespace GameChangers.Demo
         [SerializeField, Min(0f)] private float showAfterSeconds = 0.3f;
         [SerializeField, Min(0.1f)] private float toastSeconds = 2f;
         [SerializeField] private string resetText = "Ending progress reset";
+        [Tooltip("In builds the cursor shows while the mouse is in use and hides again after it rests.")]
         [SerializeField] private bool hideCursorInBuilds = true;
+        [SerializeField, Min(0.5f)] private float cursorIdleSeconds = 3f;
 
         private HoldTimer quitTimer;
         private InputReader comboReader;
         private float toastRemaining;
+        private float cursorIdle;
 
         public event Action QuitConfirmed;
 
@@ -45,6 +49,7 @@ namespace GameChangers.Demo
             quitTimer = new HoldTimer(holdSeconds);
             quitRoot.SetActive(false);
             toast.gameObject.SetActive(false);
+            cursorIdle = cursorIdleSeconds;
             if (hideCursorInBuilds && !Application.isEditor)
                 Cursor.visible = false;
         }
@@ -83,6 +88,20 @@ namespace GameChangers.Demo
                 if (toastRemaining <= 0f)
                     toast.gameObject.SetActive(false);
             }
+
+            if (hideCursorInBuilds && !Application.isEditor)
+                UpdateCursor(delta);
+        }
+
+        // The menus have mouse buttons, so the cursor comes back whenever the mouse moves or clicks.
+        private void UpdateCursor(float delta)
+        {
+            var mouse = Mouse.current;
+            bool used = mouse != null && (mouse.delta.ReadValue().sqrMagnitude > 0f || mouse.leftButton.isPressed);
+            cursorIdle = used ? 0f : cursorIdle + delta;
+            bool visible = cursorIdle < cursorIdleSeconds;
+            if (Cursor.visible != visible)
+                Cursor.visible = visible;
         }
 
         private static bool IsHeld(InputReader reader) => reader && reader.QuitHeld;

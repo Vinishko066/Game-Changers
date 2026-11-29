@@ -18,6 +18,8 @@ MonoBehaviour:
     the ceiling, my laptop is in three different locations, and I think someone is
     still looking for me. At least the presentation is over."'
   art: {fileID: -5881128164061232686, guid: e7c8d56336fdea24aaa63191c8dfb0c3, type: 3}
+  artIncludesTitle: 0
+  galleryOrder: 5
   tone: 1
   requiresAll:
   - {fileID: 11400000, guid: e56c0736f308eab419541225814aeab5, type: 2}

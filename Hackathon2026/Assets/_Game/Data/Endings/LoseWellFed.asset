@@ -18,6 +18,8 @@ MonoBehaviour:
     day it is. But look at all this food! Honestly, I may have lost the hackathon,
     but I have never eaten this well in my life."'
   art: {fileID: 21300000, guid: a4355242ba480254b85fc7356f550351, type: 3}
+  artIncludesTitle: 1
+  galleryOrder: 4
   tone: 1
   requiresAll:
   - {fileID: 11400000, guid: b403061ada913404da321497af063173, type: 2}

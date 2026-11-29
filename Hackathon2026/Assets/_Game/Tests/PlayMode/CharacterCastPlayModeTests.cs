@@ -107,6 +107,62 @@ namespace GameChangers.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator SoloCanReturnToTheModeMenuWithEscapeOrTheBackButton()
+        {
+            yield return LoadMain();
+            var select = Object.FindFirstObjectByType<CharacterSelectScreen>();
+            Tap(Key.E);
+            Assert.That(select.IsOpen, Is.True);
+
+            Tap(Key.Escape);
+            Assert.That(select.IsOpen, Is.False);
+            Assert.That(flow.State, Is.EqualTo(GameFlowState.Intro));
+
+            Tap(Key.E);
+            Assert.That(select.IsOpen, Is.True);
+            using var data = new SerializedObject(select);
+            var back = (UnityEngine.UI.Button)data.FindProperty("backButton").objectReferenceValue;
+            back.onClick.Invoke();
+            Assert.That(select.IsOpen, Is.False);
+
+            Tap(Key.E);
+            Tap(Key.E);
+            Assert.That(flow.State, Is.EqualTo(GameFlowState.Explore));
+            Assert.That(players.Second, Is.Null);
+        }
+
+        [UnityTest]
+        public IEnumerator CoopBackReleasesTheControllerSoItCanJoinAgain()
+        {
+            yield return LoadMain();
+            gamepad = InputSystem.AddDevice<Gamepad>();
+            var select = Object.FindFirstObjectByType<CharacterSelectScreen>();
+            Tap(Key.DownArrow);
+            Tap(Key.E);
+            PadTap(GamepadButton.South);
+            Assert.That(select.IsOpen, Is.True);
+            var firstJoin = players.Second;
+            Assert.That(firstJoin, Is.Not.Null);
+
+            Tap(Key.E); // P1 is ready when P2 goes back.
+            PadTap(GamepadButton.East);
+            Assert.That(select.IsOpen, Is.False);
+            Assert.That(players.Second, Is.Null);
+            Assert.That(firstJoin.gameObject.activeSelf, Is.False);
+            Assert.That(flow.State, Is.EqualTo(GameFlowState.Intro));
+            yield return null;
+
+            Tap(Key.E); // Co-op remains highlighted.
+            PadTap(GamepadButton.South);
+            Assert.That(select.IsOpen, Is.True);
+            Assert.That(players.Second, Is.Not.Null.And.Not.SameAs(firstJoin));
+            PadTap(GamepadButton.South);
+            Assert.That(select.IsOpen, Is.True, "P1's earlier confirmation must not survive cancellation.");
+            Tap(Key.E);
+            Assert.That(flow.State, Is.EqualTo(GameFlowState.Explore));
+        }
+
+        [UnityTest]
         public IEnumerator TvChannelsReplaceTheNowMusicOnly()
         {
             yield return LoadMain();

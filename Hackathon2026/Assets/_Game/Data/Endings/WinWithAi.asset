@@ -18,6 +18,8 @@ MonoBehaviour:
     alive... and I think my fingers just froze to the keyboard. Anyway, apparently
     AI did such a good job that nobody needs to hire me."'
   art: {fileID: 21300000, guid: 166c178a23bcee44cb18f7d4375739c1, type: 3}
+  artIncludesTitle: 1
+  galleryOrder: 1
   tone: 0
   requiresAll:
   - {fileID: 11400000, guid: 6fca4ebf81d178a489df38e127c1aaa5, type: 2}

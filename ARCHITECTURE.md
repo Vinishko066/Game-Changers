@@ -61,12 +61,13 @@ Game-Changers/                      repo root (Codex working directory)
       │  │  ├─ Future/              ConsequenceView, ComboView (stretch)
       │  │  ├─ Endings/             EndingDefinition, EndingEvaluator, EndingProgress, SubmitDoor, EndingScreen
       │  │  ├─ Flow/                GameFlowState, GameFlowController
-      │  │  ├─ UI/                  ScreenFader, ConfirmDialog (generic widgets only)
+      │  │  ├─ UI/                  ScreenFader, ConfirmDialog, IntroScreen (mode menu), EndingGallery, CharacterSelectScreen
       │  │  ├─ DebugTools/          DebugOverlay
       │  │  └─ Demo/                DemoControls (hold-to-quit, release reset combo), HoldTimer (pure)
       │  ├─ Editor/                 GameChangers.Editor.asmdef: editor-only tools (namespace GameChangers.EditorTools)
       │  ├─ Tests/
-      │  │  └─ EditMode/            GameChangers.Tests.EditMode.asmdef + tests
+      │  │  ├─ EditMode/            GameChangers.Tests.EditMode.asmdef + tests
+      │  │  └─ PlayMode/            scene tests driven by virtual keyboard and gamepad (InputTestFixture)
       │  ├─ Data/                   ScriptableObject assets (created in the editor)
       │  │  ├─ Audio/              SoundBank.asset
       │  │  ├─ GameConfig.asset
@@ -75,6 +76,7 @@ Game-Changers/                      repo root (Codex working directory)
       │  ├─ Prefabs/                Player/  Interactables/  Popups/  UI/
       │  ├─ Art/
       │  │  ├─ Audio/              Sfx/ and Music/ (generated WAVs)
+      │  │  ├─ Animations/         OutletFire (two-frame flame loop on the Future table)
       │  │  └─ Sprites/             Characters/  Now/  Future/  UI/
       │  │     └─ Placeholders/V3/  generated placeholder sprites (swap = replace the PNG, keep the .meta)
       │  └─ Scenes/                 Main.unity
@@ -103,8 +105,11 @@ Main
    ├─ InteractionPrompt
    ├─ FlavorMessageView
    ├─ TaskPopupHost     (popup instances spawn under it)
+   ├─ IntroScreen       logo, Single Player / Co-op / Endings buttons, EndingGallery, waiting Back button
+   ├─ CharacterSelect   panel; the CharacterSelectScreen component sits on UI itself
    ├─ ConfirmDialog
-   ├─ EndingScreen
+   ├─ EndingScreen      ResultCard with the Replay button
+   ├─ DemoControls      quit bar and reset toast
    ├─ ScreenFader       (top-most)
    └─ DebugOverlay
 ```
@@ -289,7 +294,9 @@ EndingDefinition : ScriptableObject
   string id                         stable key for PlayerPrefs
   string title, [TextArea] body
   Sprite art
-  EndingTone tone                   Good | Bad | Secret (Bad adds "Try again"). Maybe Mixed for ending I (IDEA Q33)
+  bool artIncludesTitle             the art already shows the title, so EndingScreen hides its title text
+  int galleryOrder                  1-6, the order in the menu's EndingGallery
+  EndingTone tone                   Good | Bad | Secret (drives the ending stinger). Maybe Mixed for ending I (IDEA Q33)
   ConsequenceDefinition[] requiresAll
   ConsequenceDefinition[] forbids
 
@@ -302,7 +309,7 @@ EndingEvaluator (static, pure)
 - Example (v3): Secret = requires `RoomOnFire`, `AiDrankWater`, `AcOffWindowOpen`. Any record that is not one of the 5 named ones falls to Basic Lose. Full table in §5.13.
 - `EndingProgress` (static): `MarkFound(ending)`, `FoundCount(config)`, `TotalCount(config)`, `ResetAll()`, all in `PlayerPrefs` (`ending_found_<id>`).
 - `SubmitDoor : Interactable`. If `!Run.AllTasksChosen`, its prompt reads "Finish all tasks first" and `Interact` does nothing. Otherwise `Interact` raises `SubmitRequested`.
-- `EndingScreen` (UI widget): `GameFlowController` calls `Show(ending, found, total, input, onContinue)`. It shows the art, title, body and "You found X of N endings". Bad endings add "Try again". Submit → `onContinue` → the flow reloads `Main`.
+- `EndingScreen` (UI widget): `GameFlowController` calls `Show(ending, found, total, input, onContinue)`. It shows the art, the title (unless `artIncludesTitle`), the body (hidden when empty) and "X / N endings found". The hint is "Press E to play again" for every tone. Submit or the Replay button → `onContinue` (called once) → the flow reloads `Main`. `V3ContentBuilder` sets `galleryOrder` and `artIncludesTitle` (true for the official art of I-IV, false for an override such as V's `ThisIsFine.png` or a placeholder).
 - `ConfirmDialog` (UI widget, generic): `Show(message, input, onResult)`. Navigate picks Yes/No (default No), Submit confirms, Cancel = No.
 - v3: each named ending requires exactly one consequence per station, so endings never overlap and their order does not matter. Only the fallback is special.
 - Lose line `STRETCH` (IDEA §9.5, Q35): `EndingScreen` can show a per-record line for the fallback. Data: a `LoseLineTable` SO with 13 rows (3 consequences → text). No code names a record.
@@ -331,7 +338,7 @@ A **state machine** means the game is always in exactly one named state. Each st
 
 | State | Input mode | Notes |
 |---|---|---|
-| `Intro` | UI | Title card. Submit → Explore. Shown on the first launch only: a restart skips it (a static flag, reset on `SubsystemRegistration`). |
+| `Intro` | UI | `IntroScreen` menu (Single Player / Co-op / Endings gallery), then `CharacterSelectScreen` → Explore. Shown on the first launch only: a restart skips it (a static flag, reset on `SubsystemRegistration`). |
 | `Explore` | Gameplay | Walk and interact. The time layer (Now/Future) is a separate axis owned by `TimeTravelSystem`. |
 | `Popup` | UI | A task mini-game is open. |
 | `Traveling` | None | Fade running. |
@@ -437,12 +444,13 @@ Adding an event = add it to this table first.
 
 - `Data/Characters`: five `CharacterDefinition` assets (walk frames, idle pose) in a `CharacterRoster`. The `Character*` sprites import at 32 PPU with the foot pivot at 8/64, like the hero's walk frames.
 - `CharacterSelectScreen` (on the `UI` object, panel `UI/CharacterSelect`) runs after the intro mode menu. It stores the picks in the static `PartySelection`, so a restart keeps them. `CharacterCast` (`Systems`) runs `CastPlanner` to dress P1/P2 through `PlayerWalkVisual.Apply`. It fills `Room/Sleepers` beds in order: three beanbags, then the desk seat.
-- `TvSet` (`Shared/Tv`, Now only) cycles `SoundBank.TvChannels` and calls `AudioService.SetNowMusicOverride`. The Future keeps `music_future`; switching back to the Now resumes the channel. Like `StationJuice`, it calls `AudioService` directly.
+- Menu: `IntroScreen` keeps one `MenuChoice` (Solo, Coop, Endings). Keyboard, the menu gamepad and the mouse buttons all drive it, and the selected button is tinted. The `EventSystem` sends no navigation events, so a key or pad press never also clicks a button. Endings opens `EndingGallery`, which lays out every `EndingDefinition` with art by `galleryOrder` (three per row). Cancel or Back closes it. `CharacterSelectScreen.Show` takes a `back` callback: Esc / B or its Back button returns to the menu, and `LocalPlayers.CancelMenuJoin` removes a P2 who joined. `PlayerBadge.SetVisible` hides the P1/P2 badges again.
+- `TvSet` (`Shared/Tv`, Now only) cycles `SoundBank.TvChannels` and calls `AudioService.SetNowMusicOverride`. The Future keeps `music_future`. `music_now` and `music_future` are 25.6 s hard-techno siblings with equal sample counts, and the Future is about 1 dB louder. `AudioService` keeps the playback position only between loops of equal length, so travel crossfades in place, while a TV channel starts from the top. Switching back to the Now resumes the channel. Like `StationJuice`, it calls `AudioService` directly.
 
 ## 10b. Demo builds
 
 - `GameControls` has a `System` map that `InputReader` keeps enabled in every mode and build: `QuitHold` (Esc, gamepad Start) and `ResetProgressCombo` (Ctrl+Shift+F9, a TwoModifiers composite). The `Debug` map (F1, F9) stays development-only.
-- `DemoControls` (under `UI/DemoControls` in `Main`) reads `InputReader.QuitHeld` for P1 and P2, runs a `HoldTimer` (2 s, unscaled) and calls `Application.Quit`. The Editor only logs, so tests are not ended. The combo calls `EndingProgress.ResetAll` and shows a toast. The cursor is hidden in builds.
+- `DemoControls` (under `UI/DemoControls` in `Main`) reads `InputReader.QuitHeld` for P1 and P2, runs a `HoldTimer` (2 s, unscaled) and calls `Application.Quit`. The Editor only logs, so tests are not ended. The combo calls `EndingProgress.ResetAll` and shows a toast. In builds the cursor shows while the mouse moves or clicks and hides after `cursorIdleSeconds` (3 s) of rest, since the menus have mouse buttons.
 - `GameChangers/Build/Windows Release` (`EditorTools.WindowsBuild`) builds `Builds/Windows/GameChangers.exe` from the enabled scenes. It applies the demo player settings: full-screen window, native resolution, Alt+Enter, single instance. `Windows Development` keeps F1 and F9.
 
 ## 11. Known risks and assumptions
