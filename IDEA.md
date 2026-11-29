@@ -141,13 +141,14 @@ The real state machine is in ARCHITECTURE §5.11. Player view:
 
 | State | What the player sees and can do |
 |---|---|
-| Intro | Title, one line of premise, "Press E to start" |
+| Intro | Game logo, one line of premise, and a menu: Single Player / Co-op / Endings. Then the student select (§13.2b) |
+| Endings gallery | From the menu: the illustrations of all 6 endings in order I-VI. Back returns to the menu |
 | Explore (Now) | Top-down Now room. Move, use stations, use the beanbag, submit at the door |
 | Station pop-up | A pop-up over the room. The station's options and its small interaction |
 | Traveling | Fade between times |
 | Explore (Future) | Top-down Future room. Move and look. Only the beanbag works |
 | Confirm submit | "Submit your project? Yes / No" |
-| Ending | The ending scene, its text, and "You found X of 6 endings" |
+| Ending | The ending art, its text, "X / 6 endings found", and Replay ("Press E to play again") |
 
 ## 8. Stations (tasks)
 
@@ -365,9 +366,11 @@ Ending V uses the later `ThisIsFine.png` illustration supplied for that ending.
 ### 9.7 End screen and replay
 
 - The ending scene plays.
-- Text: "You found X of 6 endings". It persists across runs.
-- Bad endings add "Try again".
+- Art I-IV already contain the ending's title, so the screen hides the separate title for them. V (`ThisIsFine.png`) and VI show the title. An ending with no body text (VI) shows none.
+- Text: "X / 6 endings found". It persists across runs.
+- Every ending, good or bad, offers the same "Press E to play again" (A on a gamepad) and a Replay button.
 - Restart = a new run with a new socket shuffle.
+- The main menu's Endings button shows all six illustrations as a gallery, in order I-VI.
 - In the hackathon presentation, the team shows the endings the audience did not find.
 
 ## 10. What the Future looks like on screen
@@ -436,7 +439,9 @@ When all 3 parts of a special record are set, the Future shows one extra cue:
 - The camera follows the player (ARCHITECTURE D12).
 - Art style: an early sketch was described as looking a bit like a Minecraft bed. Style, artist and assets: `TBD(Q29)`
 
-Audio uses synthesized chiptune loops with the same harmonic pattern across time. Now is bright and energetic. Future shifts the pattern into minor with softer, detuned textures. Short cues mark inputs and challenge results, and each ending tone has its own stinger.
+Audio is synthesized by `tools/audio/generate_audio.py`. Both times play hard-techno loops of the same length (§13.2b). Now is bright, Future is dark and heavier. Short cues mark inputs and challenge results, and each ending tone has its own stinger. The Now TV can swap the music for one of four channels.
+
+The Future fire is an animated flame loop on the table. The table, laptops and energy drinks use the artist's sprites.
 
 ## 13. Controls
 
@@ -446,7 +451,8 @@ Audio uses synthesized chiptune loops with the same harmonic pattern across time
 - Keyboard or an Xbox-style gamepad (ARCHITECTURE D7). Pressing A on Single Player starts on that gamepad; E, Enter or Space starts on the keyboard. The player then follows the device used last: a key press switches to the keyboard, a button or a clear stick push switches to the gamepad. Prompts and hints follow the device (E/Esc on the keyboard, A/B on the gamepad). F1 and F9 stay keyboard-only debug keys (development builds). `TBD(Q26)`
 - Actions: move, interact, choose an option (↑/↓), confirm, back, and station-specific inputs (e.g. mash).
 - Demo operator keys, in every build: hold Esc (or Start on a gamepad) for 2 seconds to quit, with a bar that appears after a short delay; Ctrl+Shift+F9 resets the found endings and shows a short notice.
-- The player controls one hero. The teammate is an NPC.
+- The player controls the student they picked (§13.2b). There is no NPC teammate any more.
+- The menus and the ending screen also have mouse buttons (Single Player, Co-op, Endings, Back, Replay). In the build the cursor appears when the mouse moves and hides after 3 seconds of rest.
 
 ### 13.2 Local co-op
 
@@ -473,7 +479,7 @@ Audio uses synthesized chiptune loops with the same harmonic pattern across time
 
 ### 13.2b Students, lounge and TV (wave 6)
 
-- After choosing the mode, each player picks one of five students: Pink Hair (the original hero), Green Cap, Overalls, Orange Hoodie, Purple Dress. In co-op, P1 picks on the keyboard and P2 on the gamepad, and they cannot pick the same student. A restart keeps the picks.
+- After choosing the mode, each player picks one of five students: Pink Hair (the original hero), Green Cap, Overalls, Orange Hoodie, Purple Dress. In co-op, P1 picks on the keyboard and P2 on the gamepad, and they cannot pick the same student. A confirmed pick stays. Esc / B or the Back button returns to the mode menu, and in co-op this also removes P2, who joins again from the menu. A restart keeps the picks and skips the menu.
 - The students nobody picked sleep in the room with floating Zs: on the blue, green and orange beanbags in the lounge, and the fourth (single player only) head-down at the desk. They are scenery, in both times.
 - The NPC student is gone from the room, in the Now and in the Future. AC outcomes read through frost, heat haze and the open window.
 - The lounge TV works in the Now only: Interact steps Off → Lo-fi → Chiptune → Jazz → Synthwave → Off. A channel replaces the Now music; the Future keeps its own music and shows the TV broken.
