@@ -217,6 +217,7 @@ Built on assumptions until the team answers: Q30-Q33 in `CLAUDE.md`. Steps 11 an
 - 2026-11-29: C06 added synthesized audio, UI and challenge cues, Now/Future music, station effects, ending panel shake, and footsteps.
 Newest first. One line per finished step: date, step, note.
 
+- 2026-11-29: Wave 6 (C08): co-op stations open only when both players are ready at them (owner + helper/watcher, both frozen); NPC hidden; room tidied with a lounge (3 beanbags + TV); 5 selectable students, unpicked ones sleep on the beanbags/desk; the Now TV plays 4 generated channels. EditMode 223/223, PlayMode 42/42, Preview 0 changes. Human playtest pending.
 - 2026-11-29: Step 18 code built (wave 5, C07): hold Esc / Start 2 s to quit, Ctrl+Shift+F9 resets found endings in every build (toast), cursor hidden in builds, full-screen window at native resolution, single instance, Alt+Enter. Windows release build via `GameChangers/Build/Windows Release` succeeded (0 errors). Step 17 ticked after a human run on a real controller. C06 audio verified: 27 WAVs match the manifest, full suites 235/235 before C07.
 - 2026-11-29: C05 solo gamepad built: Single Player starts on the device that chose it and follows the last used device; all prompts and hints relabel E/Esc to A/B live. EditMode 199/199 (with C06 tests), PlayMode baseline 27/27 + 2 new. Step 17 box waits for a human run on a real controller.
 - 2026-11-29: Human playtest passed: Steps 11, 12, 12b, 12c, 13b, 13, 14 and co-op Phases 1-3 ticked. Wave 5 briefed: C05 solo gamepad, C06 audio and juice (after C05).

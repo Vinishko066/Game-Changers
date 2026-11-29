@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4cf0ab4064f2e2e42841e3d71e0e589e, type: 3}
+  m_Name: GreenOveralls
+  m_EditorClassIdentifier: GameChangers.Runtime::GameChangers.Player.CharacterDefinition
+  id: overalls
+  displayName: Overalls
+  idle: {fileID: 21300000, guid: baa9a1dda4288084ca5fb1112081bda6, type: 3}
+  sideFirst: {fileID: 21300000, guid: bb033be1b9e2dae42b5986278d30b06f, type: 3}
+  sideSecond: {fileID: 21300000, guid: e67d433089c535e4daf91ecba8e106cb, type: 3}
+  sideFramesFaceRight: 1
+  downFirst: {fileID: 21300000, guid: 7a7afc078e94b7e4f81020a90d5e7fb8, type: 3}
+  downSecond: {fileID: 21300000, guid: 9b15dcf35d99c2041886ba29b6500319, type: 3}
+  upFirst: {fileID: 21300000, guid: c85a81d2cd019114d91207699a6eab0b, type: 3}
+  upSecond: {fileID: 21300000, guid: b9e4cb784933fd148b8f27c47712faa6, type: 3}

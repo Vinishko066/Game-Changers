@@ -48,6 +48,7 @@ namespace GameChangers.Tests.PlayMode
             Assert.That(flow.State, Is.EqualTo(GameFlowState.Intro));
             player = players.First;
             Tap(Key.E);
+            Tap(Key.E); // confirm the highlighted student
             Assert.That(flow.State, Is.EqualTo(GameFlowState.Explore));
         }
 

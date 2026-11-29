@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4cf0ab4064f2e2e42841e3d71e0e589e, type: 3}
+  m_Name: Hero
+  m_EditorClassIdentifier: GameChangers.Runtime::GameChangers.Player.CharacterDefinition
+  id: hero
+  displayName: Pink Hair
+  idle: {fileID: 21300000, guid: 1aced150be6892146b27e3e6f3edec1a, type: 3}
+  sideFirst: {fileID: 2935103578685992957, guid: ba50c830b848db242b84dcf96bf5bf05, type: 3}
+  sideSecond: {fileID: 4504287022388270617, guid: 06ca2125dda705d4a87180ba37d206d9, type: 3}
+  sideFramesFaceRight: 0
+  downFirst: {fileID: 21300000, guid: 1aced150be6892146b27e3e6f3edec1a, type: 3}
+  downSecond: {fileID: 21300000, guid: 06d92d9b537075c42ac531a5ea3c99cc, type: 3}
+  upFirst: {fileID: 21300000, guid: 6ebee7cf669234048aaaf50c5b0b7ef8, type: 3}
+  upSecond: {fileID: 21300000, guid: 62e67f6513c0eca459998271a937b41a, type: 3}

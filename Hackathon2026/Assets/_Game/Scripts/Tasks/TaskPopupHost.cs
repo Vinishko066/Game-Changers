@@ -3,9 +3,12 @@ using System.Linq;
 using System;
 using GameChangers.Core;
 using GameChangers.Input;
+using GameChangers.Interaction;
 using GameChangers.Model;
+using GameChangers.Player;
 using GameChangers.Tasks.Challenges;
 using GameChangers.Tasks.Popups;
+using GameChangers.TimeTravel;
 using UnityEngine;
 
 namespace GameChangers.Tasks
@@ -25,6 +28,8 @@ namespace GameChangers.Tasks
         [SerializeField, Range(0f, 0.5f)] private float coopPopupOffset = 0.25f;
 
         private readonly Dictionary<InputReader, TaskPopupBase> popups = new Dictionary<InputReader, TaskPopupBase>();
+        private readonly StationReadyCheck<InputReader, TaskDefinition> readyCheck =
+            new StationReadyCheck<InputReader, TaskDefinition>();
         private ActiveSession active;
 
         private sealed class ActiveSession
@@ -54,8 +59,19 @@ namespace GameChangers.Tasks
             ? $"{active.Task.DisplayName} · P{active.Owner.PlayerNumber} owner · {active.Progress.State}"
             : string.Join(", ", popups.Select(pair => $"P{pair.Key.PlayerNumber} {pair.Value.name}"));
 
-        public string BlockedStationPrompt(TaskDefinition task) =>
-            active != null && active.Task != task ? $"Finish {active.Task.DisplayName} first" : string.Empty;
+        public bool IsWaitingForPartner(InputReader input) => readyCheck.IsReady(input);
+
+        public string BlockedStationPrompt(TaskDefinition task)
+        {
+            if (active != null && active.Task != task)
+                return $"Finish {active.Task.DisplayName} first";
+            if (!readyCheck.IsWaiting)
+                return string.Empty;
+            int ready = readyCheck.ReadyPlayer.PlayerNumber;
+            return readyCheck.Station == task
+                ? $"{task.DisplayName} · P{ready} ready, partner press to start (1/2)"
+                : $"P{ready} is waiting at {readyCheck.Station.DisplayName}";
+        }
 
         private void Awake()
         {
@@ -66,6 +82,19 @@ namespace GameChangers.Tasks
             }
         }
 
+        private void OnEnable()
+        {
+            GameEvents.InteractionFocusChanged += OnFocusChanged;
+            GameEvents.TravelStarted += OnTravelStarted;
+        }
+
+        private void OnDisable()
+        {
+            GameEvents.InteractionFocusChanged -= OnFocusChanged;
+            GameEvents.TravelStarted -= OnTravelStarted;
+            readyCheck.Clear();
+        }
+
         public bool Open(TaskDefinition task, InputReader input)
         {
             if (!isActiveAndEnabled || !GameContext.IsReady || !task || !task.PopupPrefab || !input || HasPopup(input))
@@ -73,12 +102,48 @@ namespace GameChangers.Tasks
 
             if (active != null)
                 return TryJoin(task, input);
-            if (requireHelper && players && players.IsCoop && IsChallenge(task.PopupPrefab))
-                return OpenShared(task, input);
+            if (players && players.IsCoop)
+                return OpenTogether(task, input);
             return OpenIndependent(task, input);
         }
 
-        private bool OpenIndependent(TaskDefinition task, InputReader input)
+        // Co-op: a station opens only when both players are at it and both pressed Interact.
+        // The first to press owns the choice; the partner helps on a challenge or watches.
+        private bool OpenTogether(TaskDefinition task, InputReader input)
+        {
+            if (IsOpen)
+                return false;
+            switch (readyCheck.Press(input, task, out var owner))
+            {
+                case ReadyCheckResult.Start:
+                    break;
+                case ReadyCheckResult.Busy:
+                    return false;
+                default:
+                    return true;
+            }
+
+            if (requireHelper && IsChallenge(task.PopupPrefab))
+            {
+                if (OpenShared(task, owner) && active != null && active.Task == task)
+                    TryJoin(task, input);
+                return true;
+            }
+
+            return OpenIndependent(task, owner, input);
+        }
+
+        private void OnFocusChanged(PlayerInteractor actor, Interactable focus)
+        {
+            if (!actor || !readyCheck.IsReady(actor.Input))
+                return;
+            if (!(focus is TaskStation station) || station.Task != readyCheck.Station)
+                readyCheck.Leave(actor.Input);
+        }
+
+        private void OnTravelStarted(TimeLayer target) => readyCheck.Clear();
+
+        private bool OpenIndependent(TaskDefinition task, InputReader input, InputReader watcher = null)
         {
             var instance = Instantiate(task.PopupPrefab, popupParent);
             if (!instance.isActiveAndEnabled)
@@ -88,6 +153,7 @@ namespace GameChangers.Tasks
             }
 
             int? current = GameContext.Run.TryGetChoice(task, out var option) ? option : null;
+            CoopHelperPopup watcherPopup = null;
             PlacePopup(instance, input);
             popups.Add(input, instance);
             RefreshBackdrop();
@@ -95,13 +161,25 @@ namespace GameChangers.Tasks
             instance.Cancelled += Close;
             instance.Begin(task, current, input, players && players.IsCoop);
             if (HasPopup(input))
+            {
                 GameEvents.RaisePopupOpened(task, input);
+                if (watcher)
+                    watcherPopup = OpenWatcher(task, watcher, input, current, CancelBoth);
+            }
 
             return true;
 
             void OnCompleted(int option)
             {
                 Commit(task, option);
+                Close();
+            }
+
+            void CancelBoth()
+            {
+                if (!HasPopup(input))
+                    return;
+                instance.Retire();
                 Close();
             }
 
@@ -114,7 +192,37 @@ namespace GameChangers.Tasks
                 instance.Cancelled -= Close;
                 Destroy(instance.gameObject);
                 GameEvents.RaisePopupClosed(task, input);
+                if (watcherPopup && popups.TryGetValue(watcher, out var shown) && shown == watcherPopup)
+                {
+                    Retire(watcher);
+                    GameEvents.RaisePopupClosed(task, watcher);
+                }
             }
+        }
+
+        // The partner's side of a co-op station without a helper challenge: a frozen "P1 is choosing" panel.
+        // Esc there closes the station for both.
+        private CoopHelperPopup OpenWatcher(TaskDefinition task, InputReader watcher, InputReader owner, int? current,
+            Action cancelBoth)
+        {
+            if (!helperPopup)
+                return null;
+            var popup = Instantiate(helperPopup, popupParent);
+            if (!popup.isActiveAndEnabled)
+            {
+                Destroy(popup.gameObject);
+                return null;
+            }
+
+            PlacePopup(popup, watcher);
+            popup.Configure(task.DisplayName, $"P{owner.PlayerNumber} is choosing\nEsc cancel");
+            popups.Add(watcher, popup);
+            RefreshBackdrop();
+            popup.Cancelled += cancelBoth;
+            popup.Begin(task, current, watcher, true);
+            if (HasPopup(watcher))
+                GameEvents.RaisePopupOpened(task, watcher);
+            return popup;
         }
 
         private bool OpenShared(TaskDefinition task, InputReader owner)

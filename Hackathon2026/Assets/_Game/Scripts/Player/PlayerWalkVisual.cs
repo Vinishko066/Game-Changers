@@ -37,6 +37,23 @@ namespace GameChangers.Player
             spriteRenderer.sprite = firstFrame;
         }
 
+        public void Apply(CharacterDefinition character)
+        {
+            if (!character || !character.IsValid(out _))
+                return;
+            firstFrame = character.SideFirst;
+            secondFrame = character.SideSecond;
+            horizontalFramesFaceRight = character.SideFramesFaceRight;
+            downFirstFrame = character.DownFirst;
+            downSecondFrame = character.DownSecond;
+            upFirstFrame = character.UpFirst;
+            upSecondFrame = character.UpSecond;
+            spriteRenderer ??= GetComponent<SpriteRenderer>();
+            // The prefab tint marked P2 before characters existed; picked art is shown as drawn.
+            spriteRenderer.color = Color.white;
+            spriteRenderer.sprite = facing.y < 0 ? downFirstFrame : facing.y > 0 ? upFirstFrame : firstFrame;
+        }
+
         private void LateUpdate()
         {
             Vector2 velocity = body.linearVelocity;

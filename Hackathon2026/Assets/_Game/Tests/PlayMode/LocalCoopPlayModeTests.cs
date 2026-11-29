@@ -75,6 +75,8 @@ namespace GameChangers.Tests.PlayMode
             gamepad = InputSystem.AddDevice<Gamepad>();
             yield return WaitFor(() => VisibleText("Player 2: press A on a controller"));
             PadTap(GamepadButton.South);
+            Tap(Key.E);
+            PadTap(GamepadButton.South); // both pick a student
             yield return WaitFor(() => players.Second && flow.State == GameFlowState.Explore);
             InputReader p1 = players.First;
             InputReader p2 = players.Second;
@@ -112,26 +114,41 @@ namespace GameChangers.Tests.PlayMode
             Place(p2, travelSpot.transform.position);
             yield return WaitFor(() => VisibleText("P1 · E:") && VisibleText("P2 · A:"));
             yield return Evidence("p1-04-prompts-and-camera");
+            // One player alone only marks the station ready; nothing opens and both keep moving.
+            var host = Object.FindFirstObjectByType<TaskPopupHost>();
             Open(socket, p1);
-            Assert.That(p1.Mode, Is.EqualTo(InputMode.UI));
+            Assert.That(host.IsOpen, Is.False);
+            Assert.That(host.IsWaitingForPartner(p1), Is.True);
+            Assert.That(socket.PromptText, Does.Contain("P1 ready").And.Contain("(1/2)"));
+            Assert.That(p1.Mode, Is.EqualTo(InputMode.Gameplay));
             Assert.That(p2.Mode, Is.EqualTo(InputMode.Gameplay));
-            Assert.That(travelSpot.PromptText, Does.Contain("station"));
             yield return Evidence("p1-05-popup-owner");
             Vector3 helperStart = p2.transform.position;
             Pad(new GamepadState { leftStick = Vector2.right });
             yield return new WaitForSecondsRealtime(0.14f);
             Pad(default);
             Assert.That(p2.transform.position.x, Is.GreaterThan(helperStart.x + 0.05f));
-            Open(Station("Station_Server"), p2);
+
+            // The partner presses at the same station: the owner chooses, the partner watches, both freeze.
+            Open(socket, p2);
+            Assert.That(host.HasPopup(p1), Is.True);
+            Assert.That(host.HasPopup(p2), Is.True);
+            Assert.That(VisibleText("P1 is choosing"), Is.True);
             Assert.That(p1.Mode, Is.EqualTo(InputMode.UI));
             Assert.That(p2.Mode, Is.EqualTo(InputMode.UI));
+            Assert.That(travelSpot.PromptText, Does.Contain("station"));
             yield return Evidence("p1-10-two-popups");
-            PadTap(GamepadButton.East);
-            Assert.That(p1.Mode, Is.EqualTo(InputMode.UI));
-            Assert.That(p2.Mode, Is.EqualTo(InputMode.Gameplay));
+            Vector3 frozen = p2.transform.position;
+            Pad(new GamepadState { leftStick = Vector2.right });
+            yield return new WaitForSecondsRealtime(0.14f);
+            Pad(default);
+            Assert.That(p2.transform.position, Is.EqualTo(frozen).Using(VectorComparer));
             travelSpot.Interact(new InteractionContext(p2, p2.transform));
             Assert.That(GameContext.TimeTravel.IsTraveling, Is.False);
-            Tap(Key.Escape);
+            PadTap(GamepadButton.East);
+            Assert.That(host.IsOpen, Is.False, "Esc on the watcher closes the station for both.");
+            Assert.That(p1.Mode, Is.EqualTo(InputMode.Gameplay));
+            Assert.That(p2.Mode, Is.EqualTo(InputMode.Gameplay));
             yield return null;
             var beforeTravel1 = p1.transform.position;
             var beforeTravel2 = p2.transform.position;
@@ -179,6 +196,7 @@ namespace GameChangers.Tests.PlayMode
             yield return LoadMain();
             Assert.That(VisibleText("Single Player"), Is.True);
             Tap(Key.E);
+            Tap(Key.E); // confirm the highlighted student
             Assert.That(flow.State, Is.EqualTo(GameFlowState.Explore));
             Assert.That(players.Second, Is.Null);
             yield return FinishStations(players.First);
@@ -200,8 +218,11 @@ namespace GameChangers.Tests.PlayMode
             PadTap(GamepadButton.South);
             Assert.That(VisibleText("Player 2: press A"), Is.True);
             PadTap(GamepadButton.South);
-            yield return WaitFor(() => players.IsCoop);
+            Tap(Key.E);
+            PadTap(GamepadButton.South); // both pick a student
+            yield return WaitFor(() => players.IsCoop && flow.State == GameFlowState.Explore);
             Open(Station("Station_Server"), players.First);
+            Open(Station("Station_Server"), players.Second);
             Tap(Key.E);
             var popup = Object.FindFirstObjectByType<ChallengePopup>();
             var countdown = Reference<ChallengeCountdown>(popup, "countdown");
@@ -237,13 +258,16 @@ namespace GameChangers.Tests.PlayMode
             var socket = Station("Station_Socket");
             var host = Object.FindFirstObjectByType<TaskPopupHost>();
             Open(server, players.First);
-            Tap(Key.E);
-            Assert.That(VisibleText("Waiting for P2 to help"), Is.True);
+            Assert.That(host.IsOpen, Is.False);
+            Assert.That(server.PromptText, Does.Contain("P1 ready"));
             yield return Evidence("p3-01-waiting-for-helper");
-            Assert.That(socket.PromptText, Does.Contain("Finish Build the project first"));
+            Assert.That(socket.PromptText, Does.Contain("P1 is waiting at Build the project"));
             Open(socket, players.Second);
+            Assert.That(host.IsOpen, Is.False, "The partner cannot start another station while one waits.");
             Assert.That(players.Second.Mode, Is.EqualTo(InputMode.Gameplay));
             Open(server, players.Second);
+            Assert.That(VisibleText("Waiting for your partner to choose"), Is.True);
+            Assert.That(socket.PromptText, Does.Contain("Finish Build the project first"));
             Tap(Key.Escape);
             Assert.That(host.IsOpen, Is.False);
             Assert.That(GameContext.Run.TryGetChoice(TaskFor(server), out _), Is.False);
@@ -291,8 +315,8 @@ namespace GameChangers.Tests.PlayMode
             try
             {
                 Open(socket, players.First);
-                Tap(Key.E);
                 Open(socket, players.Second);
+                Tap(Key.E);
                 var timing = Object.FindFirstObjectByType<ChallengePopup>();
                 var needle = Reference<RectTransform>(timing, "timingNeedle");
                 var zone = Reference<RectTransform>(timing, "timingZone");
@@ -309,8 +333,8 @@ namespace GameChangers.Tests.PlayMode
                 yield return null;
 
                 Open(server, players.First);
-                Tap(Key.E);
                 Open(server, players.Second);
+                Tap(Key.E);
                 var owner = Object.FindFirstObjectByType<ChallengePopup>();
                 var helper = Object.FindFirstObjectByType<CoopHelperPopup>();
                 var ownerKeys = ReadArrows(owner);
@@ -327,9 +351,9 @@ namespace GameChangers.Tests.PlayMode
                 yield return null;
 
                 Open(server, players.First);
+                Open(server, players.Second);
                 Tap(Key.DownArrow);
                 Tap(Key.E);
-                Open(server, players.Second);
                 yield return Evidence("p3-08-dual-mash");
                 float mashDeadline = Time.realtimeSinceStartup + 7f;
                 while (host.IsOpen && Time.realtimeSinceStartup < mashDeadline)
@@ -345,6 +369,7 @@ namespace GameChangers.Tests.PlayMode
                 yield return null;
 
                 Open(server, players.First);
+                Open(server, players.Second);
                 Tap(Key.E);
                 Assert.That(host.IsOpen, Is.False);
                 Assert.That(observed, Has.Count.EqualTo(4));
@@ -352,7 +377,8 @@ namespace GameChangers.Tests.PlayMode
                 yield return null;
 
                 Open(ac, players.First);
-                Assert.That(VisibleText("Waiting for P2 to help"), Is.True);
+                Assert.That(host.IsOpen, Is.False);
+                Assert.That(ac.PromptText, Does.Contain("(1/2)"));
                 Open(ac, players.Second);
                 yield return Evidence("p3-09-dial-balance");
                 Tap(Key.E);
@@ -364,6 +390,8 @@ namespace GameChangers.Tests.PlayMode
                 yield return null;
 
                 Open(Station("Station_Board"), players.First);
+                Open(Station("Station_Board"), players.Second);
+                Assert.That(VisibleText("P1 is choosing"), Is.True);
                 Tap(Key.E);
                 Assert.That(host.IsOpen, Is.False);
                 Assert.That(observed, Has.Count.EqualTo(6));
@@ -405,40 +433,47 @@ namespace GameChangers.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator SessionStartsWhileThePartnerIsOnTheWhiteboard()
+        public IEnumerator StationOpensOnlyWhenBothPlayersAreReady()
         {
             yield return JoinSharedTeam();
             var host = Object.FindFirstObjectByType<TaskPopupHost>();
-            var server = Station("Station_Server");
+            var boardStation = Station("Station_Board");
             var sharedDim = Reference<GameObject>(host, "coopBackdrop");
             Assert.That(sharedDim, Is.Not.Null);
             Assert.That(sharedDim.activeSelf, Is.False);
-            Open(Station("Station_Board"), players.Second);
+
+            // P2 walks up and presses A: ready, but nothing opens. Walking away drops the ready.
+            Place(players.First, boardStation.transform.position + Vector3.down * 3f);
+            Place(players.Second, boardStation.transform.position);
+            yield return WaitFor(() => VisibleText("P2 · A:"));
+            PadTap(GamepadButton.South);
+            Assert.That(host.IsWaitingForPartner(players.Second), Is.True);
+            Assert.That(host.IsOpen, Is.False);
+            Assert.That(players.First.Mode, Is.EqualTo(InputMode.Gameplay));
+            Assert.That(players.Second.Mode, Is.EqualTo(InputMode.Gameplay));
+            Assert.That(boardStation.PromptText, Does.Contain("P2 ready"));
+            Place(players.Second, boardStation.transform.position + Vector3.down * 3f + Vector3.right * 1.5f);
+            yield return WaitFor(() => !host.IsWaitingForPartner(players.Second));
+
+            // Both ready: P2 (first to press) owns the board, P1 watches, one shared dim at co-op scale.
+            Open(boardStation, players.Second);
+            Open(boardStation, players.First);
             Assert.That(host.HasPopup(players.Second), Is.True);
-            var board = Object.FindObjectsByType<TaskPopupBase>(FindObjectsSortMode.None).Single();
+            Assert.That(host.HasPopup(players.First), Is.True);
+            Assert.That(VisibleText("P2 is choosing"), Is.True);
+            var board = Object.FindObjectsByType<TaskPopupBase>(FindObjectsSortMode.None)
+                .Single(popup => !(popup is CoopHelperPopup));
             Assert.That(sharedDim.activeSelf, Is.True, "Co-op popups share one full-screen dim.");
             Assert.That(Reference<GameObject>(board, "backdrop").activeSelf, Is.False, "The popup's own dim must hide in co-op.");
             using (var hostData = new SerializedObject(host))
                 Assert.That(board.transform.localScale.x, Is.EqualTo(hostData.FindProperty("coopPopupScale").floatValue).Within(0.001f));
-
-            Open(server, players.First);
-            Assert.That(host.HasPopup(players.First), Is.True,
-                "The owner could not start a station while the partner was on the whiteboard.");
-            Tap(Key.E);
-            Assert.That(VisibleText("Waiting for P2 to help"), Is.True);
-
-            PadTap(GamepadButton.East);
-            Assert.That(host.HasPopup(players.Second), Is.False);
-            Assert.That(host.HasPopup(players.First), Is.True);
-            yield return null;
-            Open(server, players.Second);
-            Assert.That(host.HasPopup(players.Second), Is.True);
-            Assert.That(Object.FindFirstObjectByType<CoopHelperPopup>(), Is.Not.Null);
+            Assert.That(players.First.Mode, Is.EqualTo(InputMode.UI));
+            Assert.That(players.Second.Mode, Is.EqualTo(InputMode.UI));
 
             Tap(Key.Escape);
-            Assert.That(host.IsOpen, Is.False);
+            Assert.That(host.IsOpen, Is.False, "Esc on either side closes the station for both.");
             Assert.That(sharedDim.activeSelf, Is.False);
-            Assert.That(GameContext.Run.TryGetChoice(TaskFor(server), out _), Is.False);
+            Assert.That(GameContext.Run.TryGetChoice(TaskFor(boardStation), out _), Is.False);
         }
 
         private IEnumerator JoinSharedTeam()
@@ -449,6 +484,8 @@ namespace GameChangers.Tests.PlayMode
             Tap(Key.DownArrow);
             Tap(Key.E);
             PadTap(GamepadButton.South);
+            Tap(Key.E);
+            PadTap(GamepadButton.South); // both pick a student
             yield return WaitFor(() => players.Second && flow.State == GameFlowState.Explore);
         }
 
@@ -536,7 +573,9 @@ namespace GameChangers.Tests.PlayMode
 
         private IEnumerator FinishStations(InputReader input, InputReader gamepadOwner = null)
         {
+            // In co-op the partner must press at the same station too; they watch while the owner chooses.
             Open(Station("Station_Socket"), input);
+            if (gamepadOwner) Open(Station("Station_Socket"), gamepadOwner);
             Tap(Key.E);
             var timing = Object.FindFirstObjectByType<ChallengePopup>();
             var needle = Reference<RectTransform>(timing, "timingNeedle");
@@ -547,6 +586,7 @@ namespace GameChangers.Tests.PlayMode
             yield return null;
 
             Open(Station("Station_Server"), input);
+            if (gamepadOwner) Open(Station("Station_Server"), gamepadOwner);
             Tap(Key.E);
             var sequence = Object.FindFirstObjectByType<ChallengePopup>();
             using (var data = new SerializedObject(sequence))
@@ -565,8 +605,9 @@ namespace GameChangers.Tests.PlayMode
             Open(Station("Station_AC"), gamepadOwner ? gamepadOwner : input);
             if (gamepadOwner)
             {
+                Open(Station("Station_AC"), input);
                 Assert.That(gamepadOwner.Mode, Is.EqualTo(InputMode.UI));
-                Assert.That(input.Mode, Is.EqualTo(InputMode.Gameplay));
+                Assert.That(input.Mode, Is.EqualTo(InputMode.UI), "The watching partner is frozen too.");
                 PadTap(GamepadButton.South);
             }
             else

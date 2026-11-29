@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 53953ff43774cf443bcf3965d40f2e4c, type: 3}
+  m_Name: CharacterRoster
+  m_EditorClassIdentifier: GameChangers.Runtime::GameChangers.Player.CharacterRoster
+  characters:
+  - {fileID: 11400000, guid: f50eb4a316cde6449b4aeda65c56556d, type: 2}
+  - {fileID: 11400000, guid: 81238e623dec0f74488d1d15f96d90cd, type: 2}
+  - {fileID: 11400000, guid: 2c7af3b482ef4a440bcb59d7d7779897, type: 2}
+  - {fileID: 11400000, guid: 75f27f247e307ce42b7d7e12f1517561, type: 2}
+  - {fileID: 11400000, guid: 0aa0b7c4dd0f28a4591c69b65a31da31, type: 2}

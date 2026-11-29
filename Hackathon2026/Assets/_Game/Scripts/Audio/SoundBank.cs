@@ -32,6 +32,8 @@ namespace GameChangers.Audio
         [SerializeField] private AudioClip[] footsteps;
         [SerializeField] private AudioClip musicNow;
         [SerializeField] private AudioClip musicFuture;
+        [Tooltip("TV channels in order: each replaces the Now music while it plays.")]
+        [SerializeField] private AudioClip[] musicTv;
 
         internal AudioClip PopupOpen => popupOpen;
         internal AudioClip PopupClose => popupClose;
@@ -66,5 +68,7 @@ namespace GameChangers.Audio
         public AudioClip CommitServer => commitServer;
         public AudioClip CommitAc => commitAc;
         public System.Collections.Generic.IReadOnlyList<AudioClip> Footsteps => footsteps;
+        public System.Collections.Generic.IReadOnlyList<AudioClip> TvChannels =>
+            musicTv ?? System.Array.Empty<AudioClip>();
     }
 }

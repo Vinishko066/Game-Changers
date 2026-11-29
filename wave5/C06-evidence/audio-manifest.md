@@ -29,3 +29,7 @@
 | `footstep_4.wav` | 0.070 s | -18.00 | `d9813f49b3fa598c37b0758a4c35b1910c1393f7a033c0f02234feaa47173bc6` |
 | `music_now.wav` | 33.600 s | -3.10 | `6e5e4cf9d7c0146d6309880cefc292601758291078e2741160d71d8fe902b738` |
 | `music_future.wav` | 33.600 s | -3.10 | `2803d7e8965961b2036648a0c63fdb1e95f1deab083d5c49fbd75cd97c712445` |
+| `music_tv_lofi.wav` | 25.263 s | -3.10 | `27e8787466d414115bf2be732dcc6cf228960ac3feca04688be18338181f9f2a` |
+| `music_tv_chiptune.wav` | 26.667 s | -3.10 | `d7203933484e5f33f936cce3c7f93744a176a47ac11881a6b116d166dd1e884d` |
+| `music_tv_jazz.wav` | 25.714 s | -3.10 | `1aeb24da8ce08bad251ecd02bcfee97add16db9e47fccf81bbeb820fbc01d19f` |
+| `music_tv_synthwave.wav` | 28.800 s | -3.10 | `cb65ee0b4f20f2a8d6d55a766d2a4e43b2c86a05a00fa87693628cbdc909e60e` |

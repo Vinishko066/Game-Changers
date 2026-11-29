@@ -160,6 +160,86 @@ def music(future):
     return buffer
 
 
+TV_STYLES = {
+    # name: beats per minute, bars, chord roots (semitones from C3), chord shape, lead color, lead octave
+    'lofi': (76, 8, (0, 9, 5, 7), (0, 4, 7, 11), .2, 2),
+    'chiptune': (144, 16, (0, 0, 5, 7, 9, 9, 5, 7), (0, 4, 7, 12), 1.1, 4),
+    'jazz': (112, 12, (2, 7, 0, 9, 2, 7, 0, 0), (0, 3, 7, 10), .35, 2),
+    'synthwave': (100, 12, (9, 5, 0, 7), (0, 3, 7, 12), .9, 2),
+}
+
+
+def tv_music(style):
+    """A short seamless loop per TV channel. Whole bars, tails wrap to the start."""
+    bpm, bars, roots, shape, lead_color, octave = TV_STYLES[style]
+    beat = 60 / bpm
+    buffer = silence(bars * 4 * beat)
+    rng = random.Random(len(style) * 97)
+    for bar in range(bars):
+        offset = roots[bar % len(roots)]
+        if style in ('jazz', 'synthwave') and offset in (0, 5):
+            shape_here = (0, 4, 7, 11 if style == 'jazz' else 12)
+        else:
+            shape_here = shape
+        root = 130.8128 * 2 ** (offset / 12)
+        start = bar * 4 * beat
+        # pads / chords
+        if style == 'lofi':
+            chord(buffer, start + .04, 4 * beat * .95, [root * 2 ** (d / 12) for d in shape_here],
+                  gain=.09, color=.1, decay=.9, wobble=.05)
+        elif style == 'jazz':
+            for hit in (0, 1.5, 2.5):
+                chord(buffer, start + hit * beat, beat * .7, [root * 2 ** (d / 12) for d in shape_here],
+                      gain=.07, color=.25, decay=3)
+        elif style == 'synthwave':
+            chord(buffer, start, 4 * beat, [root * 2 ** (d / 12) * 1.003 for d in shape_here],
+                  gain=.07, color=.9, decay=.5, wobble=.08)
+        # bass
+        if style == 'jazz':
+            walk = (0, 4, 7, 9)
+            for index, step in enumerate(walk):
+                layer(buffer, start + index * beat, beat * .9, root / 2 * 2 ** (step / 12),
+                      gain=.38, color=.3, decay=2.2)
+        elif style == 'synthwave':
+            for index in range(8):
+                layer(buffer, start + index * beat / 2, beat * .45, root / 2, gain=.3, color=1.0, decay=3)
+        elif style == 'chiptune':
+            for index in range(4):
+                layer(buffer, start + index * beat, beat * .5, root / 2, gain=.3, color=1.3, decay=2)
+        else:
+            for index in (0, 2.5):
+                layer(buffer, start + index * beat, beat * 1.2, root / 2, gain=.34, color=.15, decay=1.6)
+        # lead melody
+        steps = 8 if style == 'chiptune' else 4
+        for index in range(steps):
+            if style != 'chiptune' and rng.random() < .3:
+                continue
+            degree = shape_here[rng.randrange(len(shape_here))] + (12 if rng.random() < .3 else 0)
+            when = start + index * 4 * beat / steps
+            if style == 'jazz' and index % 2:
+                when += beat * .17  # swing
+            layer(buffer, when, 4 * beat / steps * (.55 if style == 'chiptune' else 1.1),
+                  root * 2 ** (octave - 1) * 2 ** (degree / 12), gain=.17,
+                  color=lead_color, decay=2.6, wobble=.12 if style == 'lofi' else 0)
+        # drums
+        for index in range(8):
+            when = start + index * beat / 2
+            if index % 4 == 0:
+                layer(buffer, when, .12, 150, end=45, gain=.32, noise=.2, decay=5, seed=900 + bar * 8 + index)
+            elif index % 4 == 2:
+                layer(buffer, when, .1, 300, end=180, gain=.2 if style != 'lofi' else .12,
+                      noise=.85, decay=5, seed=950 + bar * 8 + index)
+            if style != 'jazz' or index % 2 == 0:
+                layer(buffer, when, .05, 900, end=600, gain=.06 if style == 'lofi' else .09,
+                      noise=.95, decay=6, seed=990 + bar * 8 + index)
+        if style == 'lofi':
+            # vinyl crackle
+            for index in range(6):
+                layer(buffer, start + rng.random() * 4 * beat, .015, 2000, gain=.05, noise=1,
+                      decay=8, seed=1200 + bar * 6 + index)
+    return buffer
+
+
 def write_audio(folder, name, samples, max_db):
     for index in range(FADE):
         gain = index / FADE
@@ -187,6 +267,8 @@ def main():
         rows.append(write_audio(sfx, name, samples, level))
     rows.append(write_audio(tracks, 'music_now', music(False), -3.1))
     rows.append(write_audio(tracks, 'music_future', music(True), -3.1))
+    for style in TV_STYLES:
+        rows.append(write_audio(tracks, f'music_tv_{style}', tv_music(style), -3.1))
     MANIFEST.write_bytes(('\n'.join(rows) + '\n').encode('utf-8'))
 
 

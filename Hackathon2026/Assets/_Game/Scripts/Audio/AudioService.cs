@@ -31,6 +31,8 @@ namespace GameChangers.Audio
         private int nextVoice;
         private double fadeStart;
         private bool ducked;
+        private AudioClip nowOverride;
+        private TimeLayer currentLayer = TimeLayer.Now;
 
         private void Awake()
         {
@@ -122,10 +124,23 @@ namespace GameChangers.Audio
                 UpdateMusic();
         }
 
+        // The TV replaces the Now music while a channel plays. The Future keeps its own loop.
+        public void SetNowMusicOverride(AudioClip clip)
+        {
+            nowOverride = clip;
+            if (isActiveAndEnabled && activeMusic >= 0 && currentLayer == TimeLayer.Now)
+                PlayMusic(TimeLayer.Now);
+        }
+
+        public AudioClip CurrentMusic => activeMusic >= 0 ? music[activeMusic].clip : null;
+
         private void PlayMusic(TimeLayer layer)
         {
-            AudioClip clip = bank.Music(layer);
+            currentLayer = layer;
+            AudioClip clip = layer == TimeLayer.Now && nowOverride ? nowOverride : bank.Music(layer);
             if (!clip || (activeMusic >= 0 && music[activeMusic].clip == clip)) return;
+            AudioClip previous = activeMusic >= 0 ? music[activeMusic].clip : null;
+            bool pairedLoops = previous && IsBankLoop(previous) && IsBankLoop(clip);
 
             int next = activeMusic == 0 ? 1 : 0;
             if (activeMusic < 0)
@@ -140,11 +155,13 @@ namespace GameChangers.Audio
             {
                 music[next].clip = clip;
                 music[next].volume = MusicGain(next);
-                if (activeMusic >= 0)
+                if (pairedLoops)
                 {
                     // The paired loops share tempo and length, so retain the position in the arrangement.
                     music[next].timeSamples = music[activeMusic].timeSamples % clip.samples;
                 }
+                else
+                    music[next].timeSamples = 0;
                 music[next].Play();
             }
             activeMusic = next;
@@ -165,6 +182,8 @@ namespace GameChangers.Audio
             if (progress >= 1f && music[outgoing].isPlaying)
                 music[outgoing].Stop();
         }
+
+        private bool IsBankLoop(AudioClip clip) => clip == bank.Music(TimeLayer.Now) || clip == bank.Music(TimeLayer.Future);
 
         private float MusicGain(int index) => gains[index] * musicVolume * (ducked ? endingDuck : 1f);
 
