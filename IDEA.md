@@ -513,6 +513,7 @@ The Future fire is an animated flame loop on the table. The table, laptops and e
 | Poked 3 times in a row | "...five more minutes..." · "...poke me again and I push straight to main..." · "...ZZZ! ...go away..." |
 
 - In the Future a sleeper mixes lines for every consequence that is showing, so poking around is a second way to read the room. A line never repeats twice in a row.
+- Spoken and flavor lines (sleepers, fridge, pizza, plant, coffee, bin, nap notices) appear in a light speech bubble, with the speaker's name on the first line. The bubble always sits above the dark interaction prompts (above both in co-op), so a line and a prompt never overlap.
 - The NPC student is gone from the room, in the Now and in the Future. AC outcomes read through frost, heat haze and the open window.
 - The lounge TV works in the Now only: Interact steps Off → Lo-fi → Chiptune → Jazz → Synthwave → Off. A channel replaces the Now music; the Future keeps its own music and shows the TV broken.
 - Both times play original hard-techno loops at 150 BPM, 16 bars each. They follow the spirit of hard-techno remixes, with no copied melody. The Now is brighter and lighter: bouncy offbeat bass, a clean high riff over A–D–C–G, rising arpeggio stabs. The Future is darker and driven: rumble kick, a minor rave riff and hoover stabs. The loops match in length, so a trip keeps the beat and only the mood changes. The TV channels still replace the Now loop. Art for the TV and the sleeping poses is placeholder.

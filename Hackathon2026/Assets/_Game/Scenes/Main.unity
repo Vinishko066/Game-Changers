@@ -2951,7 +2951,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 930, y: 72}
+  m_SizeDelta: {x: 1100, y: 72}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &230635569
 MonoBehaviour:
@@ -2966,7 +2966,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.07058824, g: 0.08627451, b: 0.11764706, a: 0.92156863}
+  m_Color: {r: 0.97, g: 0.94, b: 0.86, a: 0.97}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -12140,7 +12140,9 @@ MonoBehaviour:
   bed: {fileID: 1310549290}
   table: {fileID: 11400000, guid: 53406917de48f594980d4eaed2fc7886, type: 2}
   streakSeconds: 6
-  lineFormat: <b>{0}</b> <i>mumbles in their sleep:</i>  {1}
+  lineFormat: '<b><color=#6C48A6>{0}</color></b> <i>(asleep)</i>
+
+    {1}'
 --- !u!61 &867905354
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -25500,7 +25502,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.98039216, g: 0.9607843, b: 0.9137255, a: 1}
+  m_fontColor: {r: 0.13, g: 0.1, b: 0.18, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -25719,7 +25721,9 @@ MonoBehaviour:
   bed: {fileID: 297148594}
   table: {fileID: 11400000, guid: 53406917de48f594980d4eaed2fc7886, type: 2}
   streakSeconds: 6
-  lineFormat: <b>{0}</b> <i>mumbles in their sleep:</i>  {1}
+  lineFormat: '<b><color=#6C48A6>{0}</color></b> <i>(asleep)</i>
+
+    {1}'
 --- !u!61 &1465302023
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -25942,6 +25946,14 @@ MonoBehaviour:
   root: {fileID: 230635567}
   text: {fileID: 1459693061}
   displaySeconds: 2.5
+  reserveAbove:
+  - {fileID: 2000949343}
+  stackAbove:
+  - {fileID: 2124764408}
+  gap: 14
+  minHeight: 72
+  padding: 26
+  secondsPerExtraLine: 1
 --- !u!1 &1506922683
 GameObject:
   m_ObjectHideFlags: 0
@@ -35656,7 +35668,9 @@ MonoBehaviour:
   bed: {fileID: 23692593}
   table: {fileID: 11400000, guid: 53406917de48f594980d4eaed2fc7886, type: 2}
   streakSeconds: 6
-  lineFormat: <b>{0}</b> <i>mumbles in their sleep:</i>  {1}
+  lineFormat: '<b><color=#6C48A6>{0}</color></b> <i>(asleep)</i>
+
+    {1}'
 --- !u!61 &1841396635
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -38572,7 +38586,9 @@ MonoBehaviour:
   bed: {fileID: 442636570}
   table: {fileID: 11400000, guid: 53406917de48f594980d4eaed2fc7886, type: 2}
   streakSeconds: 6
-  lineFormat: <b>{0}</b> <i>mumbles in their sleep:</i>  {1}
+  lineFormat: '<b><color=#6C48A6>{0}</color></b> <i>(asleep)</i>
+
+    {1}'
 --- !u!61 &2020767692
 BoxCollider2D:
   m_ObjectHideFlags: 0

@@ -106,6 +106,61 @@ namespace GameChangers.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator SleepTalkSitsAboveThePromptInsideItsBubble()
+        {
+            yield return StartSolo();
+            var talk = Object.FindObjectsByType<SleeperTalk>(FindObjectsSortMode.None).Single(s => s.name == "Sleeper_Blue");
+            var view = Object.FindFirstObjectByType<FlavorMessageView>();
+            var prompt = References<RectTransform>(view, "reserveAbove").Single();
+            Place(players.First, talk.transform.position + new Vector3(0f, 0.55f, 0f));
+            yield return WaitFor(() => prompt.gameObject.activeInHierarchy && PromptText(prompt).Contains("Poke"));
+
+            Tap(Key.E);
+            yield return null;
+            Assert.That(talk.LastLine, Is.Not.Null, "E pokes the sleeper in focus.");
+            AssertAbove(view, prompt);
+            AssertTextFits(view);
+            Assert.That(prompt.gameObject.activeInHierarchy, Is.True, "The prompt stays readable under the message.");
+            yield return Evidence("c09-06-message-above-prompt");
+        }
+
+        [UnityTest]
+        public IEnumerator InCoopTheMessageClimbsAboveBothPrompts()
+        {
+            yield return LoadMain();
+            var gamepad = InputSystem.AddDevice<Gamepad>();
+            Tap(Key.DownArrow);
+            Tap(Key.E);
+            PadTap(gamepad, GamepadButton.South);
+            Tap(Key.E);
+            PadTap(gamepad, GamepadButton.South);
+            Assert.That(flow.State, Is.EqualTo(GameFlowState.Explore));
+
+            var view = Object.FindFirstObjectByType<FlavorMessageView>();
+            var first = References<RectTransform>(view, "reserveAbove").Single();
+            var second = References<RectTransform>(view, "stackAbove").Single();
+            var fridge = Object.FindObjectsByType<FlavorInteractable>(FindObjectsSortMode.None).Single(f => f.name == "Flavor_Fridge");
+            var talk = Object.FindObjectsByType<SleeperTalk>(FindObjectsSortMode.None).Single(s => s.name == "Sleeper_Blue");
+            Place(players.First, talk.transform.position + new Vector3(0f, 0.55f, 0f));
+            Place(players.Second, fridge.transform.position + new Vector3(0f, 0.65f, 0f));
+            yield return WaitFor(() => second.gameObject.activeInHierarchy && PromptText(second).Contains("fridge") &&
+                first.gameObject.activeInHierarchy && PromptText(first).Contains("Poke"));
+
+            Tap(Key.E);
+            yield return null;
+            AssertAbove(view, first);
+            AssertAbove(view, second);
+            AssertTextFits(view);
+            yield return Evidence("c09-07-coop-message");
+
+            PadTap(gamepad, GamepadButton.South);
+            yield return null;
+            Assert.That(FlavorText(), Does.Not.Contain("(asleep)"), "P2 opened the fridge: its line replaces the sleeper's.");
+            AssertAbove(view, second);
+            AssertTextFits(view);
+        }
+
+        [UnityTest]
         public IEnumerator ARunAllowsTwoNapsAndTheBeanbagSaysSo()
         {
             yield return StartSolo();
@@ -233,6 +288,55 @@ namespace GameChangers.Tests.PlayMode
             var view = Object.FindFirstObjectByType<FlavorMessageView>();
             var text = Reference<TMP_Text>(view, "text");
             return text.gameObject.activeInHierarchy ? text.text : string.Empty;
+        }
+
+        private static void AssertAbove(FlavorMessageView view, RectTransform prompt)
+        {
+            var message = new Vector3[4];
+            var below = new Vector3[4];
+            view.Panel.GetWorldCorners(message);
+            prompt.GetWorldCorners(below);
+            Assert.That(view.Panel.gameObject.activeInHierarchy, Is.True, "The message is showing.");
+            Assert.That(message[0].y, Is.GreaterThanOrEqualTo(below[1].y - 0.01f),
+                $"The message must sit above {prompt.name}, not on it.");
+        }
+
+        private static void AssertTextFits(FlavorMessageView view)
+        {
+            var label = Reference<TMP_Text>(view, "text");
+            label.ForceMeshUpdate();
+            Assert.That(label.textBounds.size.y, Is.LessThanOrEqualTo(label.rectTransform.rect.height + 0.5f),
+                "The text stays inside its bubble.");
+        }
+
+        private static string PromptText(RectTransform prompt) =>
+            prompt.GetComponentInChildren<TMP_Text>(true).text;
+
+        private static T[] References<T>(Object owner, string field) where T : Object
+        {
+            using var data = new SerializedObject(owner);
+            var array = data.FindProperty(field);
+            var result = new T[array.arraySize];
+            for (int index = 0; index < result.Length; index++)
+                result[index] = (T)array.GetArrayElementAtIndex(index).objectReferenceValue;
+            return result;
+        }
+
+        private static void Place(InputReader input, Vector3 position)
+        {
+            input.transform.position = position;
+            var body = input.GetComponent<Rigidbody2D>();
+            body.position = position;
+            body.linearVelocity = Vector2.zero;
+            Physics2D.SyncTransforms();
+        }
+
+        private static void PadTap(Gamepad pad, GamepadButton button)
+        {
+            InputSystem.QueueStateEvent(pad, new GamepadState().WithButton(button));
+            InputSystem.Update();
+            InputSystem.QueueStateEvent(pad, default(GamepadState));
+            InputSystem.Update();
         }
 
         private static IEnumerable<string> Texts(GameObject card) =>

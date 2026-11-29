@@ -13,7 +13,10 @@ namespace GameChangers.Player
         [SerializeField] private SleepTalkTable table;
         [Tooltip("Pokes closer together than this count as one streak; a long streak makes the sleeper grumpy.")]
         [SerializeField, Min(0.5f)] private float streakSeconds = 6f;
-        [SerializeField] private string lineFormat = "<b>{0}</b> <i>mumbles in their sleep:</i>  {1}";
+        [Tooltip("{0} = the student's name, {1} = the line. The name sits on its own line, like a speaker tag.")]
+        [SerializeField] private string lineFormat = DefaultLineFormat;
+
+        public const string DefaultLineFormat = "<b><color=#6C48A6>{0}</color></b> <i>(asleep)</i>\n{1}";
 
         private readonly System.Random random = new System.Random();
         private string lastLine;
