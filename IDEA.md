@@ -133,6 +133,7 @@ Flavor objects change nothing in the Run, the Future or the endings. They reset 
 ```
 
 - Visiting the Future is optional. The player is not forced to look.
+- A run allows **2 naps** into the Future. Waking up back in the Now is always free. The beanbag prompt counts the naps down ("Nap on the beanbag (2 naps left)"). On the last trip a line says it is the final peek; back in the Now the beanbag reads "No naps left this run". The mode menu's controls text and the student select hint both say "only 2 naps per run". This makes each look at the Future a decision: set the stations first, then check.
 - The run ends when the player submits at the door (ARCHITECTURE D1). Answers Q12.
 
 ## 7. Game states
@@ -142,13 +143,13 @@ The real state machine is in ARCHITECTURE §5.11. Player view:
 | State | What the player sees and can do |
 |---|---|
 | Intro | Game logo, one line of premise, and a menu: Single Player / Co-op / Endings. Then the student select (§13.2b) |
-| Endings gallery | From the menu: the illustrations of all 6 endings in order I-VI. Back returns to the menu |
+| Endings gallery | From the menu: "Endings  X / 6 found". Found endings show their art and fastest submit time. The others are darkened behind a "?" with a riddle. Back returns to the menu |
 | Explore (Now) | Top-down Now room. Move, use stations, use the beanbag, submit at the door |
 | Station pop-up | A pop-up over the room. The station's options and its small interaction |
 | Traveling | Fade between times |
 | Explore (Future) | Top-down Future room. Move and look. Only the beanbag works |
 | Confirm submit | "Submit your project? Yes / No" |
-| Ending | The ending art, its text, "X / 6 endings found", and Replay ("Press E to play again") |
+| Ending | The ending art, its text, "X / 6 endings found", the submit time ("Submitted in 3:42 · Record 2:58" or "New hackathon record!"), and Replay ("Press E to play again") |
 
 ## 8. Stations (tasks)
 
@@ -370,7 +371,17 @@ Ending V uses the later `ThisIsFine.png` illustration supplied for that ending.
 - Text: "X / 6 endings found". It persists across runs.
 - Every ending, good or bad, offers the same "Press E to play again" (A on a gamepad) and a Replay button.
 - Restart = a new run with a new socket shuffle.
-- The main menu's Endings button shows all six illustrations as a gallery, in order I-VI.
+- **Hackathon clock:** each run is timed from the moment play starts to the submit. The clock stops on the intro and the ending. The ending screen shows "Submitted in m:ss" with the record for that ending, "First record set!" or "New hackathon record!". Records are kept per ending, next to the found flags, and Ctrl+Shift+F9 clears both.
+- The main menu's Endings button opens the gallery, in order I-VI, with "X / 6 found" in the heading. A found ending shows its art and "Fastest submit m:ss". A hidden ending is darkened, with a big "?" and a riddle:
+
+| # | Riddle |
+|---|---|
+| I | The code writes itself. So who needs you? |
+| II | No shortcuts. Just pure human suffering. Someone is hiring. |
+| III | One flap of tiny wings in a burning, steaming, windy room. |
+| IV | You lose the hackathon, but you never go hungry. |
+| V | This is fine. The teams next door disagree. |
+| VI | The easiest way to fail a hackathon. |
 - In the hackathon presentation, the team shows the endings the audience did not find.
 
 ## 10. What the Future looks like on screen
@@ -480,7 +491,28 @@ The Future fire is an animated flame loop on the table. The table, laptops and e
 ### 13.2b Students, lounge and TV (wave 6)
 
 - After choosing the mode, each player picks one of five students: Pink Hair (the original hero), Green Cap, Overalls, Orange Hoodie, Purple Dress. In co-op, P1 picks on the keyboard and P2 on the gamepad, and they cannot pick the same student. A confirmed pick stays. Esc / B or the Back button returns to the mode menu, and in co-op this also removes P2, who joins again from the menu. A restart keeps the picks and skips the menu.
-- The students nobody picked sleep in the room with floating Zs: on the blue, green and orange beanbags in the lounge, and the fourth (single player only) head-down at the desk. They are scenery, in both times.
+- The students nobody picked sleep in the room with floating Zs: on the blue, green and orange beanbags in the lounge, and the fourth (single player only) head-down at the desk. They stay asleep in both times.
+- **Poke a sleeper** (E / A, prompt "Poke Green Cap"): they stir for a second, the Zs stop, and they mumble a line in the message bar. Which lines they pick depends on the moment. The Now lines never say which socket is safe (§14): the Future stays the only way to learn that.
+
+| When | Example lines |
+|---|---|
+| Now, no station set yet | "...three jobs... the socket... the server... the AC... zzz..." · "...the pink beanbag... one nap and you see tomorrow..." · "...whatever you plug in... we only find out later..." |
+| Now, some stations set | "...you can redo a job... nothing is final until the door..." · "...peek at the future before you submit... trust me..." |
+| Now, all stations set | "...all done? ...then go knock on the door..." · "...submit it... before the deadline eats us..." |
+| Now, no naps left (added) | "...no more naps for you... the beanbag is mine now..." · "...you've seen enough of tomorrow... trust it..." |
+| Future: Fire | "...why is it so warm... and so orange..." · "...this is fine... zzz... this is fine..." |
+| Future: No power | "...who turned off the sun..." · "...my laptop died before I did..." |
+| Future: Laptops charged | "...100% battery... the sweetest dream..." |
+| Future: AI drank the water | "...the server is drinking... so thirsty..." · "...the water cooler is empty... was it the AI?..." |
+| Future: Room trashed | "...pizza... papers... I'm sleeping on a keyboard..." |
+| Future: Cold / Hot | "...so cold... who stole my blanket..." / "...so hot... I'm melting into the beanbag..." |
+| Future: AC off, window open | "...who opened the window..." · "...a breeze... and something with wings..." (a nudge toward the secret ending) |
+| Future: whiteboard line | "...\"It works on my machine\"... who wrote that on the board?..." |
+| Future, nothing set | "...tomorrow looks just like today... boring... do something..." |
+| Any time, per student | Green Cap: "...my thinking cap is thinking... without me..." · Overalls: "...I can fix it... I just need more tape..." · Orange Hoodie: "...hood up... deadline down..." · Purple Dress: "...I made the slides... you present them..." · Pink Hair: "...pink hair... pink beanbag... pink dreams..." |
+| Poked 3 times in a row | "...five more minutes..." · "...poke me again and I push straight to main..." · "...ZZZ! ...go away..." |
+
+- In the Future a sleeper mixes lines for every consequence that is showing, so poking around is a second way to read the room. A line never repeats twice in a row.
 - The NPC student is gone from the room, in the Now and in the Future. AC outcomes read through frost, heat haze and the open window.
 - The lounge TV works in the Now only: Interact steps Off → Lo-fi → Chiptune → Jazz → Synthwave → Off. A channel replaces the Now music; the Future keeps its own music and shows the TV broken.
 - Both times play original hard-techno loops at 150 BPM, 16 bars each. They follow the spirit of hard-techno remixes, with no copied melody. The Now is brighter and lighter: bouncy offbeat bass, a clean high riff over A–D–C–G, rising arpeggio stabs. The Future is darker and driven: rumble kick, a minor rave riff and hoover stabs. The loops match in length, so a trip keeps the beat and only the mood changes. The TV channels still replace the Now loop. Art for the TV and the sleeping poses is placeholder.
@@ -506,7 +538,8 @@ The Future fire is an animated flame loop on the table. The table, laptops and e
 
 - One run: about 3-6 minutes for 3 stations (fewer tasks than v2, plus Future checks).
 - Replayability comes from:
-  - 6 endings and a "found X of 6" counter
+  - 6 endings and a "found X of 6" counter, with riddles for the hidden ones in the gallery
+  - a fastest-submit record per ending
   - a new socket shuffle every run
   - a secret ending to discover
 

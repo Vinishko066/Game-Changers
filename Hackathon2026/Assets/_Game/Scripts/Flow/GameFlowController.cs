@@ -28,8 +28,10 @@ namespace GameChangers.Flow
 
         private InputReader submittingInput;
         private InputReader dialogOwner;
+        private readonly RunClock clock = new RunClock();
 
         public GameFlowState State { get; private set; }
+        public float RunSeconds => clock.Seconds;
         public bool CanTravel => State == GameFlowState.Explore && (!popupHost || !popupHost.IsOpen);
         public string TravelBlockedReason => popupHost && popupHost.IsOpen ? "Finish or close the station first" : "Finish the dialog first";
 
@@ -90,6 +92,8 @@ namespace GameChangers.Flow
             skipIntroOnce = false;
         }
 
+        private void Update() => clock.Tick(State, Time.unscaledDeltaTime);
+
         private void OnPopupOpened(TaskDefinition task, InputReader input)
         {
             if (players && players.IsCoop)
@@ -135,10 +139,14 @@ namespace GameChangers.Flow
             var config = GameContext.Config;
             var ending = EndingEvaluator.Evaluate(GameContext.Run, config.Endings, config.FallbackEnding);
             EndingProgress.MarkFound(ending);
+            float seconds = clock.Seconds;
+            var previousBest = EndingProgress.BestSeconds(ending);
+            bool newRecord = EndingProgress.RecordTime(ending, seconds);
             Enter(GameFlowState.Ending);
             GameEvents.RaiseEndingReached(ending);
             var all = config.AllEndings;
-            endingScreen.Show(ending, EndingProgress.FoundCount(all), all.Count, input, Restart);
+            endingScreen.Show(ending, EndingProgress.FoundCount(all), all.Count, input, Restart,
+                RunTime.EndingLine(seconds, previousBest, newRecord));
         }
 
         private void Restart()

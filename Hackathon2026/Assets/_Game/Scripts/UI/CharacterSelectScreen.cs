@@ -22,10 +22,13 @@ namespace GameChangers.UI
         [SerializeField] private GameObject[] secondMarkers;
         [SerializeField] private string titleText = "Who are you?";
 
+        private const string NapHint =
+            "<color=#EDE5F5><b>Pink beanbag:</b> nap to see the Future. <color=#FFD54A><b>Only 2 naps per run!</b></color></color>";
+
         private const string SoloHint =
             "Arrows / D-pad: choose student   ·   E / gamepad A: confirm\n" +
             "WASD / arrows / stick / D-pad: move   ·   E / gamepad A: interact\n" +
-            "<color=#EDE5F5><b>Pink beanbag:</b> travel between Now and Future.\n" +
+            "<color=#EDE5F5><b>Pink beanbag:</b> nap to see the Future. <color=#FFD54A><b>Only 2 naps per run!</b></color>\n" +
             "<b>Door:</b> submit your project after all required tasks.</color>";
 
         private CharacterRoster roster;
@@ -196,7 +199,7 @@ namespace GameChangers.UI
             }
 
             hint.text = coop
-                ? "P1: ←/→ choose, E confirm    P2: ←/→ choose, A confirm"
+                ? "P1: ←/→ choose, E confirm    P2: ←/→ choose, A confirm\n" + NapHint
                 : SoloHint;
         }
 

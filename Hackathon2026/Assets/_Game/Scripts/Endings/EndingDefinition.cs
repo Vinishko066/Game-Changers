@@ -14,6 +14,8 @@ namespace GameChangers.Endings
         [SerializeField] private Sprite art;
         [SerializeField] private bool artIncludesTitle;
         [SerializeField] private int galleryOrder;
+        [Tooltip("Riddle on the darkened gallery card before the ending is found.")]
+        [SerializeField, TextArea] private string galleryHint;
         [SerializeField] private EndingTone tone;
         [SerializeField] private ConsequenceDefinition[] requiresAll = Array.Empty<ConsequenceDefinition>();
         [SerializeField] private ConsequenceDefinition[] forbids = Array.Empty<ConsequenceDefinition>();
@@ -24,6 +26,7 @@ namespace GameChangers.Endings
         public Sprite Art => art;
         public bool ArtIncludesTitle => artIncludesTitle;
         public int GalleryOrder => galleryOrder;
+        public string GalleryHint => galleryHint;
         public EndingTone Tone => tone;
         public IReadOnlyList<ConsequenceDefinition> RequiresAll => requiresAll ?? Array.Empty<ConsequenceDefinition>();
         public IReadOnlyList<ConsequenceDefinition> Forbids => forbids ?? Array.Empty<ConsequenceDefinition>();

@@ -437,6 +437,7 @@ MonoBehaviour:
   zCycleSeconds: 2.4
   zRise: 0.6
   breathScale: 0.025
+  pokeSeconds: 1.2
 --- !u!1 &28162740
 GameObject:
   m_ObjectHideFlags: 0
@@ -4229,6 +4230,7 @@ MonoBehaviour:
   zCycleSeconds: 2.4
   zRise: 0.6
   breathScale: 0.025
+  pokeSeconds: 1.2
 --- !u!1 &299068868
 GameObject:
   m_ObjectHideFlags: 0
@@ -6376,6 +6378,7 @@ MonoBehaviour:
   zCycleSeconds: 2.4
   zRise: 0.6
   breathScale: 0.025
+  pokeSeconds: 1.2
 --- !u!1 &445272430
 GameObject:
   m_ObjectHideFlags: 0
@@ -6446,6 +6449,10 @@ Transform:
   - {fileID: 1960675260}
   - {fileID: 2018543488}
   - {fileID: 874165679}
+  - {fileID: 1465302021}
+  - {fileID: 1841396633}
+  - {fileID: 2020767690}
+  - {fileID: 867905352}
   m_Father: {fileID: 1462884920}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &447381060
@@ -10676,6 +10683,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GameChangers.Runtime::GameChangers.TimeTravel.TimeTravelSpot
   promptText: Nap on the beanbag
   availableIn: 3
+  wakeUpText: Wake up in the Now
 --- !u!1 &728575651
 GameObject:
   m_ObjectHideFlags: 0
@@ -11348,6 +11356,7 @@ MonoBehaviour:
   toastSeconds: 2
   resetText: Ending progress reset
   hideCursorInBuilds: 1
+  cursorIdleSeconds: 3
 --- !u!1 &794760333
 GameObject:
   m_ObjectHideFlags: 0
@@ -12081,6 +12090,103 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 1
+--- !u!1 &867905351
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 867905352}
+  - component: {fileID: 867905354}
+  - component: {fileID: 867905353}
+  m_Layer: 10
+  m_Name: Sleeper_Desk
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &867905352
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 867905351}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -1.0900002, y: -1.5454547, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 445272431}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &867905353
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 867905351}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5efdc8ff39eb37c45a7591c9c71afd50, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameChangers.Runtime::GameChangers.Player.SleeperTalk
+  promptText: Poke the sleeper
+  availableIn: 3
+  bed: {fileID: 1310549290}
+  table: {fileID: 11400000, guid: 53406917de48f594980d4eaed2fc7886, type: 2}
+  streakSeconds: 6
+  lineFormat: <b>{0}</b> <i>mumbles in their sleep:</i>  {1}
+--- !u!61 &867905354
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 867905351}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0, y: 0}
+    oldSize: {x: 0, y: 0}
+    newSize: {x: 0, y: 0}
+    adaptiveTilingThreshold: 0
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 1.3, y: 1.1}
+  m_EdgeRadius: 0
 --- !u!1 &870162807
 GameObject:
   m_ObjectHideFlags: 0
@@ -15237,6 +15343,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: GameChangers.Runtime::GameChangers.UI.EndingGallery
   artworkTemplate: {fileID: 1045997948}
   backButton: {fileID: 1146460362}
+  heading: {fileID: 447381062}
+  headingText: Endings
+  hiddenTint: {r: 0.024, g: 0.02, b: 0.036, a: 1}
+  questionColor: {r: 0.82, g: 0.74, b: 0.95, a: 1}
+  captionColor: {r: 0.05, g: 0.04, b: 0.08, a: 0.78}
 --- !u!224 &1076971309
 RectTransform:
   m_ObjectHideFlags: 0
@@ -23400,6 +23511,7 @@ MonoBehaviour:
   zCycleSeconds: 2.4
   zRise: 0.6
   breathScale: 0.025
+  pokeSeconds: 1.2
 --- !u!1 &1318973567
 GameObject:
   m_ObjectHideFlags: 0
@@ -25557,6 +25669,103 @@ MonoBehaviour:
   targets:
   - {fileID: 1369249078}
   invert: 0
+--- !u!1 &1465302020
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1465302021}
+  - component: {fileID: 1465302023}
+  - component: {fileID: 1465302022}
+  m_Layer: 10
+  m_Name: Sleeper_Orange
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1465302021
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1465302020}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 4.681819, y: -3.9872725, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 445272431}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1465302022
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1465302020}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5efdc8ff39eb37c45a7591c9c71afd50, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameChangers.Runtime::GameChangers.Player.SleeperTalk
+  promptText: Poke the sleeper
+  availableIn: 3
+  bed: {fileID: 297148594}
+  table: {fileID: 11400000, guid: 53406917de48f594980d4eaed2fc7886, type: 2}
+  streakSeconds: 6
+  lineFormat: <b>{0}</b> <i>mumbles in their sleep:</i>  {1}
+--- !u!61 &1465302023
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1465302020}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0, y: 0}
+    oldSize: {x: 0, y: 0}
+    newSize: {x: 0, y: 0}
+    adaptiveTilingThreshold: 0
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 1.5, y: 1}
+  m_EdgeRadius: 0
 --- !u!1 &1486053225
 GameObject:
   m_ObjectHideFlags: 0
@@ -34614,9 +34823,10 @@ MonoBehaviour:
   controlsText: 'WASD / Arrows / Stick: move    E / A: interact    Esc / B: back
 
     Nap
-    on the pink beanbag to see the future.
+    on the pink beanbag to see the future: only 2 naps per run!
 
-    Submit your project at the door.'
+    Submit your
+    project at the door.'
   characterSelect: {fileID: 1780667626}
   roster: {fileID: 11400000, guid: fbbbd663eeeceac489110ba5400f42e4, type: 2}
   modeButtons:
@@ -35396,6 +35606,103 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 1
+--- !u!1 &1841396632
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1841396633}
+  - component: {fileID: 1841396635}
+  - component: {fileID: 1841396634}
+  m_Layer: 10
+  m_Name: Sleeper_Green
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1841396633
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1841396632}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 4.1363645, y: -2.669091, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 445272431}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1841396634
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1841396632}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5efdc8ff39eb37c45a7591c9c71afd50, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameChangers.Runtime::GameChangers.Player.SleeperTalk
+  promptText: Poke the sleeper
+  availableIn: 3
+  bed: {fileID: 23692593}
+  table: {fileID: 11400000, guid: 53406917de48f594980d4eaed2fc7886, type: 2}
+  streakSeconds: 6
+  lineFormat: <b>{0}</b> <i>mumbles in their sleep:</i>  {1}
+--- !u!61 &1841396635
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1841396632}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0, y: 0}
+    oldSize: {x: 0, y: 0}
+    newSize: {x: 0, y: 0}
+    adaptiveTilingThreshold: 0
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 1.5, y: 1}
+  m_EdgeRadius: 0
 --- !u!1 &1850501940
 GameObject:
   m_ObjectHideFlags: 0
@@ -38215,6 +38522,103 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 1.07445, y: 0.48000002}
   m_EdgeRadius: 0
+--- !u!1 &2020767689
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2020767690}
+  - component: {fileID: 2020767692}
+  - component: {fileID: 2020767691}
+  m_Layer: 10
+  m_Name: Sleeper_Blue
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2020767690
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2020767689}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 4.59091, y: -1.350909, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 445272431}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2020767691
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2020767689}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5efdc8ff39eb37c45a7591c9c71afd50, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameChangers.Runtime::GameChangers.Player.SleeperTalk
+  promptText: Poke the sleeper
+  availableIn: 3
+  bed: {fileID: 442636570}
+  table: {fileID: 11400000, guid: 53406917de48f594980d4eaed2fc7886, type: 2}
+  streakSeconds: 6
+  lineFormat: <b>{0}</b> <i>mumbles in their sleep:</i>  {1}
+--- !u!61 &2020767692
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2020767689}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0, y: 0}
+    oldSize: {x: 0, y: 0}
+    newSize: {x: 0, y: 0}
+    adaptiveTilingThreshold: 0
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 1.5, y: 1}
+  m_EdgeRadius: 0
 --- !u!1 &2039068442
 GameObject:
   m_ObjectHideFlags: 0
@@ -38455,6 +38859,10 @@ MonoBehaviour:
   flow: {fileID: 2048540802}
   initialLayer: 0
   holdInDark: 0.1
+  napsPerRun: 2
+  noNapsText: No naps left this run
+  lastLookText: 'Last nap! Look closely: this is your final peek at the future.'
+  noNapsLeftText: 'You''re wide awake now. No more naps: trust what you saw.'
 --- !u!114 &2048540804
 MonoBehaviour:
   m_ObjectHideFlags: 0

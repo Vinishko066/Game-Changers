@@ -28,6 +28,17 @@ namespace GameChangers.EditorTools
         private const string EndingArtRoot = "Assets/_Game/Art/Sprites/Endings/";
         private const string PlaceholderEndingArtRoot = "Assets/_Game/Art/Sprites/Placeholders/V3/Endings/";
 
+        // Riddles on the darkened gallery cards, by ending id. They nudge without naming the choices.
+        private static readonly System.Collections.Generic.Dictionary<string, string> GalleryHints = new()
+        {
+            ["win_with_ai"] = "The code writes itself.\nSo who needs you?",
+            ["win"] = "No shortcuts. Just pure human suffering.\nSomeone is hiring.",
+            ["butterfly_tornado"] = "One flap of tiny wings\nin a burning, steaming, windy room.",
+            ["lose_well_fed"] = "You lose the hackathon,\nbut you never go hungry.",
+            ["beaten_up"] = "This is fine.\nThe teams next door disagree.",
+            ["basic_lose"] = "The easiest way\nto fail a hackathon.",
+        };
+
         [MenuItem("GameChangers/Content/Preview v3 content")]
         public static void Preview() => Run(preview: true, confirm: false);
 
@@ -222,6 +233,7 @@ namespace GameChangers.EditorTools
                 fields.String("title", title);
                 fields.String("body", body);
                 fields.Set("galleryOrder", galleryOrder, p => p.intValue, (p, value) => p.intValue = value);
+                fields.String("galleryHint", GalleryHints.TryGetValue(id, out var hint) ? hint : string.Empty);
                 fields.Set("tone", (int)tone, p => p.intValue, (p, value) => p.intValue = value);
                 fields.References("requiresAll", requires);
                 fields.References("forbids");

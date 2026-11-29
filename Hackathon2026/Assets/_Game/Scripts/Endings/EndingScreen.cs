@@ -36,7 +36,11 @@ namespace GameChangers.Endings
             replayButton.onClick.AddListener(Continue);
         }
 
-        public void Show(EndingDefinition ending, int found, int total, InputReader input, Action onContinue)
+        public void Show(EndingDefinition ending, int found, int total, InputReader input, Action onContinue) =>
+            Show(ending, found, total, input, onContinue, null);
+
+        // runLine: the optional "Submitted in 3:42 · Record 2:58" line under the found counter.
+        public void Show(EndingDefinition ending, int found, int total, InputReader input, Action onContinue, string runLine)
         {
             if (!isActiveAndEnabled || this.onContinue != null)
                 return;
@@ -53,7 +57,9 @@ namespace GameChangers.Endings
             title.gameObject.SetActive(!ending.Art || !ending.ArtIncludesTitle);
             body.text = ending.Body;
             body.gameObject.SetActive(!string.IsNullOrWhiteSpace(ending.Body));
-            progress.text = $"{found} / {total} endings found";
+            progress.text = string.IsNullOrEmpty(runLine)
+                ? $"{found} / {total} endings found"
+                : $"{found} / {total} endings found\n<size=85%>{runLine}</size>";
             RefreshHint();
             root.SetActive(true);
             input.SubmitPressed += Continue;

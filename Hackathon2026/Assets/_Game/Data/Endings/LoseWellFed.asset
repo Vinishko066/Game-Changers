@@ -20,6 +20,9 @@ MonoBehaviour:
   art: {fileID: 21300000, guid: a4355242ba480254b85fc7356f550351, type: 3}
   artIncludesTitle: 1
   galleryOrder: 4
+  galleryHint: 'You lose the hackathon,
+
+    but you never go hungry.'
   tone: 1
   requiresAll:
   - {fileID: 11400000, guid: b403061ada913404da321497af063173, type: 2}

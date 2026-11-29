@@ -26,6 +26,7 @@ namespace GameChangers.Tests.PlayMode
         private Gamepad gamepad;
         private DemoControls demo;
         private readonly Dictionary<string, int?> progress = new Dictionary<string, int?>();
+        private readonly Dictionary<string, float?> bests = new Dictionary<string, float?>();
 
         public override void Setup()
         {
@@ -34,6 +35,7 @@ namespace GameChangers.Tests.PlayMode
             keyboard = InputSystem.AddDevice<Keyboard>();
             gamepad = InputSystem.AddDevice<Gamepad>();
             progress.Clear();
+            bests.Clear();
         }
 
         public override void TearDown()
@@ -41,6 +43,11 @@ namespace GameChangers.Tests.PlayMode
             foreach (var entry in progress)
             {
                 if (entry.Value.HasValue) PlayerPrefs.SetInt(entry.Key, entry.Value.Value);
+                else PlayerPrefs.DeleteKey(entry.Key);
+            }
+            foreach (var entry in bests)
+            {
+                if (entry.Value.HasValue) PlayerPrefs.SetFloat(entry.Key, entry.Value.Value);
                 else PlayerPrefs.DeleteKey(entry.Key);
             }
             if (progress.Count > 0) PlayerPrefs.Save();
@@ -127,6 +134,8 @@ namespace GameChangers.Tests.PlayMode
             {
                 string key = "ending_found_" + ending.Id;
                 progress[key] = PlayerPrefs.HasKey(key) ? PlayerPrefs.GetInt(key) : (int?)null;
+                string bestKey = "ending_best_" + ending.Id;
+                bests[bestKey] = PlayerPrefs.HasKey(bestKey) ? PlayerPrefs.GetFloat(bestKey) : (float?)null;
             }
             demo = Object.FindFirstObjectByType<DemoControls>();
             Assert.That(demo, Is.Not.Null, "Main needs a DemoControls component.");

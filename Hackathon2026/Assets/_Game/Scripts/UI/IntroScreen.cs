@@ -18,7 +18,7 @@ namespace GameChangers.UI
         [SerializeField, TextArea] private string premiseText =
             "Five students. One hackathon room. Two times.\nEvery choice you make now changes the room in the future.";
         [SerializeField, TextArea] private string controlsText =
-            "WASD / Arrows / Stick: move    E / A: interact    Esc / B: back\nNap on the pink beanbag to see the future.\nSubmit your project at the door.";
+            "WASD / Arrows / Stick: move    E / A: interact    Esc / B: back\nNap on the pink beanbag to see the future: only 2 naps per run!\nSubmit your project at the door.";
         [Tooltip("Optional. When both are set, players pick a student after choosing the mode.")]
         [SerializeField] private CharacterSelectScreen characterSelect;
         [SerializeField] private CharacterRoster roster;

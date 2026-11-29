@@ -51,16 +51,16 @@ Game-Changers/                      repo root (Codex working directory)
       │  │  ├─ Core/                GameEvents, GameContext, GameBootstrap, GameConfig
       │  │  ├─ Model/               TaskDefinition, ConsequenceDefinition, RunSetup, Run
       │  │  ├─ Input/               InputReader, InputMode
-      │  │  ├─ Player/              PlayerMotor, PlayerInteractor, CharacterDefinition/Roster, CharacterCast, CastPlanner (pure), SleepingCharacter, PartySelection
+      │  │  ├─ Player/              PlayerMotor, PlayerInteractor, CharacterDefinition/Roster, CharacterCast, CastPlanner (pure), SleepingCharacter, PartySelection, SleeperTalk, SleepTalk (pure), SleepTalkTable
 │  │  ├─ CameraRig/           CameraFollow
       │  │  ├─ Interaction/         Interactable, InteractionContext, InteractionPrompt
       │  │  ├─ Tasks/               TaskStation, TaskPopupHost, TaskPopupBase
       │  │  │  ├─ Popups/           SocketTaskPopup, ChoiceListPopup, ChallengePopup
       │  │  │  └─ Challenges/       MashMeter, KeySequenceModel, TimingNeedle, ChargeGauge (pure logic) + settings types
-      │  │  ├─ TimeTravel/          TimeLayer, TimeTravelSystem, TimeTravelSpot, RoomLayerSwitcher
+      │  │  ├─ TimeTravel/          TimeLayer, TimeTravelSystem, TimeTravelSpot, RoomLayerSwitcher, NapBudget (pure)
       │  │  ├─ Future/              ConsequenceView, ComboView (stretch)
-      │  │  ├─ Endings/             EndingDefinition, EndingEvaluator, EndingProgress, SubmitDoor, EndingScreen
-      │  │  ├─ Flow/                GameFlowState, GameFlowController
+      │  │  ├─ Endings/             EndingDefinition, EndingEvaluator, EndingProgress (found + records), SubmitDoor, EndingScreen, RunTime
+      │  │  ├─ Flow/                GameFlowState, GameFlowController, RunClock (pure)
       │  │  ├─ UI/                  ScreenFader, ConfirmDialog, IntroScreen (mode menu), EndingGallery, CharacterSelectScreen
       │  │  ├─ DebugTools/          DebugOverlay
       │  │  └─ Demo/                DemoControls (hold-to-quit, release reset combo), HoldTimer (pure)
@@ -296,6 +296,7 @@ EndingDefinition : ScriptableObject
   Sprite art
   bool artIncludesTitle             the art already shows the title, so EndingScreen hides its title text
   int galleryOrder                  1-6, the order in the menu's EndingGallery
+  string galleryHint                the riddle on the darkened card until the ending is found
   EndingTone tone                   Good | Bad | Secret (drives the ending stinger). Maybe Mixed for ending I (IDEA Q33)
   ConsequenceDefinition[] requiresAll
   ConsequenceDefinition[] forbids
@@ -307,7 +308,8 @@ EndingEvaluator (static, pure)
 
 - Order in `GameConfig.endings` = priority. Put the secret ending first, the wins next, the softer losses after. `fallbackEnding` = Basic Lose.
 - Example (v3): Secret = requires `RoomOnFire`, `AiDrankWater`, `AcOffWindowOpen`. Any record that is not one of the 5 named ones falls to Basic Lose. Full table in §5.13.
-- `EndingProgress` (static): `MarkFound(ending)`, `FoundCount(config)`, `TotalCount(config)`, `ResetAll()`, all in `PlayerPrefs` (`ending_found_<id>`).
+- `EndingProgress` (static): `MarkFound(ending)`, `IsFound`, `FoundCount(config)`, `ResetAll()`, all in `PlayerPrefs` (`ending_found_<id>`). Records: `BestSeconds(ending)` and `RecordTime(ending, seconds)` (true for a first or faster time) in `ending_best_<id>`. `ResetAll` clears both. PlayMode fixtures that reach an ending save and restore both keys.
+- Run clock: `GameFlowController` ticks a pure `RunClock` with unscaled time in every state except `Intro` and `Ending` (`RunSeconds`). On "Yes" it records the time and passes `RunTime.EndingLine(seconds, previousBest, newRecord)` to `EndingScreen.Show`, which prints it under the found counter.
 - `SubmitDoor : Interactable`. If `!Run.AllTasksChosen`, its prompt reads "Finish all tasks first" and `Interact` does nothing. Otherwise `Interact` raises `SubmitRequested`.
 - `EndingScreen` (UI widget): `GameFlowController` calls `Show(ending, found, total, input, onContinue)`. It shows the art, the title (unless `artIncludesTitle`), the body (hidden when empty) and "X / N endings found". The hint is "Press E to play again" for every tone. Submit or the Replay button → `onContinue` (called once) → the flow reloads `Main`. `V3ContentBuilder` sets `galleryOrder` and `artIncludesTitle` (true for the official art of I-IV, false for an override such as V's `ThisIsFine.png` or a placeholder).
 - `ConfirmDialog` (UI widget, generic): `Show(message, input, onResult)`. Navigate picks Yes/No (default No), Submit confirms, Cancel = No.
@@ -444,7 +446,9 @@ Adding an event = add it to this table first.
 
 - `Data/Characters`: five `CharacterDefinition` assets (walk frames, idle pose) in a `CharacterRoster`. The `Character*` sprites import at 32 PPU with the foot pivot at 8/64, like the hero's walk frames.
 - `CharacterSelectScreen` (on the `UI` object, panel `UI/CharacterSelect`) runs after the intro mode menu. It stores the picks in the static `PartySelection`, so a restart keeps them. `CharacterCast` (`Systems`) runs `CastPlanner` to dress P1/P2 through `PlayerWalkVisual.Apply`. It fills `Room/Sleepers` beds in order: three beanbags, then the desk seat.
-- Menu: `IntroScreen` keeps one `MenuChoice` (Solo, Coop, Endings). Keyboard, the menu gamepad and the mouse buttons all drive it, and the selected button is tinted. The `EventSystem` sends no navigation events, so a key or pad press never also clicks a button. Endings opens `EndingGallery`, which lays out every `EndingDefinition` with art by `galleryOrder` (three per row). Cancel or Back closes it. `CharacterSelectScreen.Show` takes a `back` callback: Esc / B or its Back button returns to the menu, and `LocalPlayers.CancelMenuJoin` removes a P2 who joined. `PlayerBadge.SetVisible` hides the P1/P2 badges again.
+- Sleep talk: each bed has a logic twin in `Room/Shared` (`Sleeper_Blue/Green/Orange/Desk`): a trigger with `SleeperTalk : Interactable`, available in both times while its bed holds a character. `Interact` builds a `SleepTalkContext` (layer, required tasks chosen, naps left, active consequences, character id, poke streak), asks the pure `SleepTalk.Pick` for a line from `Data/Characters/SleepTalk.asset` (`SleepTalkTable`), calls `SleepingCharacter.Poke` (1.2 s stir, Zs hidden) and raises `FlavorLineShown`. Pools: Now = start / progress / done (+ no-naps), Future = lines per active consequence id (+ a board quote for `board_line_*`), else quiet. A per-character line is always mixed in. Three pokes within 6 s switch to the annoyed pool. A pick never repeats the previous line.
+- Naps: `TimeTravelSystem.napsPerRun` (2, 0 = unlimited) drives a pure `NapBudget`. A trip from the Now spends a nap, and the trip back is free. With no naps left, `BlockedReason` = "No naps left this run" and `TimeTravelSpot` buzzes (`UiCue.Wrong`). The spot's prompt counts down "(2 naps left)" in the Now and reads "Wake up in the Now" in the Future. After the last nap the system raises a flavor line on arrival in the Future and again back in the Now.
+- Menu: `IntroScreen` keeps one `MenuChoice` (Solo, Coop, Endings). Keyboard, the menu gamepad and the mouse buttons all drive it, and the selected button is tinted. The `EventSystem` sends no navigation events, so a key or pad press never also clicks a button. Endings opens `EndingGallery`, which rebuilds its cards on every `Show` and lays out every `EndingDefinition` with art by `galleryOrder` (three per row). Each card is a grid cell with the art inside an `AspectRatioFitter`. A found card shows the art and "Fastest submit m:ss". A hidden card multiplies the art by `hiddenTint`, which must be tiny because the project renders in linear space, and adds a "?" and `galleryHint`. The heading reads "Endings  X / 6 found". Cancel or Back closes it. `CharacterSelectScreen.Show` takes a `back` callback: Esc / B or its Back button returns to the menu, and `LocalPlayers.CancelMenuJoin` removes a P2 who joined. `PlayerBadge.SetVisible` hides the P1/P2 badges again.
 - `TvSet` (`Shared/Tv`, Now only) cycles `SoundBank.TvChannels` and calls `AudioService.SetNowMusicOverride`. The Future keeps `music_future`. `music_now` and `music_future` are 25.6 s hard-techno siblings with equal sample counts, and the Future is about 1 dB louder. `AudioService` keeps the playback position only between loops of equal length, so travel crossfades in place, while a TV channel starts from the top. Switching back to the Now resumes the channel. Like `StationJuice`, it calls `AudioService` directly.
 
 ## 10b. Demo builds

@@ -20,6 +20,9 @@ MonoBehaviour:
   art: {fileID: 21300000, guid: 03567b2b66150d049b055eaef09122b1, type: 3}
   artIncludesTitle: 1
   galleryOrder: 3
+  galleryHint: 'One flap of tiny wings
+
+    in a burning, steaming, windy room.'
   tone: 2
   requiresAll:
   - {fileID: 11400000, guid: e56c0736f308eab419541225814aeab5, type: 2}

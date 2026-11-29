@@ -20,6 +20,9 @@ MonoBehaviour:
   art: {fileID: 21300000, guid: 224c1fe8b928d7a4dade5d28df8c434d, type: 3}
   artIncludesTitle: 1
   galleryOrder: 2
+  galleryHint: 'No shortcuts. Just pure human suffering.
+
+    Someone is hiring.'
   tone: 0
   requiresAll:
   - {fileID: 11400000, guid: 6fca4ebf81d178a489df38e127c1aaa5, type: 2}
