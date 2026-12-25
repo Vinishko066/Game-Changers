@@ -235,7 +235,7 @@ namespace GameChangers.Tests.PlayMode
         {
             if (!SessionState.GetBool("GameChangers.C06Evidence", false)) yield break;
             string repo = Path.GetDirectoryName(Path.GetDirectoryName(Application.dataPath));
-            string folder = Path.Combine(repo, "wave5", "C06-evidence");
+            string folder = Path.Combine(repo, "Hackathon2026", "Logs", "C06-evidence");
             Directory.CreateDirectory(folder);
             yield return new WaitForEndOfFrame();
             var screenshot = ScreenCapture.CaptureScreenshotAsTexture();

@@ -12,7 +12,7 @@ RATE = 44100
 FADE = round(0.005 * RATE)
 ROOT = Path(__file__).resolve().parents[2]
 AUDIO = ROOT / 'Hackathon2026/Assets/_Game/Art/Audio'
-MANIFEST = ROOT / 'wave5/C06-evidence/audio-manifest.md'
+MANIFEST = ROOT / 'tools/audio/audio-manifest.md'
 
 
 def silence(seconds):

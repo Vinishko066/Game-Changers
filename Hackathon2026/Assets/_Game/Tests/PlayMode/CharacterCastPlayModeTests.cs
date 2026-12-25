@@ -229,7 +229,7 @@ namespace GameChangers.Tests.PlayMode
         {
             if (!SessionState.GetBool(EvidenceFlag, false)) yield break;
             string project = Path.GetDirectoryName(Application.dataPath);
-            string folder = Path.Combine(Path.GetDirectoryName(project), "wave6", "C08-evidence");
+            string folder = Path.Combine(Path.GetDirectoryName(project), "Hackathon2026", "Logs", "C08-evidence");
             Directory.CreateDirectory(folder);
             yield return new WaitForEndOfFrame();
             var screenshot = ScreenCapture.CaptureScreenshotAsTexture();

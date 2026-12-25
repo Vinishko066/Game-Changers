@@ -151,3 +151,6 @@ crashlytics-build.properties
 
 # Claude Code personal settings
 .claude/settings.local.json
+
+# Zipped game builds
+/*.zip

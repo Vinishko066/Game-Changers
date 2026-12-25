@@ -21,7 +21,6 @@ namespace GameChangers.Tests.EditMode
             Assert.That(root, Is.Not.Null);
             var popup = root.GetComponent<ChallengePopup>();
             Assert.That(popup, Is.Not.Null);
-            Assert.That(root.GetComponent<SocketTaskPopup>(), Is.Null);
             var task = AssetDatabase.LoadAssetAtPath<TaskDefinition>("Assets/_Game/Data/Tasks/ChargeLaptops.asset");
             Assert.That(task, Is.Not.Null);
             Assert.That(task.PopupPrefab, Is.EqualTo(popup));

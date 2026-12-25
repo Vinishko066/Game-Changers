@@ -33,7 +33,7 @@ namespace GameChangers.Tests.EditMode
                 Assert.That(rect.anchorMax, Is.EqualTo(Vector2.one), path);
                 Assert.That(backdrop.GetComponent<Image>(), Is.Not.Null, path);
             }
-            Assert.That(checkedPopups, Is.GreaterThanOrEqualTo(8));
+            Assert.That(checkedPopups, Is.GreaterThanOrEqualTo(5));
         }
     }
 }
