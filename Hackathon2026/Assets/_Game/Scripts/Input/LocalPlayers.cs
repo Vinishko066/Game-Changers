@@ -14,13 +14,29 @@ namespace GameChangers.Input
         [SerializeField] private CameraFollow sharedCamera;
         [SerializeField] private Vector2 secondSpawnOffset = new Vector2(0.8f, 0f);
 
-        private const string GamepadScheme = "Gamepad";
-        private const string KeyboardScheme = "Keyboard";
+        // One player's place: a gamepad, the whole keyboard, or one side of a shared keyboard.
+        private readonly struct Seat
+        {
+            public readonly ControlLayout Layout;
+            public readonly InputDevice Device;
+
+            public Seat(ControlLayout layout, InputDevice device)
+            {
+                Layout = layout;
+                Device = device;
+            }
+
+            public bool IsUsable => Device != null && Device.added;
+            public bool IsKeyboard => Layout != ControlLayout.Gamepad;
+            public Seat WholeKeyboard() => IsKeyboard ? new Seat(ControlLayout.Keyboard, Device) : this;
+        }
+
         // A deliberate press or a clear stick push, not drift, moves a solo player to another device.
         private const float SoloSwitchThreshold = 0.5f;
 
-        private static Gamepad restartDevice;
-        private static Gamepad soloRestartDevice;
+        private static Seat firstRestartSeat;
+        private static Seat secondRestartSeat;
+        private Seat lobbySeat;
         private PlayerInput soloInput;
         private InputDevice pendingSoloDevice;
         private bool followingSolo;
@@ -32,9 +48,11 @@ namespace GameChangers.Input
         public InputReader First => keyboardPlayer;
         public InputReader Second => second;
         public bool IsCoop => second;
-        public bool HasGamepad => Gamepad.all.Count > 0;
-        public string ConnectionMessage => secondInput && secondInput.devices.Count == 0
-            ? "P2 controller disconnected. Reconnect to continue." : string.Empty;
+        // Who already sits in the co-op lobby, or null while P1 has not pressed a button yet.
+        public ControlLayout? LobbyLayout => lobbySeat.IsUsable ? lobbySeat.Layout : (ControlLayout?)null;
+        public string ConnectionMessage => !second ? string.Empty
+            : keyboardPlayer.GetComponent<PlayerInput>().devices.Count == 0 ? DisconnectedMessage(1)
+            : secondInput.devices.Count == 0 ? DisconnectedMessage(2) : string.Empty;
         public event Action<Vector2> MenuNavigate;
         public event Action MenuCancel;
         public event Action MenuSubmit;
@@ -51,16 +69,16 @@ namespace GameChangers.Input
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ClearRestart()
         {
-            restartDevice = null;
-            soloRestartDevice = null;
+            firstRestartSeat = default;
+            secondRestartSeat = default;
         }
 
         public void PrepareKeyboard()
         {
             var input = keyboardPlayer.GetComponent<PlayerInput>();
             input.neverAutoSwitchControlSchemes = true;
-            if (Keyboard.current != null && (input.currentControlScheme != "Keyboard" || input.devices.Count == 0))
-                input.SwitchCurrentControlScheme("Keyboard", Keyboard.current);
+            if (Keyboard.current != null)
+                SeatFirst(new Seat(ControlLayout.Keyboard, Keyboard.current));
         }
 
         public void BeginMenu()
@@ -88,7 +106,33 @@ namespace GameChangers.Input
             menuGamepad = null;
         }
 
-        public bool JoinFromMenu() => Join(menuGamepad);
+        // Co-op lobby: the first button press seats P1 and the next one, on anything still free, seats P2.
+        public void OpenLobby() => lobbySeat = default;
+
+        public bool SeatFromGamepad() => TakeSeat(new Seat(ControlLayout.Gamepad, menuGamepad));
+
+        public bool SeatFromKeyboard()
+        {
+            var control = keyboardPlayer.SubmitControl;
+            if (!(control?.device is Keyboard keyboard))
+                return false;
+            bool right = control == keyboard.enterKey || control == keyboard.numpadEnterKey;
+            return TakeSeat(new Seat(right ? ControlLayout.KeyboardRight : ControlLayout.KeyboardLeft, keyboard));
+        }
+
+        private bool TakeSeat(Seat seat)
+        {
+            if (second || !seat.IsUsable)
+                return false;
+            if (!lobbySeat.IsUsable)
+            {
+                lobbySeat = seat;
+                return true;
+            }
+
+            bool taken = lobbySeat.Device == seat.Device && lobbySeat.Layout == seat.Layout;
+            return !taken && Join(lobbySeat, seat);
+        }
 
         internal void CancelMenuJoin()
         {
@@ -104,20 +148,28 @@ namespace GameChangers.Input
             sharedCamera.SetPartner(null);
             keyboardPlayer.GetComponent<PlayerMotor>().SetCameraLimit(null);
             keyboardPlayer.GetComponent<PlayerBadge>()?.SetVisible(false);
+            lobbySeat = default;
+            // The menu expects P1 on the whole keyboard again.
+            PrepareKeyboard();
         }
 
         public bool RestoreCoop()
         {
-            Gamepad device = restartDevice;
-            restartDevice = null;
-            return Join(device);
+            Seat seat = secondRestartSeat;
+            secondRestartSeat = default;
+            return Join(firstRestartSeat, seat);
         }
 
         public void PreserveForRestart()
         {
-            restartDevice = secondInput && secondInput.devices.Count > 0 ? secondInput.devices[0] as Gamepad : null;
-            var first = keyboardPlayer.GetComponent<PlayerInput>();
-            soloRestartDevice = !second && first.devices.Count > 0 ? first.devices[0] as Gamepad : null;
+            firstRestartSeat = SeatOf(keyboardPlayer);
+            secondRestartSeat = second ? SeatOf(second) : default;
+        }
+
+        private static Seat SeatOf(InputReader reader)
+        {
+            var devices = reader.GetComponent<PlayerInput>().devices;
+            return devices.Count > 0 ? new Seat(reader.Layout, devices[0]) : default;
         }
 
         // Solo: P1 starts on the device that chose Single Player and then follows whichever device is used.
@@ -125,8 +177,8 @@ namespace GameChangers.Input
 
         public void RestoreSolo()
         {
-            Gamepad device = soloRestartDevice;
-            soloRestartDevice = null;
+            var device = firstRestartSeat.Device as Gamepad;
+            firstRestartSeat = default;
             BeginSolo(device);
         }
 
@@ -136,7 +188,7 @@ namespace GameChangers.Input
                 return;
             soloInput = keyboardPlayer.GetComponent<PlayerInput>();
             if (device != null && device.added)
-                soloInput.SwitchCurrentControlScheme(GamepadScheme, device);
+                SeatFirst(new Seat(ControlLayout.Gamepad, device));
             // PlayerInput's own auto-switch keeps a global listener count that breaks across scene reloads,
             // so solo follows the last used device here instead.
             if (!followingSolo)
@@ -180,16 +232,33 @@ namespace GameChangers.Input
             pendingSoloDevice = null;
             if (second || !soloInput || !device.added)
                 return;
-            soloInput.SwitchCurrentControlScheme(device is Gamepad ? GamepadScheme : KeyboardScheme, device);
+            SeatFirst(new Seat(device is Gamepad ? ControlLayout.Gamepad : ControlLayout.Keyboard, device));
         }
 
-        private bool Join(Gamepad device)
+        private void SeatFirst(Seat seat)
+        {
+            var input = keyboardPlayer.GetComponent<PlayerInput>();
+            string scheme = seat.Layout.ToString();
+            if (input.currentControlScheme != scheme || input.devices.Count == 0 || input.devices[0] != seat.Device)
+                input.SwitchCurrentControlScheme(scheme, seat.Device);
+        }
+
+        private bool Join(Seat firstSeat, Seat secondSeat)
         {
             if (second)
                 return true;
-            if (device == null || !device.added || !TryFindSecondSpawn(out Vector2 spawn))
+            if (!firstSeat.IsUsable || !secondSeat.IsUsable || !TryFindSecondSpawn(out Vector2 spawn))
                 return false;
-            secondInput = PlayerInput.Instantiate(playerTwoPrefab.gameObject, 1, "Gamepad", pairWithDevice: device);
+            // Only two keyboard players split the keys. Next to a gamepad, the keyboard player keeps all of them.
+            if (!firstSeat.IsKeyboard || !secondSeat.IsKeyboard)
+            {
+                firstSeat = firstSeat.WholeKeyboard();
+                secondSeat = secondSeat.WholeKeyboard();
+            }
+
+            SeatFirst(firstSeat);
+            secondInput = PlayerInput.Instantiate(playerTwoPrefab.gameObject, 1, secondSeat.Layout.ToString(),
+                pairWithDevice: secondSeat.Device);
             secondInput.neverAutoSwitchControlSchemes = true;
             secondInput.GetComponent<Rigidbody2D>().position = spawn;
             secondInput.transform.position = new Vector3(spawn.x, spawn.y, keyboardPlayer.transform.position.z);
@@ -246,6 +315,9 @@ namespace GameChangers.Input
             spawn = default;
             return false;
         }
+
+        private static string DisconnectedMessage(int player) =>
+            $"P{player} controller disconnected. Reconnect to continue.";
 
         private void OnNavigate(InputAction.CallbackContext context) => MenuNavigate?.Invoke(context.ReadValue<Vector2>());
         private void OnCancel(InputAction.CallbackContext context) => MenuCancel?.Invoke();

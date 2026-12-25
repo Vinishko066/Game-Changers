@@ -250,7 +250,7 @@ pick option --> (challenge for THAT option, if any)
 - Mash tuning: the 0.08 / 0.25 starting values have a cliff between 3 and 4 presses/s. A softer alternative is +10% per press and -20% per second: 8/s = 1.6 s, 6/s = 2.3 s, 5/s = 3.2 s, 4/s = 4.8 s, 3/s = 9.3 s, and it never fills only below 2/s. Decide after the first play-test.
 - Balance: the Mash is slower than the Sequence, so "AI" stays slightly easier. Ending I and the secret ending III both need AI. Keep the Mash short.
 - Hardware `STRETCH`: an arcade button = the Mash input. The potentiometer = the AC dial.
-- Build order: ROADMAP Steps 12b, 12c, 13b. Cut order if late: Charge & Release (fall back to the plain list), then Timing, then Sequence. Mash stays.
+- Cut order if late: Charge & Release (fall back to the plain list), then Timing, then Sequence. Mash stays.
 - Flavor mini-games (coffee, bug fix) are **not** planned.
 
 ### 8.8 Earlier task ideas `REFERENCE`
@@ -467,7 +467,7 @@ The Future fire is an animated flame loop on the table. The table, laptops and e
 
 ### 13.2 Local co-op
 
-- Both players share one screen, room, time layer, and run. The intro offers Single Player or Co-op. P1 uses a keyboard and P2 joins by pressing A on a gamepad.
+- Both players share one screen, room, time layer, and run. The intro offers Single Player or Co-op. Whoever picks Co-op is P1, and P2 joins with the next press on a free device: two gamepads, a gamepad and the keyboard, or one shared keyboard (WASD + E + Esc on the left, arrows + Enter + Backspace on the right).
 - The camera follows the midpoint of the two players. Each player has their own station input and a color-coded prompt. The mode and pairing carry over when the ending restarts the game.
 - Either player can use the beanbag to take both players to the Future or back. Close any station popup or dialog before traveling.
 - Once the required choices are complete, both players must overlap the door. The player who presses Interact controls confirmation and the ending.
@@ -490,7 +490,7 @@ The Future fire is an animated flame loop on the table. The table, laptops and e
 
 ### 13.2b Students, lounge and TV (wave 6)
 
-- After choosing the mode, each player picks one of five students: Pink Hair (the original hero), Green Cap, Overalls, Orange Hoodie, Purple Dress. In co-op, P1 picks on the keyboard and P2 on the gamepad, and they cannot pick the same student. A confirmed pick stays. Esc / B or the Back button returns to the mode menu, and in co-op this also removes P2, who joins again from the menu. A restart keeps the picks and skips the menu.
+- After choosing the mode, each player picks one of five students: Pink Hair (the original hero), Green Cap, Overalls, Orange Hoodie, Purple Dress. In co-op, each player picks on their own device, and they cannot pick the same student. A confirmed pick stays. Esc / B or the Back button returns to the mode menu, and in co-op this also removes P2, who joins again from the menu. A restart keeps the picks and skips the menu.
 - The students nobody picked sleep in the room with floating Zs: on the blue, green and orange beanbags in the lounge, and the fourth (single player only) head-down at the desk. They stay asleep in both times.
 - **Poke a sleeper** (E / A, prompt "Poke Green Cap"): they stir for a second, the Zs stop, and they mumble a line in the message bar. Which lines they pick depends on the moment. The Now lines never say which socket is safe (§14): the Future stays the only way to learn that.
 
@@ -568,7 +568,7 @@ The Future fire is an animated flame loop on the table. The table, laptops and e
 
 ## 18. Glossary
 
-- **Local co-op** — Keyboard P1 and gamepad P2 share a screen, room, time layer, and run.
+- **Local co-op** — Two players, on gamepads, the keyboard or both, share a screen, room, time layer, and run.
 - **Owner / helper** — In co-op, the first player to press at a station picks and plays the challenge. The partner, who pressed second, helps with a parallel game or watches.
 - **Station session** — One co-op attempt at a station, from the owner's pick to one commit or a cancel.
 - **Hold & Balance** — The helper game: hold to lift a marker, release to let it fall, and keep it in the zone to fill a meter.

@@ -9,7 +9,7 @@ using UnityEngine.UI;
 namespace GameChangers.UI
 {
     // Pick a student after choosing the mode. Single player: keyboard or gamepad move P1's cursor.
-    // Co-op: P1 uses the keyboard, P2 the gamepad, and they cannot take the same student.
+    // Co-op: each player moves their own cursor on their own device, and they cannot take the same student.
     public sealed class CharacterSelectScreen : MonoBehaviour
     {
         [SerializeField] private GameObject root;
@@ -32,7 +32,8 @@ namespace GameChangers.UI
             "<b>Door:</b> submit your project after all required tasks.</color>";
 
         private CharacterRoster roster;
-        private InputReader keyboard;
+        private InputReader firstReader;
+        private InputReader secondReader;
         private LocalPlayers players;
         private bool coop;
         private Action<CharacterDefinition, CharacterDefinition, bool> onDone;
@@ -68,17 +69,18 @@ namespace GameChangers.UI
             backButton.onClick.AddListener(Back);
         }
 
-        public void Show(CharacterRoster characters, InputReader keyboardPlayer, LocalPlayers localPlayers, bool twoPlayers,
+        public void Show(CharacterRoster characters, InputReader firstPlayer, LocalPlayers localPlayers, bool twoPlayers,
             Action<CharacterDefinition, CharacterDefinition, bool> done, Action back)
         {
             if (!isActiveAndEnabled || IsOpen)
                 return;
             roster = characters ? characters : throw new ArgumentNullException(nameof(characters));
-            keyboard = keyboardPlayer ? keyboardPlayer : throw new ArgumentNullException(nameof(keyboardPlayer));
+            firstReader = firstPlayer ? firstPlayer : throw new ArgumentNullException(nameof(firstPlayer));
             onDone = done ?? throw new ArgumentNullException(nameof(done));
             onBack = back ?? throw new ArgumentNullException(nameof(back));
             players = localPlayers;
-            coop = twoPlayers && players;
+            secondReader = twoPlayers && players ? players.Second : null;
+            coop = secondReader;
             usedGamepad = false;
 
             int count = Mathf.Min(roster.Count, portraits.Length);
@@ -101,36 +103,35 @@ namespace GameChangers.UI
 
             title.text = titleText;
             root.SetActive(true);
-            keyboard.NavigatePerformed += KeyboardNavigate;
-            keyboard.SubmitPressed += KeyboardSubmit;
-            keyboard.CancelPressed += Back;
-            if (players)
+            firstReader.NavigatePerformed += FirstNavigate;
+            firstReader.SubmitPressed += FirstSubmit;
+            firstReader.CancelPressed += Back;
+            if (coop)
             {
-                players.MenuNavigate += GamepadNavigate;
+                secondReader.SetMode(InputMode.UI);
+                secondReader.NavigatePerformed += SecondNavigate;
+                secondReader.SubmitPressed += SecondSubmit;
+                secondReader.CancelPressed += Back;
+            }
+            else if (players)
+            {
+                players.MenuNavigate += FirstNavigate;
                 players.MenuSubmit += GamepadSubmit;
                 players.MenuCancel += Back;
             }
             Refresh();
         }
 
-        private void KeyboardNavigate(Vector2 direction) => Move(first, second, direction);
-        private void KeyboardSubmit() => Confirm(first, second);
+        private void FirstNavigate(Vector2 direction) => Move(first, second, direction);
+        private void FirstSubmit() => Confirm(first, second);
+        private void SecondNavigate(Vector2 direction) => Move(second, first, direction);
+        private void SecondSubmit() => Confirm(second, first);
 
-        // In single player the gamepad drives P1's cursor; in co-op it belongs to P2.
-        private void GamepadNavigate(Vector2 direction)
-        {
-            if (coop) Move(second, first, direction);
-            else Move(first, second, direction);
-        }
-
+        // Single player only: any gamepad may also drive P1's cursor.
         private void GamepadSubmit()
         {
-            if (coop) Confirm(second, first);
-            else
-            {
-                usedGamepad = true;
-                Confirm(first, second);
-            }
+            usedGamepad = true;
+            FirstSubmit();
         }
 
         private void Move(Cursor cursor, Cursor other, Vector2 direction)
@@ -199,9 +200,12 @@ namespace GameChangers.UI
             }
 
             hint.text = coop
-                ? "P1: ←/→ choose, E confirm    P2: ←/→ choose, A confirm\n" + NapHint
+                ? $"P1: {ChooseHint(firstReader)}    P2: {ChooseHint(secondReader)}\n{NapHint}"
                 : SoloHint;
         }
+
+        private static string ChooseHint(InputReader reader) =>
+            ControlLabels.Format("←/→ choose, E confirm", reader.Layout);
 
         private static void SetMarkerLabel(GameObject marker, string text)
         {
@@ -229,20 +233,27 @@ namespace GameChangers.UI
 
         private void Hide()
         {
-            if (keyboard)
+            if (firstReader)
             {
-                keyboard.NavigatePerformed -= KeyboardNavigate;
-                keyboard.SubmitPressed -= KeyboardSubmit;
-                keyboard.CancelPressed -= Back;
+                firstReader.NavigatePerformed -= FirstNavigate;
+                firstReader.SubmitPressed -= FirstSubmit;
+                firstReader.CancelPressed -= Back;
+            }
+            if (secondReader)
+            {
+                secondReader.NavigatePerformed -= SecondNavigate;
+                secondReader.SubmitPressed -= SecondSubmit;
+                secondReader.CancelPressed -= Back;
             }
             if (players)
             {
-                players.MenuNavigate -= GamepadNavigate;
+                players.MenuNavigate -= FirstNavigate;
                 players.MenuSubmit -= GamepadSubmit;
                 players.MenuCancel -= Back;
             }
 
-            keyboard = null;
+            firstReader = null;
+            secondReader = null;
             players = null;
             onDone = null;
             onBack = null;

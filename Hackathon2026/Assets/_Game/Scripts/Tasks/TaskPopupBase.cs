@@ -83,7 +83,8 @@ namespace GameChangers.Tasks
                 GameEvents.RaiseUiCue(cue, progress);
         }
 
-        protected string FormatControls(string text) => ControlLabels.Format(text, input && input.UsesGamepad);
+        protected string FormatControls(string text) =>
+            ControlLabels.Format(text, input ? input.Layout : ControlLayout.Keyboard);
 
         // Shows a hint in the owner's current device labels and keeps it updated if the device changes.
         protected void SetHint(TMP_Text target, string text)

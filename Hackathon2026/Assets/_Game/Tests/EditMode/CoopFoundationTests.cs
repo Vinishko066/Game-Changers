@@ -51,10 +51,28 @@ namespace GameChangers.Tests.EditMode
         public void GameControlsHasGamepadBindings(string action, string path)
         {
             var asset = AssetDatabase.LoadAssetAtPath<InputActionAsset>("Assets/_Game/Input/GameControls.inputactions");
-            Assert.That(asset.controlSchemes.Select(scheme => scheme.name), Is.EquivalentTo(new[] { "Keyboard", "Gamepad" }));
+            Assert.That(asset.controlSchemes.Select(scheme => scheme.name), Is.EquivalentTo(System.Enum.GetNames(typeof(ControlLayout))));
             Assert.That(asset.FindAction(action, true).bindings.Any(binding =>
                 binding.path == path && binding.groups == "Gamepad"), Is.True);
-            Assert.That(asset.FindActionMap("Debug", true).bindings.All(binding => binding.groups == "Keyboard"), Is.True);
+            Assert.That(asset.FindActionMap("Debug", true).bindings.All(binding => !binding.groups.Contains("Gamepad")), Is.True);
+        }
+
+        [TestCase("Player/Move")]
+        [TestCase("Player/Interact")]
+        [TestCase("UI/Navigate")]
+        [TestCase("UI/Submit")]
+        [TestCase("UI/Cancel")]
+        public void KeyboardSidesCoverEveryActionWithoutSharingAKey(string action)
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<InputActionAsset>("Assets/_Game/Input/GameControls.inputactions");
+            string[] Keys(string group) => asset.FindAction(action, true).bindings
+                .Where(binding => !binding.isComposite && binding.groups.Split(';').Contains(group))
+                .Select(binding => binding.path).ToArray();
+            var left = Keys("KeyboardLeft");
+            var right = Keys("KeyboardRight");
+            Assert.That(left, Is.Not.Empty);
+            Assert.That(right, Is.Not.Empty);
+            Assert.That(left.Intersect(right), Is.Empty);
         }
     }
 }

@@ -19,6 +19,8 @@ namespace GameChangers.UI
             "Five students. One hackathon room. Two times.\nEvery choice you make now changes the room in the future.";
         [SerializeField, TextArea] private string controlsText =
             "WASD / Arrows / Stick: move    E / A: interact    Esc / B: back\nNap on the pink beanbag to see the future: only 2 naps per run!\nSubmit your project at the door.";
+        [SerializeField, TextArea] private string sharedKeyboardText =
+            "Sharing one keyboard: WASD + E, Esc back  ·  Arrows + Enter, Backspace back";
         [Tooltip("Optional. When both are set, players pick a student after choosing the mode.")]
         [SerializeField] private CharacterSelectScreen characterSelect;
         [SerializeField] private CharacterRoster roster;
@@ -27,6 +29,7 @@ namespace GameChangers.UI
         [SerializeField] private Button waitingBackButton;
 
         private enum MenuChoice { Solo, Coop, Endings }
+        private enum MenuSource { Mouse, Keyboard, Gamepad }
         private static readonly Color SelectedColor = new Color32(108, 72, 166, 255);
         private static readonly Color RestingColor = new Color32(48, 36, 73, 255);
 
@@ -75,7 +78,7 @@ namespace GameChangers.UI
             selection = MenuChoice.Solo;
             waiting = false;
             premise.text = premiseText;
-            controls.text = controlsText;
+            controls.text = controlsText + "\n" + sharedKeyboardText;
             root.SetActive(true);
             SubscribeMenu();
             Refresh();
@@ -96,7 +99,13 @@ namespace GameChangers.UI
             }
         }
 
-        private void Submit() => Choose(false);
+        private void Submit()
+        {
+            if (waiting)
+                AfterSeat(players.SeatFromKeyboard());
+            else
+                Choose(MenuSource.Keyboard);
+        }
 
         private void ClickChoice(MenuChoice choice)
         {
@@ -104,10 +113,10 @@ namespace GameChangers.UI
                 return;
 
             selection = choice;
-            Choose(false);
+            Choose(MenuSource.Mouse);
         }
 
-        private void Choose(bool gamepad)
+        private void Choose(MenuSource source)
         {
             if (waiting || gallery.IsOpen)
                 return;
@@ -124,10 +133,14 @@ namespace GameChangers.UI
             }
 
             GameEvents.RaiseUiCue(UiCue.Confirm);
-            startedOnGamepad = gamepad;
+            startedOnGamepad = source == MenuSource.Gamepad;
             if (players && selection == MenuChoice.Coop)
             {
                 waiting = true;
+                // Whoever picked Co-op is P1. A mouse click seats nobody, so both players press a button.
+                players.OpenLobby();
+                if (source == MenuSource.Keyboard) players.SeatFromKeyboard();
+                else if (source == MenuSource.Gamepad) players.SeatFromGamepad();
                 Refresh();
             }
             else
@@ -136,13 +149,21 @@ namespace GameChangers.UI
 
         private void GamepadSubmit()
         {
-            if (!waiting)
-                Choose(true);
-            else if (players.JoinFromMenu())
-            {
-                GameEvents.RaiseUiCue(UiCue.Confirm);
+            if (waiting)
+                AfterSeat(players.SeatFromGamepad());
+            else
+                Choose(MenuSource.Gamepad);
+        }
+
+        private void AfterSeat(bool seated)
+        {
+            if (!seated)
+                return;
+            GameEvents.RaiseUiCue(UiCue.Confirm);
+            if (players.IsCoop)
                 Finish();
-            }
+            else
+                Refresh();
         }
 
         private void Navigate(Vector2 direction)
@@ -190,7 +211,13 @@ namespace GameChangers.UI
             }
 
             if (waiting)
-                hint.text = players.HasGamepad ? "Player 2: press A on a controller" : "Connect a controller";
+                hint.text = players.LobbyLayout switch
+                {
+                    null => "Player 1: press E, Enter, or A on a controller",
+                    ControlLayout.Gamepad => "Player 2: press A on another controller, or E / Enter on the keyboard",
+                    ControlLayout.KeyboardRight => "Player 2: press A on a controller, or E on the keyboard",
+                    _ => "Player 2: press A on a controller, or Enter on the keyboard"
+                };
             else
                 hint.text = "↑ / ↓ Choose     E / A Select";
         }

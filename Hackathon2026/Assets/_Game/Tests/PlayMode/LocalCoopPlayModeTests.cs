@@ -77,10 +77,10 @@ namespace GameChangers.Tests.PlayMode
             yield return Evidence("p1-01-menu");
             Tap(Key.DownArrow);
             Tap(Key.E);
-            Assert.That(VisibleText("Connect a controller"), Is.True);
+            Assert.That(VisibleText("Player 2: press A on a controller, or Enter on the keyboard"), Is.True);
             yield return Evidence("p1-02-connect-controller");
             gamepad = InputSystem.AddDevice<Gamepad>();
-            yield return WaitFor(() => VisibleText("Player 2: press A on a controller"));
+
             PadTap(GamepadButton.South);
             Tap(Key.E);
             PadTap(GamepadButton.South); // both pick a student
@@ -221,8 +221,8 @@ namespace GameChangers.Tests.PlayMode
             yield return LoadMain();
             SetHelperRequirement(false);
             gamepad = InputSystem.AddDevice<Gamepad>();
-            PadTap(GamepadButton.DpadDown);
-            PadTap(GamepadButton.South);
+            Tap(Key.DownArrow);
+            Tap(Key.E);
             Assert.That(VisibleText("Player 2: press A"), Is.True);
             PadTap(GamepadButton.South);
             Tap(Key.E);
@@ -661,7 +661,7 @@ namespace GameChangers.Tests.PlayMode
         {
             if (!SessionState.GetBool("GameChangers.C04Evidence", false)) yield break;
             string project = Path.GetDirectoryName(Application.dataPath);
-            string folder = Path.Combine(Path.GetDirectoryName(project), "wave4", "C04-evidence");
+            string folder = Path.Combine(Path.GetDirectoryName(project), "Hackathon2026", "Logs", "C04-evidence");
             Directory.CreateDirectory(folder);
             yield return new WaitForEndOfFrame();
             var screenshot = ScreenCapture.CaptureScreenshotAsTexture();

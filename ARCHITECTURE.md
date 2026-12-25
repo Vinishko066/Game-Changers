@@ -1,7 +1,6 @@
 # ARCHITECTURE.md
 
 Technical design of the game. Content and story are in `IDEA.md`.
-Implementation order is in `ROADMAP.md`. Coding rules for Codex are in `AGENTS.md`.
 
 Status: v1.2, 2026-11-28. Covers the vertical slice (Milestone 1) and the extension points for the full game.
 v1.2: content follows the v3 diagram (3 stations with 3/2/3 options, 6 endings). See IDEA.md §8-§10 and §5.13 below.
@@ -18,11 +17,11 @@ v1.2: content follows the v3 diagram (3 stations with 3/2/3 options, 6 endings).
 | D4 | Time travel trigger: a **pink beanbag**. It has no task. |
 | D5 | Future is **view-only**. Tasks and the door work only in the Now. |
 | D6 | Randomness: per run, a task with `randomizeMapping` shuffles its options onto its consequences. In v3 only the outlet shuffles; the AI and AC stations are fixed. Endings are **fixed rules over consequences**, never over raw options. |
-| D7 | Keyboard P1 and gamepad P2 use separate Input System schemes. |
+| D7 | Each co-op player uses a gamepad, the whole keyboard, or one side of a shared keyboard. Each of these is its own Input System scheme (`ControlLayout`). |
 | D8 | Single player or two local players, selected at the intro (see §10). |
 | D9 | Art: one sprite per object. No tilemap required. |
 | D10 | 1 developer, code written by Codex. Codex also works **inside the Unity editor** through its editor integration: it creates and wires scenes, prefabs and assets through editor tools, never by hand-editing Unity YAML text. The human runs the in-engine check for every step. |
-| D11 | Restart reloads the scene. Local mode and gamepad pairing carry over in memory. `PlayerPrefs` stores ending progress. |
+| D11 | Restart reloads the scene. Local mode and both players' devices carry over in memory. `PlayerPrefs` stores ending progress. |
 | D12 | The camera follows the solo player or co-op midpoint with light smoothing, clamped to the room. In the Future the player walks around to see the consequences. |
 | D13 | A task has **2 to 6 options** (`TaskDefinition.MinOptions` = 2, `MaxOptions` = 6). The option count is data, never a constant in gameplay code. |
 
@@ -33,14 +32,14 @@ v1.2: content follows the v3 diagram (3 stations with 3/2/3 options, 6 endings).
 - Pixel Perfect Camera (URP). The camera follows the player, clamped to the room bounds (`CameraFollow`). The room is bigger than one screen.
 - UI: uGUI + TextMeshPro. UI does **not** use the uGUI `EventSystem` for navigation. All UI reads input through `InputReader` (§5.3).
 - Tests: Unity Test Framework, EditMode tests for pure logic only.
-- Existing `Assets/Coop/`, `Assets/Scenes/LocalCoop.unity`, `Assets/Scenes/SampleScene.unity`, `Assets/InputSystem_Actions.inputactions`: **sandbox, not used, not modified.**
+- `Assets/InputSystem_Actions.inputactions` is the project-wide default asset. The game reads `GameControls.inputactions` instead.
 
 ## 3. Folder structure
 
 ```
 Game-Changers/                      repo root (Codex working directory)
-├─ AGENTS.md  ARCHITECTURE.md  ROADMAP.md  IDEA.md
-├─ tools/placeholders/              placeholder PNG generator (Python, stdlib only)
+├─ CLAUDE.md  ARCHITECTURE.md  IDEA.md
+├─ tools/audio/                     music and sound generator (Python)
 └─ Hackathon2026/                   Unity project
    └─ Assets/
       ├─ _Game/                     everything we own lives here
@@ -55,7 +54,7 @@ Game-Changers/                      repo root (Codex working directory)
 │  │  ├─ CameraRig/           CameraFollow
       │  │  ├─ Interaction/         Interactable, InteractionContext, InteractionPrompt
       │  │  ├─ Tasks/               TaskStation, TaskPopupHost, TaskPopupBase
-      │  │  │  ├─ Popups/           SocketTaskPopup, ChoiceListPopup, ChallengePopup
+      │  │  │  ├─ Popups/           ChoiceListPopup, ChallengePopup, DialPopup, CoopHelperPopup
       │  │  │  └─ Challenges/       MashMeter, KeySequenceModel, TimingNeedle, ChargeGauge (pure logic) + settings types
       │  │  ├─ TimeTravel/          TimeLayer, TimeTravelSystem, TimeTravelSpot, RoomLayerSwitcher, NapBudget (pure)
       │  │  ├─ Future/              ConsequenceView, ComboView (stretch)
@@ -171,8 +170,8 @@ Why static C# events and not ScriptableObject event channels: SO channels need m
   - `Player`: `Move` (Vector2), `Interact` (Button).
   - `UI`: `Navigate` (Vector2), `Submit` (Button), `Cancel` (Button). Mini-games add actions here when they need them (e.g. `Mash`).
   - `Debug`: `ToggleOverlay` (F1), `ResetProgress` (F9). Always enabled in editor and development builds.
-- Keyboard uses WASD or arrows, E, Space, or Enter to interact and submit, and Esc to cancel. Gamepad uses the left stick or D-pad, South to interact and submit, and East to cancel. Debug bindings are keyboard-only.
-- `InputReader` publishes per-player action values and events. `LocalPlayers` handles intro gamepad actions, device pairing, and restart continuity.
+- Keyboard uses WASD or arrows, E, Space, or Enter to interact and submit, and Esc to cancel. Gamepad uses the left stick or D-pad, South to interact and submit, and East to cancel. On a shared keyboard the left player has WASD, E or Space, and Esc; the right player has arrows, Enter, and Backspace. Debug bindings are keyboard-only.
+- `InputReader` publishes per-player action values and events. `LocalPlayers` handles intro gamepad actions, the co-op lobby, device pairing, and restart continuity.
 - `GameFlowController` assigns each reader its mode from the shared phase and the owner of any popup or dialog. Each interaction and modal receives its reader explicitly.
 
 ### 5.4 Player
@@ -237,8 +236,6 @@ Example run: the seed shuffles `ChargeLaptops` so that "Top socket" → `RoomOnF
   event Action Cancelled
   ```
   A popup knows nothing about `Run`, the Future, or endings. It only turns input into an option index.
-- `SocketTaskPopup` (slice): Navigate up/down selects the top or bottom socket. Submit = "plug in" → `Completed(index)`. Cancel → `Cancelled`.
-- v3: `SocketTaskPopup` takes 3 sockets. Its label and highlight arrays are sized by `task.OptionCount`; ↑/↓ moves one step and clamps (no wrap).
 - v3: `ChoiceListPopup`, a generic vertical list of `task.OptionCount` buttons. The AI station and the AC dial use `ChallengePopup` (below) and fall back to this list if their challenges are cut.
 
 New mini-game = new `TaskPopupBase` subclass + prefab. Nothing else changes.
@@ -397,7 +394,7 @@ Adding an event = add it to this table first.
 ```
 [E] at socket ─▶ PlayerInteractor ─▶ TaskStation.Interact
    ─▶ TaskPopupHost.Open ─▶ PopupOpened ─▶ Flow: Popup, input UI
-   ─▶ SocketTaskPopup: ↑ + Submit ─▶ Completed(0)
+   ─▶ ChallengePopup: ↑ + Submit ─▶ Completed(0)
    ─▶ Run.SetChoice(ChargeLaptops, 0) ─▶ ChoiceChanged
    ─▶ PopupClosed ─▶ Flow: Explore, input Gameplay
 [E] at beanbag ─▶ TimeTravelSystem.Travel ─▶ Traveling ─▶ fade ─▶ TimeLayerChanged(Future)
@@ -434,8 +431,9 @@ Adding an event = add it to this table first.
 
 ## 10. Local co-op
 
-- `LocalPlayers` pins P1 to the keyboard and spawns P2 on a paired gamepad. A lost gamepad freezes P2 and prompts reconnection.
-- Solo device rule: in Single Player, `LocalPlayers` starts P1 on the device that chose Single Player and then switches P1 to the last used keyboard or gamepad. It watches `InputSystem.onEvent` and switches outside event processing. It does not use `PlayerInput` auto-switch, whose global listener count breaks across scene reloads. A solo restart keeps the device. `InputReader.UsesGamepad` and `ControlsChanged` drive the labels. `ControlLabels.Format` maps E/Esc to A/B. `TaskPopupBase.SetHint` relabels open popup hints, and `ConfirmDialog` and `EndingScreen` relabel live.
+- Co-op lobby: `LocalPlayers` seats whoever picked Co-op as P1 and the next press on a free device as P2. A mouse click seats nobody, so both press a button. Any pair works: two gamepads, a gamepad and the keyboard in either order, or one keyboard. E or Space takes the left side (`KeyboardLeft`), Enter the right side (`KeyboardRight`). Next to a gamepad, the keyboard player gets the whole keyboard.
+- A lost gamepad freezes its player and prompts reconnection.
+- Solo device rule: in Single Player, `LocalPlayers` starts P1 on the device that chose Single Player and then switches P1 to the last used keyboard or gamepad. It watches `InputSystem.onEvent` and switches outside event processing. It does not use `PlayerInput` auto-switch, whose global listener count breaks across scene reloads. A solo restart keeps the device. `InputReader.UsesGamepad` and `ControlsChanged` drive the labels. `ControlLabels.Format` maps the authored E/Esc to the keys of the player's `ControlLayout`. `TaskPopupBase.SetHint` relabels open popup hints, and `ConfirmDialog` and `EndingScreen` relabel live.
 - Co-op ready check: `TaskPopupHost` opens a station only when both readers pressed Interact at it (`StationReadyCheck`, pure, tested). The first press is the owner. The ready state drops when that player presses again, when their `InteractionFocusChanged` leaves the station, or on travel. `BlockedStationPrompt` shows "P1 ready … (1/2)" and "P1 is waiting at …". Challenge stations with `requireHelper` start a `StationSession` and join the partner as the helper at once. Other stations open the owner popup plus a `CoopHelperPopup` watcher ("P1 is choosing"). Esc on either side closes both. Global travel and modals freeze both players. The modal owner receives UI controls.
 - The camera follows the midpoint and applies a soft movement limit. The room is 17.6 × 11 world units and the pixel-perfect reference view is 528 × 296 pixels at 32 PPU.
 - Both players must overlap the door after the required tasks are complete. `TaskPopupHost` remains the only writer to the team run.

@@ -24,7 +24,6 @@ namespace GameChangers.Input
         private const string SystemMap = "System";
         private const string QuitHoldPath = SystemMap + "/QuitHold";
         private const string ResetProgressComboPath = SystemMap + "/ResetProgressCombo";
-        private const string GamepadScheme = "Gamepad";
 
         [SerializeField] private InputMode initialMode = InputMode.Gameplay;
         [SerializeField] private bool debugLog = false;
@@ -46,8 +45,17 @@ namespace GameChangers.Input
 
         public InputMode Mode { get; private set; }
         public int PlayerNumber => playerInput ? playerInput.playerIndex + 1 : 1;
-        public bool UsesGamepad => playerInput && playerInput.currentControlScheme == GamepadScheme;
-        public string InteractKey => UsesGamepad ? "A" : "E";
+        public ControlLayout Layout => (playerInput ? playerInput.currentControlScheme : null) switch
+        {
+            nameof(ControlLayout.Gamepad) => ControlLayout.Gamepad,
+            nameof(ControlLayout.KeyboardLeft) => ControlLayout.KeyboardLeft,
+            nameof(ControlLayout.KeyboardRight) => ControlLayout.KeyboardRight,
+            _ => ControlLayout.Keyboard
+        };
+        public bool UsesGamepad => Layout == ControlLayout.Gamepad;
+        public string InteractKey => ControlLabels.InteractKey(Layout);
+        // The control behind the latest SubmitPressed, so the co-op lobby can tell the two keyboard sides apart.
+        internal InputControl SubmitControl { get; private set; }
         public string DeviceLabel => playerInput && playerInput.devices.Count > 0 ? playerInput.devices[0].displayName : "Disconnected";
         public Vector2 Move => Mode == InputMode.Gameplay && playerInput.devices.Count > 0 ? previousMove : Vector2.zero;
         public Vector2 Navigate => Mode == InputMode.UI ? previousNavigation : Vector2.zero;
@@ -218,8 +226,11 @@ namespace GameChangers.Input
         private void OnInteract(InputAction.CallbackContext context) =>
             RaisePressed(InteractPressed, nameof(InteractPressed));
 
-        private void OnSubmit(InputAction.CallbackContext context) =>
+        private void OnSubmit(InputAction.CallbackContext context)
+        {
+            SubmitControl = context.control;
             RaisePressed(SubmitPressed, nameof(SubmitPressed));
+        }
 
         private void OnSubmitReleased(InputAction.CallbackContext context) =>
             RaisePressed(SubmitReleased, nameof(SubmitReleased));

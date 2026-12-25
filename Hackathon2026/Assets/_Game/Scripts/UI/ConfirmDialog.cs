@@ -55,7 +55,7 @@ namespace GameChangers.UI
         private void RefreshHint()
         {
             if (input)
-                hint.text = ControlLabels.Format("←/→ choose    E confirm    Esc cancel", input.UsesGamepad);
+                hint.text = ControlLabels.Format("←/→ choose    E confirm    Esc cancel", input.Layout);
         }
 
         private void Navigate(Vector2 direction)
